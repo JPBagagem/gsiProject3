@@ -1,0 +1,15 @@
+{
+  "name": "lodash-unreachable",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "lodash": "4.17.20"
+  },
+  "devDependencies": {
+    "@types/lodash": "4.17.16",
+    "typescript": "5.8.3"
+  }
+}

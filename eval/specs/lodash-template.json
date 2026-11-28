@@ -1,0 +1,6 @@
+{
+  "id": "lodash-template-injection",
+  "package": "lodash",
+  "vulnerableRange": "<4.17.21",
+  "functions": [{ "file": "lodash.js", "name": "template" }]
+}

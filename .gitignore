@@ -1,0 +1,6 @@
+node_modules/
+dist/
+cg.json
+report.json
+
+/eval/results/
