@@ -1,0 +1,117 @@
+{
+  "package": "lodash",
+  "ghsa": "GHSA-29mw-wpgm-hmr9",
+  "url": "https://github.com/advisories/GHSA-29mw-wpgm-hmr9",
+  "title": "Regular Expression Denial of Service (ReDoS) in lodash",
+  "range": ">=4.0.0 <4.17.21",
+  "installed": "4.17.20",
+  "firstPatched": "4.17.21",
+  "source": "tarball-diff",
+  "confidence": "low",
+  "candidates": [
+    {
+      "file": "core.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "lodash.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 9
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        },
+        {
+          "name": "template",
+          "changedLines": 1
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "parseInt.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "template.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 2
+        },
+        {
+          "name": "template",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "toNumber.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trim.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimEnd.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimStart.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    }
+  ]
+}

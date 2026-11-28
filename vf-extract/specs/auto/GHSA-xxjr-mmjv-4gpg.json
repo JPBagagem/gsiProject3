@@ -1,0 +1,138 @@
+{
+  "package": "lodash",
+  "ghsa": "GHSA-xxjr-mmjv-4gpg",
+  "url": "https://github.com/advisories/GHSA-xxjr-mmjv-4gpg",
+  "title": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+  "range": ">=4.0.0 <=4.17.22",
+  "installed": "4.17.20",
+  "firstPatched": "4.17.23",
+  "source": "tarball-diff",
+  "confidence": "low",
+  "candidates": [
+    {
+      "file": "_baseUnset.js",
+      "functions": [
+        {
+          "name": "baseUnset",
+          "changedLines": 2
+        },
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "core.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "lodash.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 9
+        },
+        {
+          "name": "baseUnset",
+          "changedLines": 2
+        },
+        {
+          "name": "baseOrderBy",
+          "changedLines": 1
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        },
+        {
+          "name": "template",
+          "changedLines": 1
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "parseInt.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "template.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 2
+        },
+        {
+          "name": "template",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "toNumber.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trim.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimEnd.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimStart.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = ROOT / "eval/specs/jelly/lodash-template-4.17.20.json"
+
+
+class CheckTest(unittest.TestCase):
+    def test_lodash_reachability(self):
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            missing = json.loads(SPEC.read_text(encoding="utf-8"))
+            missing[0]["loc"]["filename"] = "missing.js"
+            missing_spec = out / "missing.json"
+            missing_spec.write_text(json.dumps(missing), encoding="utf-8")
+
+            for app, spec, reachable, found, path, level in (
+                ("lodash-reachable", SPEC, True, True, ["dist/index.js:2"], "function"),
+                ("lodash-unreachable", SPEC, False, True, [], "module"),
+                ("lodash-unreachable", missing_spec, False, False, [], "package"),
+            ):
+                with self.subTest(app=app, spec=spec.name):
+                    result = subprocess.run(
+                        [
+                            sys.executable, "-m", "vf_extract.check",
+                            ROOT / "eval/apps" / app, "--spec", spec, "--out", out,
+                        ],
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+                    self.assertEqual(report["reachable"], reachable)
+                    self.assertEqual(report["vulnerableNodeFound"], found)
+                    self.assertEqual(report["path"], path)
+                    self.assertEqual(report["level"], level)

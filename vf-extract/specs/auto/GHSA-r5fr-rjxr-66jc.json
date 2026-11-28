@@ -1,0 +1,200 @@
+{
+  "package": "lodash",
+  "ghsa": "GHSA-r5fr-rjxr-66jc",
+  "url": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+  "title": "lodash vulnerable to Code Injection via `_.template` imports key names",
+  "range": ">=4.0.0 <=4.17.23",
+  "installed": "4.17.20",
+  "firstPatched": "4.18.0",
+  "source": "tarball-diff",
+  "confidence": "low",
+  "candidates": [
+    {
+      "file": "_baseOrderBy.js",
+      "functions": [
+        {
+          "name": "baseOrderBy",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "_baseUnset.js",
+      "functions": [
+        {
+          "name": "baseUnset",
+          "changedLines": 2
+        },
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "_setCacheHas.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "compact.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "core.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 3
+        }
+      ]
+    },
+    {
+      "file": "fromPairs.js",
+      "functions": [
+        {
+          "name": "fromPairs",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "lodash.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 9
+        },
+        {
+          "name": "runInContext",
+          "changedLines": 7
+        },
+        {
+          "name": "template",
+          "changedLines": 4
+        },
+        {
+          "name": "baseUnset",
+          "changedLines": 2
+        },
+        {
+          "name": "baseOrderBy",
+          "changedLines": 1
+        },
+        {
+          "name": "fromPairs",
+          "changedLines": 1
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "parseInt.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "random.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 3
+        }
+      ]
+    },
+    {
+      "file": "template.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 5
+        },
+        {
+          "name": "template",
+          "changedLines": 4
+        }
+      ]
+    },
+    {
+      "file": "templateSettings.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "toNumber.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "toNumber",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trim.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trim",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimEnd.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 4
+        },
+        {
+          "name": "trimEnd",
+          "changedLines": 1
+        }
+      ]
+    },
+    {
+      "file": "trimStart.js",
+      "functions": [
+        {
+          "name": "<top-level>",
+          "changedLines": 1
+        }
+      ]
+    }
+  ]
+}
