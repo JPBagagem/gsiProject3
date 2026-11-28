@@ -17,9 +17,17 @@ from vf_extract.changed_fns import changed_lines, named_functions
 
 def npm_audit(app_dir: str) -> list[dict]:
     """Advisories do npm audit: package, ghsa, url, title, range."""
-    out = subprocess.run(["npm", "audit", "--json"], cwd=app_dir,
-                         capture_output=True, text=True).stdout  # sai != 0 quando há vulns
-    data = json.loads(out) if out.strip() else {}
+    result = subprocess.run(["npm", "audit", "--json"], cwd=app_dir,
+                            capture_output=True, text=True)
+    try:
+        data = json.loads(result.stdout)
+    except ValueError:
+        raise SystemExit(f"npm audit failed: {result.stderr.strip() or 'invalid JSON'}") from None
+    # npm also exits with 1 when the report contains valid findings.
+    if (result.returncode not in (0, 1) or not isinstance(data, dict)
+            or "error" in data or not isinstance(data.get("vulnerabilities"), dict)):
+        detail = data.get("message") if isinstance(data, dict) else None
+        raise SystemExit(f"npm audit failed: {detail or result.stderr.strip() or 'invalid report'}")
     found = {}
     for vuln in data.get("vulnerabilities", {}).values():
         for via in vuln.get("via", []):

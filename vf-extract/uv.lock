@@ -61,6 +61,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "tree-sitter", specifier = ">=0.22" },
+    { name = "tree-sitter", specifier = ">=0.25" },
     { name = "tree-sitter-javascript", specifier = ">=0.25.0" },
 ]

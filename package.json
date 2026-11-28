@@ -6,11 +6,8 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "bin": {
-    "ctpr": "dist/cli.js"
-  },
   "scripts": {
-    "build": "tsc && chmod +x dist/cli.js",
+    "build": "tsc",
     "test": "vitest run"
   },
   "dependencies": {
