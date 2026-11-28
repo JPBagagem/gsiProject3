@@ -1,10 +1,32 @@
 # cTPR
 
-cTPR checks whether Jelly's static call graph contains a path from an app function or module top level to a vulnerable dependency function. It uses local static analysis only and makes no AI calls.
+cTPR is a research prototype for context-aware dependency remediation. The current `ctpr check` command answers one question. Can a compiled Node.js app reach a dependency function named in a hand-written vulnerability spec?
 
-## Reproduce
+The current evaluation uses two local apps with lodash 4.17.20. The spec identifies `template` in `lodash.js`. One app calls `template` and the other calls only `chunk`. The command accepts other packages and functions through `--spec`. The lodash example is the only vulnerability currently covered by the repository's specs. The analysis uses no AI calls.
 
-Run from the repository root with Node.js 22.12+ in the Node.js 22 series. The commands below were verified on Linux x64.
+## How Jelly and cTPR work together
+
+1. **Jelly builds the call graph.** It reads the compiled app in `dist/` and follows imports and requires into `node_modules`, without running the app. A node represents a function or module top level. An edge represents a possible call or module load. Jelly writes these links and source locations to `cg.json`.
+2. **cTPR identifies the target node.** It checks the installed package version against the spec's `vulnerableRange`. Jelly's graph stores source locations, so cTPR uses TypeScript to locate the named declaration in the dependency source and match it to a graph node.
+3. **cTPR searches for a path.** A breadth-first search starts at all app nodes and follows Jelly's edges. cTPR reports the shortest path it finds as `file:line` entries. Each line is the start of the function or module for that hop.
+
+| Result | Meaning |
+|---|---|
+| `reachable: true` | The graph contains a path from an app node to the target. |
+| `reachable: false`, `vulnerableNodeFound: true` | The target is in the graph and the search found no path from the app. |
+| `reachable: false`, `vulnerableNodeFound: false` | No graph node matched the target for an affected version. The CLI warns that the result is inconclusive. |
+
+Dynamic property names, `eval`, and computed `require` arguments can hide calls from static analysis. A path describes possible calls in the graph.
+
+## Planned automatic function identification
+
+Today the vulnerable function name comes from the spec. The planned workflow starts with a package advisory, such as one returned by `npm audit`. If the advisory explicitly names a function, cTPR can use that evidence. If it links to a fix in the upstream Git repository, cTPR can inspect the patch for candidate functions and record the commit behind each candidate.
+
+A patch can touch helpers, tests, and unrelated code, so a changed function alone is insufficient evidence. When the available evidence cannot identify a target, the result should say that function-level reachability could not be assessed. Advisory lookup and automatic function identification are planned work.
+
+## Run the current prototype
+
+Use Node.js 22.12 or newer in the 22 series. Run from the repository root.
 
 ```sh
 npm ci
@@ -12,33 +34,40 @@ npm run build
 
 for app in lodash-reachable lodash-unreachable; do
   npm ci --prefix "eval/apps/$app" &&
-  npm run build --prefix "eval/apps/$app" || break
+  npm run build --prefix "eval/apps/$app" &&
+  npx ctpr check "eval/apps/$app" --spec eval/specs/lodash-template.json &&
+  cat "eval/results/$app/report.json" || break
 done
-
-npx ctpr check eval/apps/lodash-reachable --spec eval/specs/lodash-template.json
-cat eval/results/lodash-reachable/report.json
-
-npx ctpr check eval/apps/lodash-unreachable --spec eval/specs/lodash-template.json
-cat eval/results/lodash-unreachable/report.json
 
 npm test
 ```
 
-The first check prints a path ending at `node_modules/lodash/lodash.js:14796` and sets `reachable` to `true`. The second sets `reachable` to `false` with an empty path. Both set `vulnerableNodeFound` to `true` because Jelly's graph contains the target function. If no graph node matches the spec for an affected version, `vulnerableNodeFound` is `false` and the CLI warns that the result is inconclusive.
+The first app should report a path ending at `node_modules/lodash/lodash.js:14796`. The second should report an empty path with `vulnerableNodeFound: true`. Use `--out <dir>` to choose a different report directory.
 
-Reports go to `eval/results/<appName>/report.json` relative to the working directory by default. Use `--out <dir>` to choose a different directory.
+## Repository structure
 
-```sh
-npx ctpr check eval/apps/lodash-reachable \
-  --spec eval/specs/lodash-template.json \
-  --out eval/results/custom-check
-cat eval/results/custom-check/report.json
+```text
+.
+├── src/
+│   ├── cli.ts                 Reads CLI arguments and prints the result
+│   ├── callgraph.ts           Runs Jelly and parses its JSON into nodes and edges
+│   ├── reachability.ts        Matches vulnerable nodes and searches for a path
+│   ├── spec.ts                Loads and validates the vulnerability spec
+│   ├── report.ts              Writes report.json in the selected directory
+│   └── types.ts               Defines shared types for specs, graphs, and results
+├── test/
+│   └── reachability.test.ts   Covers reachable, unreachable, and inconclusive cases
+├── eval/
+│   ├── apps/
+│   │   ├── lodash-reachable/   Does call the vulnerable function
+│   │   └── lodash-unreachable/ Does not call the vulnerable function
+│   ├── specs/
+│   │   └── lodash-template.json  Manual error for now, what to search for 
+│   └── results/               Generated reports, ignored by Git
+├── package.json             
+├── package-lock.json         
+├── tsconfig.json             
+├── vitest.config.ts           Test discovery configuration
+├── .gitignore                 
+└── README.md                
 ```
-
-## How it works
-
-1. Jelly starts from the compiled JavaScript under `<appDir>/dist` and follows imports and requires, including into `node_modules`.
-2. cTPR checks each matching installed package version against `vulnerableRange`. Jelly's JSON stores source spans, so cTPR parses the specified dependency files with TypeScript to match named function declarations and named function expressions to those spans.
-3. A breadth-first search starts at all graph nodes outside `node_modules` and follows Jelly's `fun2fun` edges. The first match produces a shortest path in the graph. Each hop shows the start line of its function or module, so a top-level call can be reported as `dist/index.js:1` even when the call expression is on a later line.
-
-The search starts at every app node, including app functions that may never execute. The result describes possible calls in Jelly's graph. Unresolved dynamic property names, `eval`, and computed `require` arguments can hide calls or modules and lead to false negatives.
