@@ -7,3 +7,8 @@ report.json
 /vulns.json
 
 /eval/results/
+
+__pycache__/
+.env
+.venv.venv/
+venv/
