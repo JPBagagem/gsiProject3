@@ -67,7 +67,7 @@ The first app should report a path ending at `node_modules/lodash/lodash.js:1479
 ├── package.json             
 ├── package-lock.json         
 ├── tsconfig.json             
-├── vitest.config.ts           Test discovery configuration
+├── vitest.config.ts        
 ├── .gitignore                 
 └── README.md                
 ```
