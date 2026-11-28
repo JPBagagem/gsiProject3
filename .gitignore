@@ -2,5 +2,8 @@ node_modules/
 dist/
 cg.json
 report.json
+/stacks-reachable.json
+/stacks-unreachable.json
+/vulns.json
 
 /eval/results/

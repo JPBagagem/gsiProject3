@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CallGraph } from "./types.js";
+import type { CallGraph, JellyStack, JellyVulnerability, VulnerabilityLevels } from "./types.js";
 
 const require = createRequire(import.meta.url);
 
@@ -24,17 +24,54 @@ function parseCallGraph(json: string): CallGraph {
   return { files, nodes, edges: fun2fun };
 }
 
-export function runJelly(appDir: string): CallGraph {
+type JellyDiagnostics = {
+  vulnerabilities: {
+    functionsWithVulnerabilityLocationMatches: number;
+    entryPackagesThatMayDependOnVulnerablePackages: number;
+    entryPackageModulesThatMayDependOnVulnerableModules: number;
+    entryPackageFunctionsThatMayReachVulnerableFunctions: number;
+    entryPackageCallsThatMayReachVulnerableFunctions: number;
+  };
+};
+
+export type JellyAnalysis = {
+  graph: CallGraph;
+  stacks: JellyStack[];
+  vulnerableNodeFound: boolean;
+  levels: VulnerabilityLevels;
+};
+
+export function runJelly(appDir: string, vulnerabilities: JellyVulnerability[]): JellyAnalysis {
   const temp = mkdtempSync(join(tmpdir(), "ctpr-"));
   const output = join(temp, "cg.json");
+  const specs = join(temp, "vulns.json");
+  const stacks = join(temp, "stacks.json");
+  const diagnostics = join(temp, "summary.json");
   try {
+    writeFileSync(specs, JSON.stringify(vulnerabilities));
     const jelly = require.resolve("@cs-au-dk/jelly/lib/main.js");
     execFileSync(
       process.execPath,
-      [jelly, "--basedir", appDir, "--no-tty", "--loglevel", "warn", "-j", output, "dist"],
+      [jelly, "--basedir", appDir, "--no-tty", "--loglevel", "warn", "-j", output,
+        "-v", specs, "--callstacks-json", stacks, "--diagnostics-json", diagnostics, "dist"],
       { cwd: appDir, stdio: ["ignore", "ignore", "inherit"] }
     );
-    return parseCallGraph(readFileSync(output, "utf8"));
+    const { vulnerabilities: summary } = JSON.parse(readFileSync(diagnostics, "utf8")) as JellyDiagnostics;
+    const levels = {
+      package: summary.entryPackagesThatMayDependOnVulnerablePackages,
+      module: summary.entryPackageModulesThatMayDependOnVulnerableModules,
+      function: summary.entryPackageFunctionsThatMayReachVulnerableFunctions,
+      callSite: summary.entryPackageCallsThatMayReachVulnerableFunctions
+    };
+    if (![...Object.values(levels), summary.functionsWithVulnerabilityLocationMatches].every(Number.isInteger)) {
+      throw new Error("Jelly did not return a complete vulnerability summary");
+    }
+    return {
+      graph: parseCallGraph(readFileSync(output, "utf8")),
+      stacks: JSON.parse(readFileSync(stacks, "utf8")) as JellyStack[],
+      vulnerableNodeFound: summary.functionsWithVulnerabilityLocationMatches > 0,
+      levels
+    };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

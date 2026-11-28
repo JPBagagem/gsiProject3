@@ -1,24 +1,42 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
-import { checkReachability } from "../src/reachability.js";
+import { runJelly } from "../src/callgraph.js";
+import { checkReachability, summarizeReachability, targetNodes } from "../src/reachability.js";
+import { readSpec, toJellyVulnerabilities } from "../src/spec.js";
+import { findPath } from "./bfs.js";
 
 const spec = "eval/specs/lodash-template.json";
 
-test("finds the app's path to lodash template", () => {
-  const result = checkReachability("eval/apps/lodash-reachable", spec);
+function checkWithBfs(app: string) {
+  const appDir = resolve("eval/apps", app);
+  const entries = toJellyVulnerabilities(appDir, readSpec(spec));
+  const analysis = runJelly(appDir, entries);
+  const result = summarizeReachability(appDir, analysis);
+  const targets = new Set(entries.flatMap(entry => targetNodes(analysis.graph, entry)));
+  expect(result.vulnerableNodeFound).toBe(targets.size > 0);
+  expect(result.reachable).toBe(findPath(analysis.graph, targets).length > 0);
+  return result;
+}
 
-  expect(result.reachable).toBe(true);
-  expect(result.vulnerableNodeFound).toBe(true);
-  expect(result.path).toEqual(["dist/index.js:1", "node_modules/lodash/lodash.js:14796"]);
+test("finds the app's path to lodash template", () => {
+  expect(checkWithBfs("lodash-reachable")).toEqual({
+    reachable: true,
+    vulnerableNodeFound: true,
+    path: ["dist/index.js:2", "node_modules/lodash/lodash.js:14796"],
+    level: "function",
+    levels: { package: 1, module: 1, function: 1, callSite: 1 }
+  });
 }, 30_000);
 
 test("finds no app path to template when only chunk is called", () => {
-  expect(checkReachability("eval/apps/lodash-unreachable", spec)).toEqual({
+  expect(checkWithBfs("lodash-unreachable")).toEqual({
     reachable: false,
     vulnerableNodeFound: true,
-    path: []
+    path: [],
+    level: "module",
+    levels: { package: 1, module: 1, function: 0, callSite: 0 }
   });
 }, 30_000);
 
@@ -30,10 +48,11 @@ test("reports an inconclusive result when the spec names a missing function", ()
     description.functions[0].name = "missingTemplate";
     writeFileSync(unknownSpec, JSON.stringify(description));
 
-    expect(checkReachability("eval/apps/lodash-unreachable", unknownSpec)).toEqual({
+    expect(checkReachability("eval/apps/lodash-unreachable", unknownSpec)).toMatchObject({
       reachable: false,
       vulnerableNodeFound: false,
-      path: []
+      path: [],
+      levels: { function: 0, callSite: 0 }
     });
   } finally {
     rmSync(temp, { recursive: true, force: true });
