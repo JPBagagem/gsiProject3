@@ -6,6 +6,15 @@ The current evaluation uses two local apps with lodash 4.17.20. The spec identif
 
 ## How Jelly and cTPR work together
 
+Both example apps import the same version of lodash. This is what each entry point calls:
+
+| App | Call | Edge in Jelly's graph |
+|---|---|---|
+| `lodash-reachable` | `_.template("Hello!")` | `app top level → lodash.template` |
+| `lodash-unreachable` | `_.chunk([1, 2, 3, 4], 2)` | `app top level → lodash.chunk` |
+
+The spec points to a function `lodash.template` that has a know vulnerabilty. The first app has a direct path to it. The second app's graph also contains the `template` node, but there is no path to it from the app. A path can also go through other functions, for example `app top level → renderPage → lodash.template`.
+
 1. **Jelly builds the call graph.** It reads the compiled app in `dist/` and follows imports and requires into `node_modules`, without running the app. A node represents a function or module top level. An edge represents a possible call or module load. Jelly writes these links and source locations to `cg.json`.
 2. **cTPR identifies the target node.** It checks the installed package version against the spec's `vulnerableRange`. Jelly's graph stores source locations, so cTPR uses TypeScript to locate the named declaration in the dependency source and match it to a graph node.
 3. **cTPR searches for a path.** A breadth-first search starts at all app nodes and follows Jelly's edges. cTPR reports the shortest path it finds as `file:line` entries. Each line is the start of the function or module for that hop.
