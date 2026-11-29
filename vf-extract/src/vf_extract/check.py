@@ -64,12 +64,13 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         for stack in entry["paths"]["stacks"]:
             if stack:
                 locations = [call["sourceLocation"] for call in stack]
-                paths.append([
+                hops = [
                     f"{os.path.relpath(loc['filename'], app)}:{loc['start']['line']}"
                     for loc in locations
-                ])
+                ]
+                paths.append((hops, entry["vulnerability"].get("functionName")))
 
-    path = min(paths, key=lambda hops: (len(hops), hops), default=[])
+    path, target = min(paths, key=lambda item: (len(item[0]), item[0]), default=([], None))
     reachable = bool(levels["function"] or levels["callSite"] or path)
     level = "function" if reachable else next(
         (level for level in ("module", "package") if levels[level]), None
@@ -78,6 +79,7 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "reachable": reachable,
         "vulnerableNodeFound": matches > 0,
         "path": path,
+        "targetFunction": target,
         "level": level,
         "levels": levels,
     }
@@ -127,6 +129,7 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
                 for name, _, node in function_nodes(source):
                     if name == candidate["name"]:
                         matches.append({
+                            "functionName": name,
                             "npm": {"name": package, "range": version},
                             "loc": {
                                 "filename": file.relative_to(root).as_posix(),
@@ -158,6 +161,7 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
                 results.append({
                     **result, "reachable": False, "status": "inconclusive",
                     "vulnerableNodeFound": False, "path": [],
+                    "targetFunction": None,
                     "reason": finding.get("error", "No unique installed function matched"),
                 })
                 continue

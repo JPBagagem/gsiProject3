@@ -194,6 +194,7 @@ Example projection of the result for `CVE-2021-23337`:
   "installedVersion": "4.17.20",
   "reachable": true,
   "status": "reachable",
+  "targetFunction": "template",
   "path": ["dist/index.js:2"]
 }
 ```
@@ -201,6 +202,8 @@ Example projection of the result for `CVE-2021-23337`:
 Install, build, and check `eval/apps/lodash-unreachable` in the same way to obtain `"reachable": false` and `"status": "unreachable"` for this CVE. Check `status` alongside the boolean. An extraction failure, ambiguous function name, or missing Jelly match can yield `"reachable": false` with `"status": "inconclusive"`.
 
 The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
+
+`targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
 
 ### Check fixed version availability
 

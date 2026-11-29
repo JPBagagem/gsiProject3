@@ -25,6 +25,7 @@ class CheckTest(unittest.TestCase):
                 )
                 self.assertEqual(report["id"], finding["id"])
                 self.assertEqual(report["reachable"], expected)
+                self.assertEqual(report["targetFunction"], "template" if expected else None)
                 self.assertEqual(report["status"], "reachable" if expected else "unreachable")
                 self.assertFalse(unresolved["reachable"])
                 self.assertEqual(unresolved["status"], "inconclusive")
