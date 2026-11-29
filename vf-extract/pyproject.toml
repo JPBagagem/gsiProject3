@@ -13,6 +13,7 @@ dependencies = [
 [project.scripts]
 vf-extract = "vf_extract.extract:main"
 ctpr-scan = "vf_extract.scan:main"
+ctpr = "vf_extract.check:cli"
 
 [build-system]
 requires = ["uv_build>=0.9.8,<0.10.0"]

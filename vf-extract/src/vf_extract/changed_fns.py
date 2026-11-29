@@ -49,8 +49,14 @@ def named_functions(path: str) -> list[tuple[str, int, int]]:
 
 
 def source_functions(source: bytes) -> list[tuple[str, int, int]]:
+    return [
+        (name, declaration.start_point.row + 1, declaration.end_point.row + 1)
+        for name, declaration, _ in function_nodes(source)
+    ]
+
+
+def function_nodes(source: bytes):
     tree = Parser(JS).parse(source)
-    functions = []
     nodes = [tree.root_node]
     while nodes:
         node = nodes.pop()
@@ -63,11 +69,8 @@ def source_functions(source: bytes) -> list[tuple[str, int, int]]:
             "function_declaration", "generator_function_declaration", "function_expression", "method_definition"
         ):
             continue
+        else:
+            value = node
         name = node.child_by_field_name("name")
         if name is not None:
-            functions.append((
-                name.text.decode("utf-8", errors="replace"),
-                node.start_point.row + 1,
-                node.end_point.row + 1,
-            ))
-    return functions
+            yield name.text.decode("utf-8", errors="replace"), node, value

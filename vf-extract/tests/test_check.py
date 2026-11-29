@@ -5,12 +5,30 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from vf_extract.check import check_findings
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "eval/specs/jelly/lodash-template-4.17.20.json"
 
 
 class CheckTest(unittest.TestCase):
+    def test_phase_one_candidates(self):
+        finding = {
+            "id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20",
+            "functions": [{"name": "template", "file": "lodash.js", "startLine": 1}],
+        }
+        unknown = {**finding, "id": "CVE-2099-0001", "functions": [{"name": "noSuchFunction"}]}
+        for app, expected in (("lodash-reachable", True), ("lodash-unreachable", False)):
+            with self.subTest(app=app):
+                report, unresolved = check_findings(
+                    ROOT / "eval/apps" / app, [finding, unknown], Path("dist")
+                )
+                self.assertEqual(report["id"], finding["id"])
+                self.assertEqual(report["reachable"], expected)
+                self.assertEqual(report["status"], "reachable" if expected else "unreachable")
+                self.assertFalse(unresolved["reachable"])
+                self.assertEqual(unresolved["status"], "inconclusive")
+
     def test_lodash_reachability(self):
         with TemporaryDirectory() as directory:
             out = Path(directory)

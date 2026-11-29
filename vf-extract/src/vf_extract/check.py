@@ -3,10 +3,13 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from vf_extract.changed_fns import function_nodes
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -19,9 +22,12 @@ COUNTERS = {
 MATCHES = "functionsWithVulnerabilityLocationMatches"
 
 
-def run_jelly(app: Path, spec: Path) -> tuple[dict, list]:
-    if not (app / "dist").is_dir():
-        raise ValueError(f"Build the app first: {app / 'dist'} does not exist")
+def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, list]:
+    target = (app / entry).resolve()
+    if not target.is_relative_to(app):
+        raise ValueError("The Jelly entry must be inside the app")
+    if not target.exists():
+        raise ValueError(f"Build the app first: {target} does not exist")
     entries = json.loads(spec.read_text(encoding="utf-8"))
     if not isinstance(entries, list) or not entries:
         raise ValueError("Expected a non-empty array in Jelly's native spec format")
@@ -34,10 +40,11 @@ def run_jelly(app: Path, spec: Path) -> tuple[dict, list]:
                 ROOT / "node_modules/.bin/jelly", "--basedir", app,
                 "--no-tty", "--loglevel", "warn", "-v", spec,
                 "--diagnostics-json", diagnostics, "--callstacks-json", stacks,
-                "dist",
+                "--", target.relative_to(app),
             ],
             cwd=app,
             check=True,
+            stdout=sys.stderr,
         )
         return (
             json.loads(diagnostics.read_text(encoding="utf-8")),
@@ -74,6 +81,112 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "level": level,
         "levels": levels,
     }
+
+
+def source_position(source: bytes, point, offset: int) -> dict:
+    prefix = source[offset - point.column:offset].decode("utf-8")
+    return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
+
+
+def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple[list[dict], bool]:
+    package = finding["package"]
+    version = finding["installedVersion"]
+    if not re.fullmatch(r"(?:@[\w-][\w.-]*/)?[\w-][\w.-]*", package, re.ASCII):
+        return [], False
+    relative_root = f"node_modules/{package}"
+    roots = set()
+    for path in {relative_root, *package_paths}:
+        if path != relative_root and not path.endswith(f"/{relative_root}"):
+            continue
+        root = (app / path).resolve()
+        manifest = root / "package.json"
+        if root.is_relative_to(app) and manifest.is_file():
+            metadata = json.loads(manifest.read_text(encoding="utf-8"))
+            if metadata.get("name") == package and metadata.get("version") == version:
+                roots.add(root)
+
+    candidates = finding.get("functions", [])
+    specs = []
+    resolved = set()
+    for root in sorted(roots):
+        for index, candidate in enumerate(candidates):
+            filename = candidate.get("file")
+            if filename:
+                files = [(root / filename).resolve()]
+            else:
+                files = sorted(root.rglob("*"))
+            matches = []
+            for file in files:
+                if (
+                    not file.resolve().is_relative_to(root) or file.suffix not in {".js", ".cjs", ".mjs"}
+                    or file.name.endswith(".min.js") or not file.is_file()
+                    or "node_modules" in file.relative_to(root).parts
+                ):
+                    continue
+                source = file.read_bytes()
+                for name, _, node in function_nodes(source):
+                    if name == candidate["name"]:
+                        matches.append({
+                            "npm": {"name": package, "range": version},
+                            "loc": {
+                                "filename": file.relative_to(root).as_posix(),
+                                "start": source_position(source, node.start_point, node.start_byte),
+                                "end": source_position(source, node.end_point, node.end_byte),
+                            },
+                        })
+            if len(matches) == 1:
+                resolved.add(index)
+                if matches[0] not in specs:
+                    specs.append(matches[0])
+    return specs, len(roots) == 1 and len(resolved) == len(candidates)
+
+
+def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
+    if not isinstance(findings, list):
+        raise ValueError("Expected a JSON array of Phase 1 extraction results")
+    lock = app / "package-lock.json"
+    package_paths = []
+    if lock.is_file():
+        package_paths = list(json.loads(lock.read_text(encoding="utf-8")).get("packages", {}))
+    results = []
+    with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
+        spec = Path(directory) / "spec.json"
+        for finding in findings:
+            result = {key: finding[key] for key in ("id", "package", "installedVersion")}
+            specs, resolved = installed_specs(app, finding, package_paths)
+            if not specs:
+                results.append({
+                    **result, "reachable": False, "status": "inconclusive",
+                    "vulnerableNodeFound": False, "path": [],
+                    "reason": finding.get("error", "No unique installed function matched"),
+                })
+                continue
+            spec.write_text(json.dumps(specs), encoding="utf-8")
+            diagnostics, stacks = run_jelly(app, spec, entry)
+            report = summarize(app, diagnostics, stacks)
+            matches = diagnostics["vulnerabilities"][MATCHES]
+            status = "reachable" if report["reachable"] else (
+                "unreachable" if resolved and matches >= len(specs) else "inconclusive"
+            )
+            results.append({**result, **report, "status": status})
+    return results
+
+
+def cli() -> int:
+    parser = argparse.ArgumentParser(prog="ctpr")
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check", help="Check Phase 1 function candidates with Jelly")
+    check.add_argument("app", type=Path)
+    check.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
+    check.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    args = parser.parse_args()
+    try:
+        findings = json.loads(args.functions.read_text(encoding="utf-8"))
+        print(json.dumps(check_findings(args.app.resolve(), findings, args.entry), indent=2))
+        return 0
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"Check failed: {error}", file=sys.stderr)
+        return 1
 
 
 def main() -> int:

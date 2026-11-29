@@ -4,11 +4,11 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Phase 1 (scan and function extraction) is available through the CLI. Reachability, compatibility, remediation, and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, and Jelly reachability analysis are available through the CLI. Compatibility, remediation, and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
 ## Pipeline
 
-Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Handling for an inconclusive Jelly result, such as a missing function match, is **TBD**.
+Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Remediation decisions for inconclusive Jelly results are **TBD**.
 
 ```mermaid
 flowchart TD
@@ -87,7 +87,7 @@ Run `npm run build && npm test && ctpr check && ctpr compat` on each validation 
 
 ## Phase 1 — Scan and extract vulnerable functions
 
-Run from this repository's root with Trivy, uv, and jq available. Use either evaluation app as the checkout, or clone a target repository and pass its path to `ctpr-scan`.
+Run from this repository's root. Use either evaluation app as the checkout, or clone a target repository and pass its path to `ctpr-scan`.
 
 Use the Bash script to scan the checkout and extract functions for every CVE in order:
 
@@ -104,7 +104,9 @@ Extraction results: /tmp/lodash-functions.json
 
 Both files contain JSON arrays. If an extraction fails, the script records the CVE with `error` and `exitCode`, continues with the rest, and exits with status 1 after writing the results. Use `--help` for all flags. For the LLM fallback, `--llm-command 'llm'` selects the CLI and `--model MODEL_ID` passes `-m MODEL_ID` to it. Use `--llm-command` on its own for a wrapper that selects its own model.
 
-To run the two steps individually for one CVE:
+The script checks and prints the versions of uv, jq, and Trivy. On Linux x86-64 and ARM64, it uses curl to install missing tools under `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr` without sudo. With `--reachability-out`, it also checks Node.js 22 or later, npm, and Jelly. It installs missing repo dependencies for Jelly and runs `npm ci --ignore-scripts` for an npm checkout that has a lockfile and no `node_modules`. Build the app before running reachability analysis. Configure the LLM CLI and credentials separately if you use the fallback.
+
+With Trivy, uv, and jq available on your PATH, run the two steps individually for one CVE:
 
 ```sh
 uv run --locked --project vf-extract ctpr-scan eval/apps/lodash-reachable > /tmp/lodash-cves.json
@@ -160,6 +162,44 @@ jq '.patchLinks = []' /tmp/lodash-cve.json |
 ```
 
 This example clears the known patch links to exercise the fallback. The response has `"source": "llm"` and, if the model identifies the function, `"functions": [{"name": "template"}]`.
+
+## Phase 2 — Check function reachability
+
+Install Jelly in this repository, then install and build the app you want to analyze.
+
+```sh
+npm ci
+npm ci --prefix eval/apps/lodash-reachable
+npm run build --prefix eval/apps/lodash-reachable
+uv run --locked --project vf-extract ctpr check eval/apps/lodash-reachable \
+  --functions /tmp/lodash-functions.json > /tmp/lodash-reachability.json
+```
+
+`--functions` takes the JSON array from the Phase 1 Bash script. Use `--entry PATH` to select an entry file or directory within the app. It defaults to `dist`. To run both phases with one command after building the app:
+
+```sh
+./run-phase1.sh --checkout eval/apps/lodash-reachable \
+  --cves-out /tmp/lodash-cves.json \
+  --functions-out /tmp/lodash-functions.json \
+  --reachability-out /tmp/lodash-reachability.json
+```
+
+Example projection of the result for `CVE-2021-23337`:
+
+```json
+{
+  "id": "CVE-2021-23337",
+  "package": "lodash",
+  "installedVersion": "4.17.20",
+  "reachable": true,
+  "status": "reachable",
+  "path": ["dist/index.js:2"]
+}
+```
+
+Install, build, and check `eval/apps/lodash-unreachable` in the same way to obtain `"reachable": false` and `"status": "unreachable"` for this CVE. Check `status` alongside the boolean. An extraction failure, ambiguous function name, or missing Jelly match can yield `"reachable": false` with `"status": "inconclusive"`.
+
+The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
 
 ## Components
 

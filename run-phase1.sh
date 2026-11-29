@@ -8,21 +8,104 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --checkout DIR        Local checkout to scan
   --cves-out FILE       Normalized vulnerabilities (default: cves.json)
   --functions-out FILE  Function extraction results (default: functions.json)
+  --reachability-out FILE  Also run ctpr check and save its JSON results
+  --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
   -h, --help            Show this help
 
 Output paths are relative to the current directory. Existing files are replaced.
+Missing tools are installed locally on Linux when needed.
 HELP
+}
+
+download() {
+  if ! command -v curl >/dev/null; then
+    printf 'Install curl to download missing tools.\n' >&2
+    return 1
+  fi
+  curl --fail --silent --show-error --location --proto '=https' "$1" -o "$2"
+}
+
+platform() {
+  if [[ "$(uname -s)" == Linux ]]; then
+    case "$(uname -m)" in
+      x86_64) printf '%s\n' "$1"; return ;;
+      aarch64|arm64) printf '%s\n' "$2"; return ;;
+    esac
+  fi
+  printf 'Install the missing tool manually on this platform.\n' >&2
+  return 1
+}
+
+verify_download() {
+  local filename=$1 checksum=$2
+  printf '%s  %s\n' "$checksum" "$filename" | sha256sum --check --status
+}
+
+install_tool() {
+  local tool=$1 arch release asset checksum
+  printf 'Installing %s in %s\n' "$tool" "$tools_dir" >&2
+  mkdir -p -- "$tools_dir/bin"
+  case "$tool" in
+    trivy)
+      arch=$(platform 64bit ARM64)
+      release=https://github.com/aquasecurity/trivy/releases/download/v0.76.2
+      asset="trivy_0.76.2_Linux-$arch.tar.gz"
+      download "$release/$asset" "$stage/$asset"
+      download "$release/trivy_0.76.2_checksums.txt" "$stage/trivy-checksums"
+      checksum=$(awk -v asset="$asset" '$2 == asset {print $1}' "$stage/trivy-checksums")
+      verify_download "$stage/$asset" "$checksum"
+      tar -xzf "$stage/$asset" -C "$stage" trivy
+      install -m 755 "$stage/trivy" "$tools_dir/bin/trivy"
+      ;;
+    jq)
+      arch=$(platform amd64 arm64)
+      if [[ "$arch" == amd64 ]]; then
+        checksum=b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f
+      else
+        checksum=8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309
+      fi
+      download "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-$arch" "$stage/jq"
+      verify_download "$stage/jq" "$checksum"
+      install -m 755 "$stage/jq" "$tools_dir/bin/jq"
+      ;;
+    uv)
+      download https://astral.sh/uv/install.sh "$stage/install-uv.sh"
+      UV_UNMANAGED_INSTALL="$tools_dir/bin" sh "$stage/install-uv.sh"
+      ;;
+    node)
+      arch=$(platform x64 arm64)
+      release=https://nodejs.org/dist/v22.23.4
+      asset="node-v22.23.4-linux-$arch.tar.xz"
+      download "$release/$asset" "$stage/$asset"
+      download "$release/SHASUMS256.txt" "$stage/node-checksums"
+      checksum=$(awk -v asset="$asset" '$2 == asset {print $1}' "$stage/node-checksums")
+      verify_download "$stage/$asset" "$checksum"
+      tar -xJf "$stage/$asset" -C "$stage"
+      mkdir -p -- "$tools_dir/node"
+      cp -a -- "$stage/${asset%.tar.xz}/." "$tools_dir/node/"
+      ;;
+  esac
+  hash -r
+}
+
+check_tool() {
+  if ! "$1" --version >/dev/null 2>&1; then
+    install_tool "$1"
+  fi
+  "$1" --version >&2
 }
 
 checkout=
 cves_out=cves.json
 functions_out=functions.json
+reachability_out=
+entry=dist
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
-    --checkout|--cves-out|--functions-out|--llm-command|--model)
+    --checkout|--cves-out|--functions-out|--reachability-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -31,6 +114,8 @@ while (($#)); do
         --checkout) checkout=$2 ;;
         --cves-out) cves_out=$2 ;;
         --functions-out) functions_out=$2 ;;
+        --reachability-out) reachability_out=$2 ;;
+        --entry) entry=$2 ;;
         --llm-command) export VF_EXTRACT_LLM_COMMAND="$2" ;;
         --model) export VF_EXTRACT_LLM_MODEL="$2" ;;
       esac
@@ -43,22 +128,50 @@ if [[ -z "$checkout" || ! -d "$checkout" ]]; then
   printf 'Pass an existing directory with --checkout.\n' >&2
   exit 2
 fi
-if [[ "$(realpath -m -- "$cves_out")" == "$(realpath -m -- "$functions_out")" ||
-      "$cves_out" -ef "$functions_out" ]]; then
-  printf 'Choose distinct paths for the two output files.\n' >&2
-  exit 2
+outputs=("$cves_out" "$functions_out")
+if [[ -n "$reachability_out" ]]; then
+  outputs+=("$reachability_out")
 fi
-
-for output in "$cves_out" "$functions_out"; do
+checked=()
+for output in "${outputs[@]}"; do
   if [[ ! -d "$(dirname -- "$output")" || -d "$output" ]]; then
     printf 'Expected a file path with an existing parent: %s\n' "$output" >&2
     exit 2
   fi
+  for previous in "${checked[@]}"; do
+    if [[ "$(realpath -m -- "$output")" == "$(realpath -m -- "$previous")" ||
+          "$output" -ef "$previous" ]]; then
+      printf 'Choose distinct paths for the output files.\n' >&2
+      exit 2
+    fi
+  done
+  checked+=("$output")
 done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
+tools_dir=${XDG_CACHE_HOME:-"$HOME/.cache"}/ctpr
+export PATH="$tools_dir/bin:$tools_dir/node/bin:$HOME/.local/bin:$PATH"
+check_tool uv
+check_tool jq
+check_tool trivy
+if [[ -n "$reachability_out" ]]; then
+  if ! node -e 'process.exit(+process.versions.node.split(".")[0] < 22)' 2>/dev/null ||
+     ! npm --version >/dev/null 2>&1; then
+    install_tool node
+  fi
+  node --version >&2
+  npm --version >&2
+  jelly="$repo_dir/node_modules/.bin/jelly"
+  if ! "$jelly" --version >/dev/null 2>&1; then
+    npm ci --include=dev --prefix "$repo_dir"
+  fi
+  "$jelly" --version >&2
+  if [[ -f "$checkout/package-lock.json" && ! -d "$checkout/node_modules" ]]; then
+    npm ci --ignore-scripts --prefix "$checkout"
+  fi
+fi
 run=(uv run --locked --project "$repo_dir/vf-extract")
 
 "${run[@]}" ctpr-scan "$checkout" > "$stage/cves.json"
@@ -81,4 +194,9 @@ done < "$stage/queue.jsonl"
 
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
+if [[ -n "$reachability_out" ]]; then
+  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" > "$stage/reachability.json"
+  cp -- "$stage/reachability.json" "$reachability_out"
+  printf 'Reachability results: %s\n' "$reachability_out"
+fi
 exit "$failed"
