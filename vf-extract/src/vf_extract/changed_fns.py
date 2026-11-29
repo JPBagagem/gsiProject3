@@ -18,16 +18,38 @@ def changed_lines(old_file: str, new_file: str) -> list[int]:
     if result.returncode not in (0, 1):
         raise RuntimeError(f"git diff failed: {result.stderr.strip()}")
 
+    return old_hunk_lines(result.stdout)
+
+
+def old_hunk_lines(diff: str) -> list[int]:
     lines = []
-    for start, count in re.findall(r"^@@ -(\d+)(?:,(\d+))? \+", result.stdout, re.MULTILINE):
-        first = int(start)
-        # shortcut: attribute insertion-only hunks to the preceding old line, refine if boundary edits matter
-        lines.extend(range(first, first + max(1, int(count or "1"))))
+    old_line = None
+    insertion = False
+    for row in diff.splitlines():
+        hunk = re.match(r"^@@ -(\d+)(?:,(\d+))? \+", row)
+        if hunk:
+            old_line = int(hunk[1]) + (hunk[2] == "0")
+            insertion = True
+        elif old_line is not None and row.startswith("-"):
+            lines.append(old_line)
+            old_line += 1
+            insertion = False
+        elif old_line is not None and row.startswith(" "):
+            old_line += 1
+            insertion = True
+        elif old_line is not None and row.startswith("+") and insertion:
+            # shortcut: attribute pure insertions to the preceding old line; refine for boundary edits
+            lines.append(old_line - 1)
+            insertion = False
     return lines
 
 
 def named_functions(path: str) -> list[tuple[str, int, int]]:
-    tree = Parser(JS).parse(Path(path).read_bytes())
+    return source_functions(Path(path).read_bytes())
+
+
+def source_functions(source: bytes) -> list[tuple[str, int, int]]:
+    tree = Parser(JS).parse(source)
     functions = []
     nodes = [tree.root_node]
     while nodes:

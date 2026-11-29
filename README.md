@@ -1,91 +1,198 @@
-# cTPR
+# Context-Aware Third-Party Libraries Remediation
 
-cTPR is a research prototype for context-aware dependency remediation. The Python `check` command answers one question. Can a compiled Node.js app reach a dependency function identified in a Jelly vulnerability spec?
+This proof of concept (PoC) scans Node.js repositories for vulnerable dependencies and uses function-level reachability to guide upgrades, mitigations, and deferrals.
 
-The current evaluation uses two local apps with lodash 4.17.20. The spec identifies `template` in `lodash.js`. One app calls `template` and the other calls only `chunk`. The command accepts other packages and functions through `--spec`. The lodash example is the only vulnerability currently covered by the repository's specs. The analysis uses no AI calls.
+## Current status: manual pipeline
 
-## How Jelly and cTPR work together
+Phase 1 (scan and function extraction) is available through the CLI. Reachability, compatibility, remediation, and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
-Both example apps import the same version of lodash. This is what each entry point calls:
+## Pipeline
 
-| App | Call | Edge in Jelly's graph |
-|---|---|---|
-| `lodash-reachable` | `_.template("Hello!")` | `app top level → lodash.template` |
-| `lodash-unreachable` | `_.chunk([1, 2, 3, 4], 2)` | `app top level → lodash.chunk` |
+Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Handling for an inconclusive Jelly result, such as a missing function match, is **TBD**.
 
-The spec identifies `lodash.template` as the vulnerable function. The first app has a direct path to it. The second app's graph also contains the `template` node, but there is no path to it from the app. A path can also go through other functions, for example `app top level → renderPage → lodash.template`.
+```mermaid
+flowchart TD
+    subgraph scan["Scan"]
+        clone["Clone target repository"] --> trivy["Run Trivy filesystem scan (JSON)"]
+    end
 
-1. **The spec identifies the target coordinates.** The native Jelly spec records the package version, source file, and function boundaries. Lines start at one and columns start at zero.
-2. **Jelly builds the graph and checks reachability in one run.** It reads the compiled app in `dist/` and follows imports and requires into `node_modules`. Python reads the call stacks and summary counts from `--callstacks-json` and `--diagnostics-json`.
-3. **cTPR reports Jelly's results.** The path lists the calls in the shortest stack as `file:line`. Python writes the JSON report and removes Jelly's temporary files.
+    subgraph analysis["Analysis"]
+        extract["Send each CVE to vf-extract"] --> patch{"Upstream patch available?"}
+        patch -->|Yes| diff["Extract vulnerable function from commit diff"]
+        patch -->|No| fallback["LLM extracts function name from CVE description"]
+        diff --> check["ctpr check runs Jelly and reports reachable"]
+        fallback --> check
+    end
 
-The report's `levels` object counts entry packages, modules, functions, and call sites with findings. The `level` field gives the most specific level reached (`package`, `module`, or `function`) and is `null` when all counts are zero. Package or module findings alone do not establish function reachability.
+    subgraph decision["Decision"]
+        fixed{"FixedVersion available?"}
+        fixed -->|Yes| compat["Run ctpr compat"]
+        compat --> compatible{"Upgrade compatible?"}
+        compatible -->|No| breakingReach{"Vulnerable function reachable?"}
+        fixed -->|No| noFixReach{"Vulnerable function reachable?"}
+    end
 
-| Result | Meaning |
-|---|---|
-| `reachable: true` | The graph contains a path from an app node to the target. |
-| `reachable: false`, `vulnerableNodeFound: true` | The target is in the graph and the search found no path from the app. |
-| `reachable: false`, `vulnerableNodeFound: false` | No graph node matched the target for an affected version. The CLI warns that the result is inconclusive. |
+    subgraph remediation["Remediation"]
+        install["Install pkg at FixedVersion"]
+        migrate["Agent B migrates code for the upgrade"]
+        rule["Agent A generates a Semgrep rule and validates it with Jelly"]
+        rule --> mitigate["Agent C applies the mitigation"]
+    end
 
-Dynamic property names, `eval`, and computed `require` arguments can hide calls from static analysis. A path describes possible calls in the graph.
+    subgraph validation["Validation"]
+        validate["Build, test, recheck reachability and compatibility, and run Semgrep when required"]
+        validate --> passed{"Validation passed?"}
+        passed -->|No| attempts{"Three attempts used?"}
+        attempts -->|No| retry["Revise remediation"]
+        retry --> validate
+    end
 
-## Planned automatic function identification
+    subgraph output["Output"]
+        defer["Record CVE in deferred-cves.json"]
+        pr["Create branch, commit, and open PR with priority label"]
+        issue["Open Issue labeled manual-review"]
+    end
 
-Today the vulnerable function coordinates come from the spec. The planned workflow starts with a package advisory, such as one returned by `npm audit`. If the advisory explicitly names a function, cTPR can use that evidence. If it links to a fix in the upstream Git repository, cTPR can inspect the patch for candidate functions and record the commit behind each candidate.
+    trivy --> extract
+    check --> fixed
+    compatible -->|Yes| install
+    breakingReach -->|Yes| migrate
+    breakingReach -->|No| defer
+    noFixReach -->|Yes| rule
+    noFixReach -->|No| defer
+    install --> validate
+    migrate --> validate
+    mitigate --> validate
+    passed -->|Yes| pr
+    attempts -->|Yes| issue
 
-A patch can touch helpers, tests, and unrelated code, so a changed function alone is insufficient evidence. When the available evidence cannot identify a target, the result should say that function-level reachability could not be assessed. The current Python check uses the hand-written native Jelly spec.
+    classDef deterministic fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef agent fill:#f3e8ff,stroke:#9333ea,color:#3b0764
+    classDef choice fill:#fef3c7,stroke:#b45309,color:#451a03
+    classDef deferred fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    classDef success fill:#dcfce7,stroke:#15803d,color:#052e16
+    classDef failure fill:#fee2e2,stroke:#b91c1c,color:#450a0a
 
-## Run the current prototype
-
-Use Node.js 22.12 or newer in the 22 series, Python 3.13 or newer, and uv. Run from the repository root.
-
-```sh
-npm ci
-npm ci --prefix eval/apps/lodash-reachable
-npm run build --prefix eval/apps/lodash-reachable
-
-uv run --project vf-extract python -m vf_extract.check \
-  eval/apps/lodash-reachable \
-  --spec eval/specs/jelly/lodash-template-4.17.20.json
+    class clone,trivy,extract,diff,check,compat,install,validate,retry deterministic
+    class fallback,migrate,rule,mitigate agent
+    class patch,fixed,compatible,breakingReach,noFixReach,passed,attempts choice
+    class defer deferred
+    class pr success
+    class issue failure
 ```
 
-The app should report `dist/index.js:2` and one match at each of the four levels. The report is written to `eval/results/lodash-reachable/report.json`. Use `--out <dir>` to choose a different report directory.
+A compatible fix is applied with `npm install pkg@FixedVersion`. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer an unreachable CVE when the fix is breaking or no fixed version is available.
 
-To run the integration test, install and build `eval/apps/lodash-unreachable` with the same npm commands, then run:
+Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis found the vulnerable function reachable or `low-priority` if it found the function unreachable. After three failed attempts, open an Issue labeled `manual-review`.
 
-```sh
-uv run --project vf-extract python -m unittest discover -s vf-extract/tests
-```
+## Phase 1 — Scan and extract vulnerable functions
 
-## Run the audit extractor
+Run from this repository's root with Trivy, uv, and jq available. Use either evaluation app as the checkout, or clone a target repository and pass its path to `ctpr-scan`.
 
-The experimental extractor runs `npm audit`, looks up the first patched version for each advisory, and compares the two package tarballs to identify candidate functions. It uses Git to compare files and Tree-sitter to locate JavaScript functions. Run from the repository root with Git and npm installed:
+Use the Bash script to scan the checkout and extract functions for every CVE in order:
 
 ```sh
-uv sync --locked --project vf-extract
-uv run --locked --project vf-extract python -m vf_extract.audit \
-  eval/apps/lodash-reachable \
-  --out vf-extract/specs/auto
+./run-phase1.sh --checkout eval/apps/lodash-reachable \
+  --cves-out /tmp/lodash-cves.json \
+  --functions-out /tmp/lodash-functions.json
 ```
-
-The extractor requires access to the npm registry and GitHub Advisory Database. The JSON files under `vf-extract/specs/auto/` list candidate functions inferred from package diffs, with low confidence.
-
-## Repository structure
 
 ```text
-.
-├── vf-extract/
-│   ├── src/vf_extract/check.py  Runs Jelly and writes the reachability report
-│   ├── src/vf_extract/audit.py  Experimental extraction from package diffs
-│   ├── specs/auto/             Saved advisory extraction results
-│   └── tests/test_check.py     Covers reachable, unreachable, and inconclusive cases
-├── eval/
-│   ├── apps/
-│   │   ├── lodash-reachable/   Does call the vulnerable function
-│   │   └── lodash-unreachable/ Does not call the vulnerable function
-│   ├── specs/jelly/           Native Jelly spec for lodash 4.17.20
-│   └── results/               Generated reports, ignored by Git
-├── package.json
-├── package-lock.json
-└── README.md
+CVEs: /tmp/lodash-cves.json
+Extraction results: /tmp/lodash-functions.json
 ```
+
+Both files contain JSON arrays. If an extraction fails, the script records the CVE with `error` and `exitCode`, continues with the rest, and exits with status 1 after writing the results. Use `--help` for all flags. For the LLM fallback, `--llm-command 'llm'` selects the CLI and `--model MODEL_ID` passes `-m MODEL_ID` to it. Use `--llm-command` on its own for a wrapper that selects its own model.
+
+To run the two steps individually for one CVE:
+
+```sh
+uv run --locked --project vf-extract ctpr-scan eval/apps/lodash-reachable > /tmp/lodash-cves.json
+jq '.[] | select(.id == "CVE-2021-23337")' /tmp/lodash-cves.json > /tmp/lodash-cve.json
+uv run --locked --project vf-extract vf-extract /tmp/lodash-cve.json
+```
+
+Use `eval/apps/lodash-unreachable` to repeat the scan for the second app. Both apps pin the same lodash version, so they yield the same dependency finding and candidate function. Reachability analysis is Phase 2.
+
+Example entry from `ctpr-scan` (description shortened):
+
+```json
+{
+  "id": "CVE-2021-23337",
+  "package": "lodash",
+  "installedVersion": "4.17.20",
+  "fixedVersion": "4.17.21",
+  "description": "The lodash template function is affected.",
+  "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"]
+}
+```
+
+Example output from `vf-extract`:
+
+```json
+{
+  "id": "CVE-2021-23337",
+  "package": "lodash",
+  "installedVersion": "4.17.20",
+  "source": "commit-diff",
+  "functions": [
+    {
+      "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+      "name": "template",
+      "file": "lodash.js",
+      "startLine": 14796,
+      "endLine": 14905
+    }
+  ]
+}
+```
+
+The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. It uses the first version listed by Trivy when several fixes are reported, or `null` when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
+
+To load these settings from a file, copy `.env.example` to `.env`, edit it, and run `set -a; source ./.env; set +a` in Bash before running the pipeline.
+
+For CVEs with no recognized commit link, set `VF_EXTRACT_LLM_COMMAND` to a configured model CLI or wrapper. The command receives a prompt containing the CVE description on stdin and must print a JSON array of function names on stdout. Configure the model and credentials in that CLI. For example, if the `llm` CLI is already configured:
+
+```sh
+export VF_EXTRACT_LLM_COMMAND='llm'
+jq '.patchLinks = []' /tmp/lodash-cve.json |
+  uv run --locked --project vf-extract vf-extract -
+```
+
+This example clears the known patch links to exercise the fallback. The response has `"source": "llm"` and, if the model identifies the function, `"functions": [{"name": "template"}]`.
+
+## Components
+
+| Component | Role |
+| --- | --- |
+| Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
+| `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
+| `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
+| `ctpr compat` | Assesses upgrade compatibility before remediation and checks compatibility during validation. |
+| Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
+| Agent B | Migrates application code to a breaking fixed version. |
+| Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
+| Semgrep | Runs the rule to check for vulnerable usage during validation. |
+| `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
+
+## Deferred CVE format
+
+`deferred-cves.json` is a JSON array with one entry per deferred CVE, package, and installed version in the target repository. Each entry records the CVE ID, package name, installed version, known fixed version (or `null`), reachability result, and deferral reason. Use `breaking-upgrade` or `no-fixed-version` for `reason`.
+
+```json
+[
+  {
+    "cve": "CVE-2099-0001",
+    "package": "example-package",
+    "installedVersion": "1.2.3",
+    "fixedVersion": null,
+    "reachable": false,
+    "reason": "no-fixed-version"
+  }
+]
+```
+
+## Roadmap
+
+1. Implement and exercise the pipeline manually using scripts and CLI commands.
+2. Orchestrate the pipeline with n8n on a daily schedule.

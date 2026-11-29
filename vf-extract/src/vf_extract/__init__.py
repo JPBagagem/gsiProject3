@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from vf-extract!")
+"""Context-aware dependency analysis tools."""
