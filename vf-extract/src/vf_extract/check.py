@@ -172,6 +172,24 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
     return results
 
 
+def fixed_version_availability(cves: list) -> list[dict]:
+    if not isinstance(cves, list):
+        raise ValueError("Expected a JSON array of Phase 1 scan results")
+    results = []
+    for cve in cves:
+        fixed = cve.get("fixedVersion")
+        if fixed is not None and not isinstance(fixed, str):
+            raise ValueError("Expected fixedVersion to be a string or null")
+        fixed = (fixed or "").strip() or None
+        results.append({
+            **{key: cve[key] for key in ("id", "package", "installedVersion")},
+            "fixedVersion": fixed,
+            "fixedVersionAvailable": fixed is not None,
+        })
+    # TODO: Assess compatibility with SemVer, an isolated install, build, and tests.
+    return results
+
+
 def cli() -> int:
     parser = argparse.ArgumentParser(prog="ctpr")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -179,13 +197,20 @@ def cli() -> int:
     check.add_argument("app", type=Path)
     check.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
     check.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    compat = commands.add_parser("compat", help="Report whether a fixed version is listed")
+    compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
     args = parser.parse_args()
     try:
-        findings = json.loads(args.functions.read_text(encoding="utf-8"))
-        print(json.dumps(check_findings(args.app.resolve(), findings, args.entry), indent=2))
+        if args.command == "compat":
+            cves = json.loads(args.cves.read_text(encoding="utf-8"))
+            results = fixed_version_availability(cves)
+        else:
+            findings = json.loads(args.functions.read_text(encoding="utf-8"))
+            results = check_findings(args.app.resolve(), findings, args.entry)
+        print(json.dumps(results, indent=2))
         return 0
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
-        print(f"Check failed: {error}", file=sys.stderr)
+        print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1
 
 

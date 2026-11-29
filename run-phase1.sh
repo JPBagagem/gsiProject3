@@ -9,6 +9,7 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --cves-out FILE       Normalized vulnerabilities (default: cves.json)
   --functions-out FILE  Function extraction results (default: functions.json)
   --reachability-out FILE  Also run ctpr check and save its JSON results
+  --compat-out FILE     Also report fixed version availability as JSON
   --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
@@ -101,11 +102,12 @@ checkout=
 cves_out=cves.json
 functions_out=functions.json
 reachability_out=
+compat_out=
 entry=dist
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
-    --checkout|--cves-out|--functions-out|--reachability-out|--entry|--llm-command|--model)
+    --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -115,6 +117,7 @@ while (($#)); do
         --cves-out) cves_out=$2 ;;
         --functions-out) functions_out=$2 ;;
         --reachability-out) reachability_out=$2 ;;
+        --compat-out) compat_out=$2 ;;
         --entry) entry=$2 ;;
         --llm-command) export VF_EXTRACT_LLM_COMMAND="$2" ;;
         --model) export VF_EXTRACT_LLM_MODEL="$2" ;;
@@ -131,6 +134,9 @@ fi
 outputs=("$cves_out" "$functions_out")
 if [[ -n "$reachability_out" ]]; then
   outputs+=("$reachability_out")
+fi
+if [[ -n "$compat_out" ]]; then
+  outputs+=("$compat_out")
 fi
 checked=()
 for output in "${outputs[@]}"; do
@@ -198,5 +204,10 @@ if [[ -n "$reachability_out" ]]; then
   "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" > "$stage/reachability.json"
   cp -- "$stage/reachability.json" "$reachability_out"
   printf 'Reachability results: %s\n' "$reachability_out"
+fi
+if [[ -n "$compat_out" ]]; then
+  "${run[@]}" ctpr compat --cves "$cves_out" > "$stage/compat.json"
+  cp -- "$stage/compat.json" "$compat_out"
+  printf 'Fixed version results: %s\n' "$compat_out"
 fi
 exit "$failed"

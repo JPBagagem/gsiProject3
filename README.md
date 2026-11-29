@@ -181,7 +181,8 @@ uv run --locked --project vf-extract ctpr check eval/apps/lodash-reachable \
 ./run-phase1.sh --checkout eval/apps/lodash-reachable \
   --cves-out /tmp/lodash-cves.json \
   --functions-out /tmp/lodash-functions.json \
-  --reachability-out /tmp/lodash-reachability.json
+  --reachability-out /tmp/lodash-reachability.json \
+  --compat-out /tmp/lodash-compat.json
 ```
 
 Example projection of the result for `CVE-2021-23337`:
@@ -201,6 +202,29 @@ Install, build, and check `eval/apps/lodash-unreachable` in the same way to obta
 
 The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
 
+### Check fixed version availability
+
+`ctpr compat` currently checks whether Trivy listed a fixed version for each CVE. It reads the normalized scan output and reports availability without installing packages or accessing the registry.
+Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
+
+```sh
+uv run --locked --project vf-extract ctpr compat --cves /tmp/lodash-cves.json
+```
+
+Example result for one CVE:
+
+```json
+{
+  "id": "CVE-2021-23337",
+  "package": "lodash",
+  "installedVersion": "4.17.20",
+  "fixedVersion": "4.17.21",
+  "fixedVersionAvailable": true
+}
+```
+
+When Trivy lists no fix, the command returns `"fixedVersion": null` and `"fixedVersionAvailable": false`. This keeps the availability check local and gives both cases an explicit result. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
+
 ## Components
 
 | Component | Role |
@@ -208,7 +232,7 @@ The check locates named functions in the installed JavaScript to derive the coor
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
-| `ctpr compat` | Assesses upgrade compatibility before remediation and checks compatibility during validation. |
+| `ctpr compat` | Reports whether Trivy lists a fixed version. Upgrade compatibility checks are planned. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
