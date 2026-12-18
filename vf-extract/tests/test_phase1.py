@@ -42,7 +42,7 @@ class PhaseOneTest(unittest.TestCase):
                         "id": "CVE-2021-23337",
                         "package": "lodash",
                         "installedVersion": "4.17.20",
-                        "fixedVersion": "4.17.21",
+                        "fixedVersions": ["4.17.21"],
                         "description": "",
                         "patchLinks": [COMMIT],
                         "installations": [
@@ -94,8 +94,16 @@ class PhaseOneTest(unittest.TestCase):
         }
         report = {"SchemaVersion": 2, "Results": [{"Vulnerabilities": [item, item]}]}
         cve, = normalize(report)
-        self.assertIsNone(cve["fixedVersion"])
+        self.assertEqual(cve["fixedVersions"], [])
         self.assertEqual(cve["patchLinks"], [])
+
+    def test_all_fixed_versions_are_kept(self):
+        item = {"VulnerabilityID": "CVE-2099-0001", "PkgName": "pkg", "InstalledVersion": "2.0.0"}
+        cve, = normalize({"SchemaVersion": 2, "Results": [
+            {"Vulnerabilities": [{**item, "FixedVersion": "1.2.3, 2.0.1"}]},
+            {"Vulnerabilities": [{**item, "FixedVersion": "2.0.1, 3.0.0"}]},
+        ]})
+        self.assertEqual(cve["fixedVersions"], ["1.2.3", "2.0.1", "3.0.0"])
 
     def test_commit_diff_and_llm(self):
         cve = {"id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20"}

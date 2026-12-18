@@ -9,7 +9,7 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --cves-out FILE       Normalized vulnerabilities (default: cves.json)
   --functions-out FILE  Function extraction results (default: functions.json)
   --reachability-out FILE  Also run ctpr check and save its JSON results
-  --compat-out FILE     Also report fixed version availability as JSON
+  --compat-out FILE     Also report one upgrade target per package as JSON
   --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
@@ -208,6 +208,6 @@ fi
 if [[ -n "$compat_out" ]]; then
   "${run[@]}" ctpr compat --cves "$cves_out" > "$stage/compat.json"
   cp -- "$stage/compat.json" "$compat_out"
-  printf 'Fixed version results: %s\n' "$compat_out"
+  printf 'Upgrade targets: %s\n' "$compat_out"
 fi
 exit "$failed"

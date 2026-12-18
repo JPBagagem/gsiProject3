@@ -176,19 +176,75 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
     return results
 
 
-def fixed_version_availability(cves: list) -> list[dict]:
+def version_key(version: str) -> tuple:
+    """Sort key that follows SemVer precedence, including prereleases."""
+    match = re.fullmatch(
+        r"v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?",
+        version, re.ASCII,
+    )
+    if not match:
+        raise ValueError(f"Cannot compare version {version!r}")
+    release = tuple(int(part or 0) for part in match.groups()[:3])
+    prerelease = [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in (match[4] or "").split(".") if part
+    ]
+    return *release, not prerelease, prerelease
+
+
+def covers(version: str, fixes: list[str]) -> bool:
+    """Tell whether a version includes a fix that was released on one or more release lines."""
+    target = version_key(version)
+    keys = [version_key(fix) for fix in fixes]
+    later = [key for key in keys if key > target]
+    if not later:
+        return bool(keys)
+    # A later fix means some newer line was patched separately. The target is only safe if its
+    # own line has an earlier fix: same major, or same minor when both fixes share the major.
+    following = min(later)
+    size = 1 if following[0] != target[0] else 2
+    return following[:size] != target[:size] and any(
+        key <= target and key[:size] == target[:size] for key in keys
+    )
+
+
+def group_upgrades(cves: list) -> list[dict]:
+    """Choose one target version per package and installed version."""
     if not isinstance(cves, list):
         raise ValueError("Expected a JSON array of Phase 1 scan results")
-    results = []
+    groups = {}
     for cve in cves:
-        fixed = cve.get("fixedVersion")
-        if fixed is not None and not isinstance(fixed, str):
-            raise ValueError("Expected fixedVersion to be a string or null")
-        fixed = (fixed or "").strip() or None
+        if not isinstance(cve.get("fixedVersions"), list):
+            raise ValueError(f"{cve['id']} has no fixedVersions list, run ctpr-scan again")
+        groups.setdefault((cve["package"], cve["installedVersion"]), []).append(cve)
+    results = []
+    for (package, installed), members in groups.items():
+        fixable = []
+        candidates = set()
+        for cve in members:
+            try:
+                current = version_key(installed)
+                newer = {fix for fix in cve["fixedVersions"] if version_key(fix) > current}
+            except ValueError as error:
+                print(f"{cve['id']} ({package}) left out of the target: {error}", file=sys.stderr)
+                continue
+            if newer:
+                fixable.append(cve["fixedVersions"])
+                candidates |= newer
+        # The highest candidate covers every fixable CVE, so one always qualifies.
+        target = min(
+            (fix for fix in candidates if all(covers(fix, fixes) for fixes in fixable)),
+            key=version_key, default=None,
+        )
         results.append({
-            **{key: cve[key] for key in ("id", "package", "installedVersion")},
-            "fixedVersion": fixed,
-            "fixedVersionAvailable": fixed is not None,
+            "package": package,
+            "installedVersion": installed,
+            "targetVersion": target,
+            "cves": [{
+                "id": cve["id"],
+                "fixedVersions": cve["fixedVersions"],
+                "fixedByTarget": cve["fixedVersions"] in fixable,
+            } for cve in members],
         })
     # TODO: Assess compatibility with SemVer, an isolated install, build, and tests.
     return results
@@ -201,13 +257,13 @@ def cli() -> int:
     check.add_argument("app", type=Path)
     check.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
     check.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
-    compat = commands.add_parser("compat", help="Report whether a fixed version is listed")
+    compat = commands.add_parser("compat", help="Group CVEs by package and choose one target version")
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
     args = parser.parse_args()
     try:
         if args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = fixed_version_availability(cves)
+            results = group_upgrades(cves)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
             results = check_findings(args.app.resolve(), findings, args.entry)

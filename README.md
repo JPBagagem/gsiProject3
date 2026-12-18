@@ -8,7 +8,7 @@ Scan, function extraction, and Jelly reachability analysis are available through
 
 ## Pipeline
 
-Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Inconclusive Jelly results are never deferred automatically, as described in the [reachability rule](#reachability-rule).
+Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. CVEs for the same package and installed version share one upgrade. Trivy's `FixedVersion` values determine whether to try it and which version to target. Inconclusive Jelly results are never deferred automatically, as described in the [reachability rule](#reachability-rule).
 
 ```mermaid
 flowchart TD
@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph decision["Decision"]
-        fixed{"FixedVersion available?"}
+        fixed{"Target version available?"}
         fixed -->|Yes| compat["Run ctpr compat"]
         compat --> compatible{"Upgrade compatible?"}
         compatible -->|No| breakingReach{"Reachability status?"}
@@ -33,7 +33,7 @@ flowchart TD
     end
 
     subgraph remediation["Remediation"]
-        install["Install pkg at FixedVersion"]
+        install["Install pkg at target version"]
         migrate["Agent B migrates code for the upgrade"]
         rule["Agent A generates a Semgrep rule and validates it with Jelly"]
         rule --> mitigate["Agent C applies the mitigation"]
@@ -54,7 +54,8 @@ flowchart TD
     end
 
     trivy --> extract
-    check --> fixed
+    check --> group["Group CVEs by package and choose one target version"]
+    group --> fixed
     compatible -->|Yes| install
     breakingReach -->|reachable| migrate
     breakingReach -->|unreachable| defer
@@ -75,7 +76,7 @@ flowchart TD
     classDef success fill:#dcfce7,stroke:#15803d,color:#052e16
     classDef failure fill:#fee2e2,stroke:#b91c1c,color:#450a0a
 
-    class clone,trivy,extract,diff,check,compat,install,validate,retry deterministic
+    class clone,trivy,extract,diff,check,group,compat,install,validate,retry deterministic
     class fallback,migrate,rule,mitigate agent
     class patch,fixed,compatible,breakingReach,noFixReach,passed,attempts choice
     class defer deferred
@@ -83,7 +84,7 @@ flowchart TD
     class issue failure
 ```
 
-A compatible fix for a direct dependency is applied with `npm install pkg@FixedVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
+A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
 Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
 
@@ -139,7 +140,7 @@ Example entry from `ctpr-scan` (description shortened):
   "id": "CVE-2021-23337",
   "package": "lodash",
   "installedVersion": "4.17.20",
-  "fixedVersion": "4.17.21",
+  "fixedVersions": ["4.17.21"],
   "description": "The lodash template function is affected.",
   "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"],
   "installations": [
@@ -170,7 +171,7 @@ Example output from `vf-extract`:
 }
 ```
 
-The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. It uses the first version listed by Trivy when several fixes are reported, or `null` when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
+The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. `fixedVersions` keeps every version listed by Trivy, and is empty when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
 
 To load these settings from a file, copy `.env.example` to `.env`, edit it, and run `set -a; source ./.env; set +a` in Bash before running the pipeline.
 
@@ -226,28 +227,34 @@ The check locates named functions in the installed JavaScript to derive the coor
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
 
-### Check fixed version availability
+### Choose one target version per package
 
-`ctpr compat` currently checks whether Trivy listed a fixed version for each CVE. It reads the normalized scan output and reports availability without installing packages or accessing the registry.
+`ctpr compat` groups the CVEs that share a package and installed version, so that one upgrade fixes them together. It reads the normalized scan output without installing packages or accessing the registry.
 Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
 
 ```sh
 uv run --locked --project vf-extract ctpr compat --cves /tmp/lodash-cves.json
 ```
 
-Example result for one CVE:
+Example result for a scan with two lodash CVEs:
 
 ```json
-{
-  "id": "CVE-2021-23337",
-  "package": "lodash",
-  "installedVersion": "4.17.20",
-  "fixedVersion": "4.17.21",
-  "fixedVersionAvailable": true
-}
+[
+  {
+    "package": "lodash",
+    "installedVersion": "4.17.20",
+    "targetVersion": "4.18.0",
+    "cves": [
+      {"id": "CVE-2021-23337", "fixedVersions": ["4.17.21"], "fixedByTarget": true},
+      {"id": "CVE-2026-4800", "fixedVersions": ["4.18.0"], "fixedByTarget": true}
+    ]
+  }
+]
 ```
 
-When Trivy lists no fix, the command returns `"fixedVersion": null` and `"fixedVersionAvailable": false`. This keeps the availability check local and gives both cases an explicit result. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
+`targetVersion` is the lowest listed version, above the installed one, that covers every fixable CVE in the group. A fix can be released on several lines. With fixes `1.2.3` and `2.0.1`, version `1.3.0` is covered but `2.0.0` is not.
+
+A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. `targetVersion` is `null` when no CVE in the group can be fixed. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
 
 ## Run the tests
 
@@ -271,7 +278,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
-| `ctpr compat` | Reports whether Trivy lists a fixed version. Upgrade compatibility checks are planned. |
+| `ctpr compat` | Groups CVEs by package and installed version, and chooses one target version for each group. Upgrade compatibility checks are planned. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
