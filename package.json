@@ -7,16 +7,9 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run"
+    "test": "uv run --locked --project vf-extract python -m unittest discover -s vf-extract/tests"
   },
   "dependencies": {
-    "@cs-au-dk/jelly": "0.13.0",
-    "semver": "7.8.6",
-    "typescript": "5.9.3"
-  },
-  "devDependencies": {
-    "@types/node": "24.19.1",
-    "vitest": "5.0.3"
+    "@cs-au-dk/jelly": "0.13.0"
   }
 }
