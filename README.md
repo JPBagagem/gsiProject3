@@ -83,7 +83,7 @@ flowchart TD
     class issue failure
 ```
 
-A compatible fix is applied with `npm install pkg@FixedVersion`. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
+A compatible fix for a direct dependency is applied with `npm install pkg@FixedVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
 Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
 
@@ -141,9 +141,14 @@ Example entry from `ctpr-scan` (description shortened):
   "installedVersion": "4.17.20",
   "fixedVersion": "4.17.21",
   "description": "The lodash template function is affected.",
-  "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"]
+  "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"],
+  "installations": [
+    {"path": "node_modules/lodash", "direct": true, "via": ["lodash"]}
+  ]
 }
 ```
+
+`installations` lists every copy of that package version in the root `package-lock.json`. `direct` is `true` when the app, or one of its workspaces, declares the package. `via` is the shortest dependency chain, so its first entry is the direct dependency that brings the package in. Other packages can depend on the same copy. The list is empty without a root npm lockfile in version 2 or later.
 
 Example output from `vf-extract`:
 
