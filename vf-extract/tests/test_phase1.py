@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from vf_extract.extract import extract
-from vf_extract.scan import normalize
+from vf_extract.scan import add_installations, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "https://github.com/lodash/lodash/commit/" + "1" * 40
@@ -45,7 +45,45 @@ class PhaseOneTest(unittest.TestCase):
                         "fixedVersion": "4.17.21",
                         "description": "",
                         "patchLinks": [COMMIT],
+                        "installations": [
+                            {"path": "node_modules/lodash", "direct": True, "via": ["lodash"]},
+                        ],
                     }])
+
+    def test_direct_and_transitive_installations(self):
+        old = {"version": "4.17.20"}
+        lock = {"packages": {
+            "": {"dependencies": {"lodash": "4.17.20", "parent": "1.0.0", "other": "1.0.0"},
+                 "devDependencies": {"renamed": "npm:lodash@4.17.20"}},
+            "node_modules/lodash": old,
+            "node_modules/renamed": {**old, "name": "lodash"},
+            "node_modules/parent": {"version": "1.0.0", "dependencies": {"hoisted": "1.0.0"}},
+            # npm can place a transitive package at the top level.
+            "node_modules/hoisted": {"version": "1.0.0", "dependencies": {"lodash": "4.17.20"}},
+            "node_modules/hoisted/node_modules/lodash": old,
+            "node_modules/other": {"version": "1.0.0", "dependencies": {"lodash": "4.17.21"}},
+            "node_modules/other/node_modules/lodash": {"version": "4.17.21"},
+            "node_modules/workspace": {"resolved": "packages/workspace", "link": True},
+            "packages/workspace": {"version": "1.0.0", "dependencies": {"lodash": "4.17.20"}},
+            "packages/workspace/node_modules/lodash": old,
+        }}
+        cves = [{"package": "lodash", "installedVersion": "4.17.20"},
+                {"package": "hoisted", "installedVersion": "1.0.0"}]
+        add_installations(cves, lock)
+        self.assertEqual(
+            [(item["path"], item["direct"], item["via"]) for item in cves[0]["installations"]],
+            [
+                ("node_modules/hoisted/node_modules/lodash", False, ["parent", "hoisted", "lodash"]),
+                ("node_modules/lodash", True, ["lodash"]),
+                ("node_modules/renamed", True, ["renamed"]),
+                ("packages/workspace/node_modules/lodash", True, ["lodash"]),
+            ],
+        )
+        self.assertEqual(cves[1]["installations"], [
+            {"path": "node_modules/hoisted", "direct": False, "via": ["parent", "hoisted"]},
+        ])
+        add_installations(cves, {})
+        self.assertEqual(cves[0]["installations"], [])
 
     def test_missing_fix_and_duplicate_findings(self):
         item = {
