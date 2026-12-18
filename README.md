@@ -228,6 +228,21 @@ Example result for one CVE:
 
 When Trivy lists no fix, the command returns `"fixedVersion": null` and `"fixedVersionAvailable": false`. This keeps the availability check local and gives both cases an explicit result. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
 
+## Run the tests
+
+With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need both evaluation apps installed and built.
+
+```sh
+npm ci
+for app in lodash-reachable lodash-unreachable; do
+  npm ci --prefix "eval/apps/$app"
+  npm run build --prefix "eval/apps/$app"
+done
+npm test
+```
+
+The root package only installs Jelly and runs the Python tests, so it has no build step.
+
 ## Components
 
 | Component | Role |
