@@ -26,12 +26,14 @@ def normalize(report: dict) -> list[dict]:
                 "id": key[0],
                 "package": key[1],
                 "installedVersion": key[2],
-                "fixedVersion": None,
+                "fixedVersions": [],
                 "description": "",
                 "patchLinks": [],
             })
-            fixed = finding.get("FixedVersion") or ""
-            cve["fixedVersion"] = cve["fixedVersion"] or fixed.split(",")[0].strip() or None
+            for fixed in (finding.get("FixedVersion") or "").split(","):
+                fixed = fixed.strip()
+                if fixed and fixed not in cve["fixedVersions"]:
+                    cve["fixedVersions"].append(fixed)
             cve["description"] = cve["description"] or finding.get("Description") or ""
             refs = finding.get("References") or []
             # shortcut: recognize GitHub commit references, extend when other patch hosts are needed
