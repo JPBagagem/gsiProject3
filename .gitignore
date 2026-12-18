@@ -10,5 +10,5 @@ report.json
 
 __pycache__/
 .env
-.venv.venv/
+.venv/
 venv/

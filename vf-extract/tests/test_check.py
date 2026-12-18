@@ -38,10 +38,10 @@ class CheckTest(unittest.TestCase):
             missing_spec = out / "missing.json"
             missing_spec.write_text(json.dumps(missing), encoding="utf-8")
 
-            for app, spec, reachable, found, path, level in (
-                ("lodash-reachable", SPEC, True, True, ["dist/index.js:2"], "function"),
-                ("lodash-unreachable", SPEC, False, True, [], "module"),
-                ("lodash-unreachable", missing_spec, False, False, [], "package"),
+            for app, spec, reachable, found, path, level, counts in (
+                ("lodash-reachable", SPEC, True, True, ["dist/index.js:2"], "function", (1, 1, 1, 1)),
+                ("lodash-unreachable", SPEC, False, True, [], "module", (1, 1, 0, 0)),
+                ("lodash-unreachable", missing_spec, False, False, [], "package", (1, 0, 0, 0)),
             ):
                 with self.subTest(app=app, spec=spec.name):
                     result = subprocess.run(
@@ -58,3 +58,6 @@ class CheckTest(unittest.TestCase):
                     self.assertEqual(report["vulnerableNodeFound"], found)
                     self.assertEqual(report["path"], path)
                     self.assertEqual(report["level"], level)
+                    self.assertEqual(report["levels"], dict(
+                        zip(("package", "module", "function", "callSite"), counts)
+                    ))
