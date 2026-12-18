@@ -8,7 +8,7 @@ Scan, function extraction, and Jelly reachability analysis are available through
 
 ## Pipeline
 
-Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Remediation decisions for inconclusive Jelly results are **TBD**.
+Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Inconclusive Jelly results are never deferred automatically, as described in the [reachability rule](#reachability-rule).
 
 ```mermaid
 flowchart TD
@@ -28,8 +28,8 @@ flowchart TD
         fixed{"FixedVersion available?"}
         fixed -->|Yes| compat["Run ctpr compat"]
         compat --> compatible{"Upgrade compatible?"}
-        compatible -->|No| breakingReach{"Vulnerable function reachable?"}
-        fixed -->|No| noFixReach{"Vulnerable function reachable?"}
+        compatible -->|No| breakingReach{"Reachability status?"}
+        fixed -->|No| noFixReach{"Reachability status?"}
     end
 
     subgraph remediation["Remediation"]
@@ -56,10 +56,12 @@ flowchart TD
     trivy --> extract
     check --> fixed
     compatible -->|Yes| install
-    breakingReach -->|Yes| migrate
-    breakingReach -->|No| defer
-    noFixReach -->|Yes| rule
-    noFixReach -->|No| defer
+    breakingReach -->|reachable| migrate
+    breakingReach -->|unreachable| defer
+    breakingReach -->|inconclusive| issue
+    noFixReach -->|reachable| rule
+    noFixReach -->|unreachable| defer
+    noFixReach -->|inconclusive| issue
     install --> validate
     migrate --> validate
     mitigate --> validate
@@ -81,9 +83,23 @@ flowchart TD
     class issue failure
 ```
 
-A compatible fix is applied with `npm install pkg@FixedVersion`. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer an unreachable CVE when the fix is breaking or no fixed version is available.
+A compatible fix is applied with `npm install pkg@FixedVersion`. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
-Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis found the vulnerable function reachable or `low-priority` if it found the function unreachable. After three failed attempts, open an Issue labeled `manual-review`.
+Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
+
+### Reachability rule
+
+Always read `status`. The `reachable` boolean is `false` for both `unreachable` and `inconclusive`.
+
+| Status | Compatible upgrade | Breaking upgrade | No fixed version |
+| --- | --- | --- | --- |
+| `reachable` | Install it | Agent B migrates the code | Agents A and C mitigate |
+| `unreachable` | Install it | Defer | Defer |
+| `inconclusive` | Install it | `manual-review` | `manual-review` |
+
+Use `unreachable` only when every relevant change in the fix was checked. The result is `inconclusive` if the fix changes code that cannot be checked, or if the vulnerability can have an effect without a function call. Examples are a malicious install script and an insecure default setting. Remove or replace malicious packages urgently.
+
+`ctpr check` does not detect all of these cases yet, so it can still report `unreachable` for them. See [issue #29](https://github.com/STojal/gsiProject3/issues/29).
 
 ## Phase 1 — Scan and extract vulnerable functions
 
