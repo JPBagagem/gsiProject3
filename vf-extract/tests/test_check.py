@@ -4,8 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from vf_extract.check import check_findings
+from vf_extract.check import LOG_TOTALS, check_findings, count_by_vulnerability, run_jelly
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "eval/specs/jelly/lodash-template-4.17.20.json"
@@ -29,6 +30,51 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual(report["status"], "reachable" if expected else "unreachable")
                 self.assertFalse(unresolved["reachable"])
                 self.assertEqual(unresolved["status"], "inconclusive")
+
+    def test_one_run_keeps_cves_apart(self):
+        def finding(cve, *names):
+            return {
+                "id": cve, "package": "lodash", "installedVersion": "4.17.20",
+                "functions": [{"name": name, "file": file} for name, file in names],
+            }
+
+        findings = [
+            finding("reachable", ("template", "lodash.js")),
+            finding("same-function", ("template", "lodash.js")),
+            finding("unreachable", ("trim", "lodash.js")),
+            # The app never loads trim.js, so Jelly cannot match its function.
+            finding("not-loaded", ("trim", "trim.js")),
+            finding("partly-loaded", ("trim", "lodash.js"), ("trim", "trim.js")),
+            finding("unknown", ("noSuchFunction", "lodash.js")),
+        ]
+        app = ROOT / "eval/apps/lodash-reachable"
+        with patch("vf_extract.check.run_jelly", wraps=run_jelly) as jelly:
+            results = check_findings(app, findings, Path("dist"))
+        jelly.assert_called_once()
+        self.assertEqual(
+            [(r["id"], r["status"], r["vulnerableNodeFound"], r["targetFunction"], r["path"]) for r in results],
+            [
+                ("reachable", "reachable", True, "template", ["dist/index.js:2"]),
+                ("same-function", "reachable", True, "template", ["dist/index.js:2"]),
+                ("unreachable", "unreachable", True, None, []),
+                ("not-loaded", "inconclusive", False, None, []),
+                ("partly-loaded", "inconclusive", True, None, []),
+                ("unknown", "inconclusive", False, None, []),
+            ],
+        )
+        levels = {r["id"]: tuple(r["levels"].values()) for r in results if "levels" in r}
+        self.assertEqual(levels, {
+            "reachable": (1, 1, 1, 1), "same-function": (1, 1, 1, 1),
+            "unreachable": (1, 1, 0, 0), "not-loaded": (1, 0, 0, 0), "partly-loaded": (1, 1, 0, 0),
+        })
+
+    def test_unreadable_jelly_log_is_an_error(self):
+        line = "Vulnerability warning: Entry package function app:index.js may reach function with vulnerability 0"
+        totals = [f"{prefix}{int(level == 'function')}" for level, prefix in LOG_TOTALS.items()]
+        self.assertEqual(count_by_vulnerability([line, *totals])["function"], {"0": {"app:index.js": 1}})
+        for log in ([line.replace("may reach", "can reach"), *totals], [line]):
+            with self.subTest(log=log), self.assertRaisesRegex(ValueError, "log format"):
+                count_by_vulnerability(log)
 
     def test_lodash_reachability(self):
         with TemporaryDirectory() as directory:

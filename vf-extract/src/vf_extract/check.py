@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 from vf_extract.changed_fns import function_nodes
@@ -21,9 +22,33 @@ COUNTERS = {
     "callSite": "entryPackageCallsThatMayReachVulnerableFunctions",
 }
 MATCHES = "functionsWithVulnerabilityLocationMatches"
+# Jelly's diagnostics only have totals. Its log names the vulnerability, by npm.url, on each line.
+LOG_LINES = {
+    "found": re.compile(r"Detected vulnerable function (.+) \(vulnerability: (\d+)\)"),
+    "package": re.compile(r"Vulnerability warning: Entry package (.+) depends on package with vulnerability (\d+)"),
+    "module": re.compile(r"Vulnerability warning: Entry package module (.+) depends on module with vulnerability (\d+)"),
+    "function": re.compile(
+        r"Vulnerability warning: Entry package function (?!call site )(.+) may reach function with vulnerability (\d+)"
+    ),
+    "callSite": re.compile(
+        r"Vulnerability warning: Entry package function call site (.+) may reach function with vulnerability (\d+)"
+    ),
+}
+# Jelly also logs how many lines of each kind it wrote.
+LOG_TOTALS = {
+    "package": "  Entry packages that depend on package with vulnerability: ",
+    "module": "  Entry package modules that depend on module with vulnerability: ",
+    "function": "  Entry package functions that may reach function with vulnerability: ",
+    "callSite": "  Entry package function call site that may reach function vulnerability: ",
+}
+# Anything else, such as a warning or parse error, still goes to stderr.
+ROUTINE_LOG = re.compile(
+    r"\s|Loading vulnerability|Analyzing module|Analyzed packages|Detected vulnerable|Call edges|Calls with"
+    r"|Functions with|Analysis (time|errors|diagnostics)|Vulnerability "
+)
 
 
-def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, list]:
+def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, list, list[str]]:
     target = (app / entry).resolve()
     if not target.is_relative_to(app):
         raise ValueError("The Jelly entry must be inside the app")
@@ -36,21 +61,43 @@ def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, 
     with tempfile.TemporaryDirectory(prefix="ctpr-check-") as directory:
         diagnostics = Path(directory) / "diagnostics.json"
         stacks = Path(directory) / "stacks.json"
-        subprocess.run(
+        process = subprocess.run(
             [
                 ROOT / "node_modules/.bin/jelly", "--basedir", app,
-                "--no-tty", "--loglevel", "warn", "-v", spec,
+                "--no-tty", "--loglevel", "info", "--vulnerabilities-full", "-v", spec,
                 "--diagnostics-json", diagnostics, "--callstacks-json", stacks,
                 "--", target.relative_to(app),
             ],
             cwd=app,
-            check=True,
-            stdout=sys.stderr,
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
         )
+        log = process.stdout.splitlines()
+        for line in log:
+            if line and (process.returncode or not ROUTINE_LOG.match(line)):
+                print(line, file=sys.stderr)
+        process.check_returncode()
         return (
             json.loads(diagnostics.read_text(encoding="utf-8")),
             json.loads(stacks.read_text(encoding="utf-8")),
+            log,
         )
+
+
+def count_by_vulnerability(log: list[str]) -> dict[str, dict[str, Counter]]:
+    """Count the log lines of each kind, by vulnerability and then by code location."""
+    counts = {kind: {} for kind in LOG_LINES}
+    for line in log:
+        for kind, pattern in LOG_LINES.items():
+            if match := pattern.fullmatch(line):
+                location, vulnerability = match.groups()
+                counts[kind].setdefault(vulnerability, Counter())[location] += 1
+    # A line we fail to read could turn a reachable CVE into an unreachable one, so stop instead.
+    for level, prefix in LOG_TOTALS.items():
+        parsed = sum(locations.total() for locations in counts[level].values())
+        if f"{prefix}{parsed}" not in log:
+            raise ValueError(f"Cannot read Jelly's {level} results. Its log format may have changed")
+    return counts
 
 
 def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
@@ -152,28 +199,54 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
     package_paths = []
     if lock.is_file():
         package_paths = list(json.loads(lock.read_text(encoding="utf-8")).get("packages", {}))
-    results = []
-    with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
-        spec = Path(directory) / "spec.json"
-        for finding in findings:
-            result = {key: finding[key] for key in ("id", "package", "installedVersion")}
-            specs, resolved = installed_specs(app, finding, package_paths)
-            if not specs:
-                results.append({
-                    **result, "reachable": False, "status": "inconclusive",
-                    "vulnerableNodeFound": False, "path": [],
-                    "targetFunction": None,
-                    "reason": finding.get("error", "No unique installed function matched"),
-                })
-                continue
-            spec.write_text(json.dumps(specs), encoding="utf-8")
-            diagnostics, stacks = run_jelly(app, spec, entry)
-            report = summarize(app, diagnostics, stacks)
-            matches = diagnostics["vulnerabilities"][MATCHES]
-            status = "reachable" if report["reachable"] else (
-                "unreachable" if resolved and matches >= len(specs) else "inconclusive"
+    prepared = []
+    combined = {}
+    for finding in findings:
+        specs, resolved = installed_specs(app, finding, package_paths)
+        ids = set()
+        for spec in specs:
+            entry_id = str(len(combined))
+            shared = combined.setdefault(
+                json.dumps(spec, sort_keys=True), {**spec, "npm": {**spec["npm"], "url": entry_id}}
             )
-            results.append({**result, **report, "status": status})
+            ids.add(shared["npm"]["url"])
+        prepared.append((finding, ids, resolved))
+
+    if combined:
+        with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
+            spec_file = Path(directory) / "spec.json"
+            spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
+            _, stacks, log = run_jelly(app, spec_file, entry)
+        counts = count_by_vulnerability(log)
+
+    results = []
+    for finding, ids, resolved in prepared:
+        result = {key: finding[key] for key in ("id", "package", "installedVersion")}
+        if not ids:
+            results.append({
+                **result, "reachable": False, "status": "inconclusive",
+                "vulnerableNodeFound": False, "path": [],
+                "targetFunction": None,
+                "reason": finding.get("error", "No unique installed function matched"),
+            })
+            continue
+        totals = {}
+        for level, counter in COUNTERS.items():
+            # One location can reach several functions of the same CVE, but counts once.
+            locations = Counter()
+            for entry_id in ids:
+                locations |= counts[level].get(entry_id, Counter())
+            totals[counter] = locations.total()
+        found = ids & counts["found"].keys()
+        totals[MATCHES] = len(found)
+        report = summarize(
+            app, {"vulnerabilities": totals},
+            [item for item in stacks if item["vulnerability"]["npm"]["url"] in ids],
+        )
+        status = "reachable" if report["reachable"] else (
+            "unreachable" if resolved and found == ids else "inconclusive"
+        )
+        results.append({**result, **report, "status": status})
     return results
 
 
@@ -212,7 +285,8 @@ def main() -> int:
     app = args.app.resolve()
     out = args.out or ROOT / "eval/results" / app.name
     try:
-        report = summarize(app, *run_jelly(app, args.spec.resolve()))
+        diagnostics, stacks, _ = run_jelly(app, args.spec.resolve())
+        report = summarize(app, diagnostics, stacks)
         out.mkdir(parents=True, exist_ok=True)
         report_path = out / "report.json"
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
