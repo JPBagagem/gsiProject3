@@ -29,7 +29,7 @@
         "fixedVersions": [
           "4.17.21"
         ],
-        "expectedStatus": null,
+        "expectedStatus": "unreachable",
         "ctprStatus": "reachable"
       },
       {
@@ -37,11 +37,11 @@
         "fixedVersions": [
           "4.17.23"
         ],
-        "expectedStatus": null,
+        "expectedStatus": "unreachable",
         "ctprStatus": "reachable"
       }
     ],
-    "reason": "The app calls _.template. The other two CVEs were not followed by hand, see issue #7."
+    "reason": "The app calls _.template. The other two reachable results are false positives. For CVE-2025-13465, template calls attempt, which runs the wrapper shared by all rest-argument functions, and Jelly also assigns it the _.omit callback that calls baseUnset. For CVE-2020-28500, template calls the native slice of a string, and Jelly takes it for lodash's own slice, which calls toNumber. V8 coverage of one run shows no call to baseUnset, toNumber, trim or trimEnd."
   },
   {
     "app": "lodash-unreachable",
@@ -73,7 +73,7 @@
         "fixedVersions": [
           "4.17.21"
         ],
-        "expectedStatus": null,
+        "expectedStatus": "reachable",
         "ctprStatus": "reachable"
       },
       {
@@ -81,11 +81,11 @@
         "fixedVersions": [
           "4.17.23"
         ],
-        "expectedStatus": null,
+        "expectedStatus": "unreachable",
         "ctprStatus": "reachable"
       }
     ],
-    "reason": "The app only calls _.chunk. The other two CVEs were not followed by hand, see issue #7."
+    "reason": "The app only calls _.chunk. CVE-2025-13465 is a false positive: chunk calls nativeMax, which is Math.max, but Jelly resolves it to the wrapper shared by lodash's rest-argument functions, and from there to the _.omit callback that calls baseUnset. Jelly's other path, _.pick while lodash loads, needs a context argument that is not passed. V8 coverage of one run shows no call to baseUnset. CVE-2020-28500 is reachable: chunk converts its size with toInteger, toFinite and toNumber. The size is the number 2, so toNumber returns before the vulnerable regular expression."
   },
   {
     "app": "minimist-transitive",

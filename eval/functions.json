@@ -1,0 +1,1753 @@
+{
+  "json-server": [
+    {
+      "id": "CVE-2024-45590",
+      "package": "body-parser",
+      "installedVersion": "1.20.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "urlencoded",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 43,
+          "endLine": 124
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "urlencodedParser",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 79,
+          "endLine": 123
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "extendedparser",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 132,
+          "endLine": 166
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "queryparse",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 146,
+          "endLine": 165
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111181",
+      "package": "body-parser",
+      "installedVersion": "1.20.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/1260c3845f54502a05a87594f09a334786bb34d7",
+          "name": "read",
+          "file": "lib/read.js",
+          "startLine": 40,
+          "endLine": 139
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/f7075eae3a84c3473ab4bf0a777da28db208e916",
+          "name": "read",
+          "file": "lib/read.js",
+          "startLine": 45,
+          "endLine": 193
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-12590",
+      "package": "body-parser",
+      "installedVersion": "1.20.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/2322e111cc321413ec2b7b76d01be533d3de9d7d",
+          "name": "normalizeOptions",
+          "file": "lib/utils.js",
+          "startLine": 56,
+          "endLine": 86
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "json",
+          "file": "lib/types/json.js",
+          "startLine": 53,
+          "endLine": 145
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "raw",
+          "file": "lib/types/raw.js",
+          "startLine": 32,
+          "endLine": 88
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "text",
+          "file": "lib/types/text.js",
+          "startLine": 33,
+          "endLine": 93
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "urlencoded",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 43,
+          "endLine": 124
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-45590",
+      "package": "body-parser",
+      "installedVersion": "1.20.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "urlencoded",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 43,
+          "endLine": 124
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "urlencodedParser",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 79,
+          "endLine": 123
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "extendedparser",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 132,
+          "endLine": 166
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
+          "name": "queryparse",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 146,
+          "endLine": 165
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-111181",
+      "package": "body-parser",
+      "installedVersion": "1.20.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/1260c3845f54502a05a87594f09a334786bb34d7",
+          "name": "read",
+          "file": "lib/read.js",
+          "startLine": 40,
+          "endLine": 139
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/f7075eae3a84c3473ab4bf0a777da28db208e916",
+          "name": "read",
+          "file": "lib/read.js",
+          "startLine": 45,
+          "endLine": 193
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-12590",
+      "package": "body-parser",
+      "installedVersion": "1.20.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/2322e111cc321413ec2b7b76d01be533d3de9d7d",
+          "name": "normalizeOptions",
+          "file": "lib/utils.js",
+          "startLine": 56,
+          "endLine": 86
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "json",
+          "file": "lib/types/json.js",
+          "startLine": 53,
+          "endLine": 145
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "raw",
+          "file": "lib/types/raw.js",
+          "startLine": 32,
+          "endLine": 88
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "text",
+          "file": "lib/types/text.js",
+          "startLine": 33,
+          "endLine": 93
+        },
+        {
+          "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
+          "name": "urlencoded",
+          "file": "lib/types/urlencoded.js",
+          "startLine": 43,
+          "endLine": 124
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-87776",
+      "package": "compression",
+      "installedVersion": "1.7.4",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/compression/commit/151f63e91e1b64f8fb0b064e19321a4f28db6bff",
+          "name": "compression",
+          "file": "index.js",
+          "startLine": 80,
+          "endLine": 244
+        },
+        {
+          "commit": "https://github.com/expressjs/compression/commit/151f63e91e1b64f8fb0b064e19321a4f28db6bff",
+          "name": "onResponseHeaders",
+          "file": "index.js",
+          "startLine": 161,
+          "endLine": 241
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-47764",
+      "package": "cookie",
+      "installedVersion": "0.5.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/jshttp/cookie/commit/e10042845354fea83bd8f34af72475eed1dadf5c",
+          "name": "serialize",
+          "file": "index.js",
+          "startLine": 111,
+          "endLine": 222
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-29041",
+      "package": "express",
+      "installedVersion": "4.18.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/express/commit/0867302ddbde0e9463d0564fea5861feb708c2dd",
+          "name": "location",
+          "file": "lib/response.js",
+          "startLine": 906,
+          "endLine": 916
+        },
+        {
+          "commit": "https://github.com/expressjs/express/commit/0b746953c4bd8e377123527db11f9cd866e39f94",
+          "name": "location",
+          "file": "lib/response.js",
+          "startLine": 907,
+          "endLine": 934
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-43796",
+      "package": "express",
+      "installedVersion": "4.18.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/expressjs/express/commit/54271f69b511fea198471e6ff3400ab805d6b553",
+          "name": "redirect",
+          "file": "lib/response.js",
+          "startLine": 945,
+          "endLine": 989
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-4800",
+      "package": "lodash",
+      "installedVersion": "4.17.21",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "template",
+          "file": "lodash.js",
+          "startLine": 14796,
+          "endLine": 14905
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-13465",
+      "package": "lodash",
+      "installedVersion": "4.17.21",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "baseUnset",
+          "file": "dist/lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        },
+        {
+          "name": "baseUnset",
+          "file": "lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-15603",
+      "package": "morgan",
+      "installedVersion": "1.10.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "escapeLogField",
+          "file": "index.js",
+          "startLine": 60,
+          "endLine": 76
+        },
+        {
+          "name": "getRemoteUserToken",
+          "file": "index.js",
+          "startLine": 345,
+          "endLine": 353
+        },
+        {
+          "name": "token",
+          "file": "index.js",
+          "startLine": 587,
+          "endLine": 590
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-5078",
+      "package": "morgan",
+      "installedVersion": "1.10.0",
+      "error": "Extraction failed",
+      "exitCode": 1
+    },
+    {
+      "id": "CVE-2026-87859",
+      "package": "morgan",
+      "installedVersion": "1.10.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "escapeLogField",
+          "file": "index.js",
+          "startLine": 60,
+          "endLine": 76
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-67213",
+      "package": "nanoid",
+      "installedVersion": "3.3.6",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "customRandom",
+          "file": "index.js",
+          "startLine": 33,
+          "endLine": 66
+        },
+        {
+          "name": "customAlphabet",
+          "file": "async/index.native.js",
+          "startLine": 7,
+          "endLine": 40
+        },
+        {
+          "name": "customAlphabet",
+          "file": "async/index.browser.cjs",
+          "startLine": 3,
+          "endLine": 40
+        },
+        {
+          "name": "customAlphabet",
+          "file": "async/index.browser.js",
+          "startLine": 3,
+          "endLine": 40
+        },
+        {
+          "name": "customAlphabet",
+          "file": "async/index.cjs",
+          "startLine": 21,
+          "endLine": 54
+        },
+        {
+          "name": "customAlphabet",
+          "file": "async/index.js",
+          "startLine": 21,
+          "endLine": 54
+        },
+        {
+          "name": "customRandom",
+          "file": "index.browser.cjs",
+          "startLine": 8,
+          "endLine": 45
+        },
+        {
+          "name": "customRandom",
+          "file": "index.browser.js",
+          "startLine": 8,
+          "endLine": 45
+        },
+        {
+          "name": "customRandom",
+          "file": "index.cjs",
+          "startLine": 32,
+          "endLine": 65
+        },
+        {
+          "name": "customRandom",
+          "file": "index.js",
+          "startLine": 37,
+          "endLine": 70
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-67214",
+      "package": "nanoid",
+      "installedVersion": "3.3.6",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "customAlphabet",
+          "file": "non-secure/index.cjs",
+          "startLine": 10,
+          "endLine": 21
+        },
+        {
+          "name": "nanoid",
+          "file": "non-secure/index.cjs",
+          "startLine": 23,
+          "endLine": 32
+        },
+        {
+          "name": "customAlphabet",
+          "file": "non-secure/index.js",
+          "startLine": 10,
+          "endLine": 21
+        },
+        {
+          "name": "nanoid",
+          "file": "non-secure/index.js",
+          "startLine": 23,
+          "endLine": 32
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-73086",
+      "package": "nanoid",
+      "installedVersion": "3.3.6",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "fillPool",
+          "file": "index.js",
+          "startLine": 15,
+          "endLine": 26
+        },
+        {
+          "name": "fillPool",
+          "file": "index.js",
+          "startLine": 13,
+          "endLine": 23
+        },
+        {
+          "name": "fillPool",
+          "file": "index.cjs",
+          "startLine": 13,
+          "endLine": 23
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-55565",
+      "package": "nanoid",
+      "installedVersion": "3.3.6",
+      "error": "Extraction failed",
+      "exitCode": 1
+    },
+    {
+      "id": "CVE-2025-7339",
+      "package": "on-headers",
+      "installedVersion": "1.0.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "setHeadersFromArray",
+          "file": "index.js",
+          "startLine": 76,
+          "endLine": 80
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-45296",
+      "package": "path-to-regexp",
+      "installedVersion": "0.1.7",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "pathtoRegexp",
+          "file": "index.js",
+          "startLine": 28,
+          "endLine": 134
+        },
+        {
+          "name": "parse",
+          "file": "index.js",
+          "startLine": 37,
+          "endLine": 101
+        },
+        {
+          "name": "parse",
+          "file": "index.js",
+          "startLine": 41,
+          "endLine": 112
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-52798",
+      "package": "path-to-regexp",
+      "installedVersion": "0.1.7",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "pathToRegexp",
+          "file": "index.js",
+          "startLine": 28,
+          "endLine": 150
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-4867",
+      "package": "path-to-regexp",
+      "installedVersion": "0.1.7",
+      "error": "Extraction failed",
+      "exitCode": 1
+    },
+    {
+      "id": "CVE-2024-45296",
+      "package": "path-to-regexp",
+      "installedVersion": "1.8.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "pathtoRegexp",
+          "file": "index.js",
+          "startLine": 28,
+          "endLine": 134
+        },
+        {
+          "name": "parse",
+          "file": "index.js",
+          "startLine": 37,
+          "endLine": 101
+        },
+        {
+          "name": "parse",
+          "file": "index.js",
+          "startLine": 41,
+          "endLine": 112
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-90711",
+      "package": "proxy-addr",
+      "installedVersion": "2.0.7",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "trust",
+          "file": "index.js",
+          "startLine": 255,
+          "endLine": 291
+        },
+        {
+          "name": "trust",
+          "file": "index.js",
+          "startLine": 307,
+          "endLine": 326
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-15284",
+      "package": "qs",
+      "installedVersion": "6.11.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 60,
+          "endLine": 144
+        },
+        {
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 146,
+          "endLine": 188
+        },
+        {
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 54,
+          "endLine": 125
+        },
+        {
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 127,
+          "endLine": 163
+        },
+        {
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 121
+        },
+        {
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 123,
+          "endLine": 156
+        },
+        {
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 121
+        },
+        {
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 123,
+          "endLine": 156
+        },
+        {
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 55,
+          "endLine": 125
+        },
+        {
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 127,
+          "endLine": 163
+        },
+        {
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-110816",
+      "package": "qs",
+      "installedVersion": "6.11.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 67,
+          "endLine": 208
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 216,
+          "endLine": 295
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 63,
+          "endLine": 193
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 216,
+          "endLine": 295
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 65,
+          "endLine": 206
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 226,
+          "endLine": 305
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 62,
+          "endLine": 190
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 216,
+          "endLine": 295
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 66,
+          "endLine": 215
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 281,
+          "endLine": 360
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 65,
+          "endLine": 206
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 214,
+          "endLine": 293
+        },
+        {
+          "name": "stringify",
+          "file": "lib/stringify.js",
+          "startLine": 65,
+          "endLine": 206
+        },
+        {
+          "name": "encode",
+          "file": "lib/utils.js",
+          "startLine": 281,
+          "endLine": 360
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-82417",
+      "package": "qs",
+      "installedVersion": "6.11.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 311,
+          "endLine": 317
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 228,
+          "endLine": 234
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 224,
+          "endLine": 230
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 213,
+          "endLine": 219
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 213,
+          "endLine": 219
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 327,
+          "endLine": 333
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 241,
+          "endLine": 247
+        },
+        {
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 327,
+          "endLine": 333
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-2391",
+      "package": "qs",
+      "installedVersion": "6.11.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 55,
+          "endLine": 130
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 54,
+          "endLine": 130
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 126
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 126
+        },
+        {
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 60,
+          "endLine": 149
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-43799",
+      "package": "send",
+      "installedVersion": "0.18.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "redirect",
+          "file": "index.js",
+          "startLine": 471,
+          "endLine": 496
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-43800",
+      "package": "serve-static",
+      "installedVersion": "1.15.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "name": "redirect",
+          "file": "index.js",
+          "startLine": 183,
+          "endLine": 209
+        },
+        {
+          "name": "redirect",
+          "file": "index.js",
+          "startLine": 182,
+          "endLine": 208
+        }
+      ]
+    }
+  ],
+  "jsonwebtoken-breaking": [
+    {
+      "id": "CVE-2022-23539",
+      "package": "jsonwebtoken",
+      "installedVersion": "8.5.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "sign",
+          "file": "test/schema.tests.js",
+          "startLine": 13,
+          "endLine": 16
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 117,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 131,
+          "endLine": 133
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 143,
+          "endLine": 145
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 156,
+          "endLine": 160
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 170,
+          "endLine": 174
+        }
+      ]
+    },
+    {
+      "id": "CVE-2022-23540",
+      "package": "jsonwebtoken",
+      "installedVersion": "8.5.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "sign",
+          "file": "test/schema.tests.js",
+          "startLine": 13,
+          "endLine": 16
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 117,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 131,
+          "endLine": 133
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 143,
+          "endLine": 145
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 156,
+          "endLine": 160
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 170,
+          "endLine": 174
+        }
+      ]
+    },
+    {
+      "id": "CVE-2022-23541",
+      "package": "jsonwebtoken",
+      "installedVersion": "8.5.1",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "sign",
+          "file": "test/schema.tests.js",
+          "startLine": 13,
+          "endLine": 16
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 117,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 131,
+          "endLine": 133
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 143,
+          "endLine": 145
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 156,
+          "endLine": 160
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "keyFunc",
+          "file": "test/verify.tests.js",
+          "startLine": 170,
+          "endLine": 174
+        }
+      ]
+    }
+  ],
+  "lodash-reachable": [
+    {
+      "id": "CVE-2021-23337",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+          "name": "template",
+          "file": "lodash.js",
+          "startLine": 14796,
+          "endLine": 14905
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-4800",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+          "name": "template",
+          "file": "lodash.js",
+          "startLine": 14796,
+          "endLine": 14905
+        }
+      ]
+    },
+    {
+      "id": "CVE-2020-28500",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "toNumber",
+          "file": "lodash.js",
+          "startLine": 12496,
+          "endLine": 12515
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "trim",
+          "file": "lodash.js",
+          "startLine": 14998,
+          "endLine": 15012
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "trimEnd",
+          "file": "lodash.js",
+          "startLine": 15033,
+          "endLine": 15045
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-13465",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
+          "name": "baseUnset",
+          "file": "dist/lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
+          "name": "baseUnset",
+          "file": "lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        }
+      ]
+    }
+  ],
+  "lodash-unreachable": [
+    {
+      "id": "CVE-2021-23337",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+          "name": "template",
+          "file": "lodash.js",
+          "startLine": 14796,
+          "endLine": 14905
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-4800",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+          "name": "template",
+          "file": "lodash.js",
+          "startLine": 14796,
+          "endLine": 14905
+        }
+      ]
+    },
+    {
+      "id": "CVE-2020-28500",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "toNumber",
+          "file": "lodash.js",
+          "startLine": 12496,
+          "endLine": 12515
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "trim",
+          "file": "lodash.js",
+          "startLine": 14998,
+          "endLine": 15012
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
+          "name": "trimEnd",
+          "file": "lodash.js",
+          "startLine": 15033,
+          "endLine": 15045
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-13465",
+      "package": "lodash",
+      "installedVersion": "4.17.20",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
+          "name": "baseUnset",
+          "file": "dist/lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        },
+        {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
+          "name": "baseUnset",
+          "file": "lodash.js",
+          "startLine": 4371,
+          "endLine": 4375
+        }
+      ]
+    }
+  ],
+  "minimist-transitive": [
+    {
+      "id": "CVE-2021-44906",
+      "package": "minimist",
+      "installedVersion": "0.0.8",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703",
+          "name": "isConstructorOrProto",
+          "file": "index.js",
+          "startLine": 9,
+          "endLine": 11
+        },
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 23,
+          "endLine": 60
+        },
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/c2b981977fa834b223b408cfb860f933c9811e4d",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 69,
+          "endLine": 95
+        },
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/ef9153fc52b6cea0744b2239921c5dcae4697f11",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 19,
+          "endLine": 54
+        }
+      ]
+    },
+    {
+      "id": "CVE-2020-7598",
+      "package": "minimist",
+      "installedVersion": "0.0.8",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/10bd4cdf49d9686d48214be9d579a9cdfda37c68",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 176,
+          "endLine": 193
+        },
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/38a4d1caead72ef99e824bb420a2528eec03d9ab",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 69,
+          "endLine": 87
+        },
+        {
+          "commit": "https://github.com/minimistjs/minimist/commit/63e7ed05aa4b1889ec2f3b196426db4500cbda94",
+          "name": "setKey",
+          "file": "index.js",
+          "startLine": 69,
+          "endLine": 86
+        }
+      ]
+    }
+  ],
+  "request-no-fix": [
+    {
+      "id": "CVE-2025-7783",
+      "package": "form-data",
+      "installedVersion": "2.3.3",
+      "source": "commit-diff",
+      "functions": []
+    },
+    {
+      "id": "CVE-2026-12143",
+      "package": "form-data",
+      "installedVersion": "2.3.3",
+      "source": "commit-diff",
+      "functions": []
+    },
+    {
+      "id": "CVE-2025-15284",
+      "package": "qs",
+      "installedVersion": "6.5.6",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 60,
+          "endLine": 144
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 146,
+          "endLine": 188
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 54,
+          "endLine": 125
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 127,
+          "endLine": 163
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 123,
+          "endLine": 156
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 51,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 123,
+          "endLine": 156
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
+          "name": "parseValues",
+          "file": "lib/parse.js",
+          "startLine": 55,
+          "endLine": 125
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
+          "name": "parseObject",
+          "file": "lib/parse.js",
+          "startLine": 127,
+          "endLine": 163
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
+          "name": "merge",
+          "file": "lib/utils.js",
+          "startLine": 47,
+          "endLine": 105
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
+          "name": "combine",
+          "file": "lib/utils.js",
+          "startLine": 242,
+          "endLine": 244
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-82417",
+      "package": "qs",
+      "installedVersion": "6.5.6",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/ljharb/qs/commit/11859509fa5bc88bc9211f56b457910b86f2f728",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/13a4e92c6c39fb25688c3f9fab9455efc1ce4749",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/2d57faaa95e01690d134aad9838e787fbe90725b",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3220f034a9132078986a10eace1be05ba202d5df",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/3de8b576864200ec7a6b5dd3f94d15ad04694251",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 311,
+          "endLine": 317
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/41042b86c89452d018962a8b4cfc15884de35d33",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 228,
+          "endLine": 234
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/46a6ec467eab137f117a5290f19b956fd157d88f",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 224,
+          "endLine": 230
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/5b7bdf7f16180377c0576d0d265592315a5b992c",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 213,
+          "endLine": 219
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/6976873c63418115bbdedabbd52518509248e6d0",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 213,
+          "endLine": 219
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/89accbb6dbf7c8ae67a938590f79c6eac1196845",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/90a905c808da396586101e088089e6e5340ea9ff",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 327,
+          "endLine": 333
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/b160312399c2acec310ee05070f2e8247b3f309f",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 240,
+          "endLine": 246
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/e042b0e718b43312b1653cefc7eabf9fa420f5ad",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 302,
+          "endLine": 308
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/e65929f5b4360627be7ce9438dcf087a49e41ea4",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 241,
+          "endLine": 247
+        },
+        {
+          "commit": "https://github.com/ljharb/qs/commit/e83d321ffafb38cf210683ac31714fce6ce1c6c6",
+          "name": "isBuffer",
+          "file": "lib/utils.js",
+          "startLine": 327,
+          "endLine": 333
+        }
+      ]
+    },
+    {
+      "id": "CVE-2023-28155",
+      "package": "request",
+      "installedVersion": "2.88.2",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "Redirect",
+          "file": "lib/redirect.js",
+          "startLine": 6,
+          "endLine": 17
+        },
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "processRedirect",
+          "file": "lib/redirect.js",
+          "startLine": 86,
+          "endLine": 155
+        },
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "runTests",
+          "file": "tests/test-httpModule.js",
+          "startLine": 69,
+          "endLine": 98
+        },
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "doRedirect",
+          "file": "tests/test-redirect-complex.js",
+          "startLine": 65,
+          "endLine": 80
+        },
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "addTests",
+          "file": "tests/test-tunnel.js",
+          "startLine": 129,
+          "endLine": 450
+        }
+      ]
+    },
+    {
+      "id": "CVE-2023-26136",
+      "package": "tough-cookie",
+      "installedVersion": "2.5.0",
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "constructor",
+          "file": "lib/memstore.js",
+          "startLine": 39,
+          "endLine": 47
+        },
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "putCookie",
+          "file": "lib/memstore.js",
+          "startLine": 112,
+          "endLine": 121
+        },
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "removeAllCookies",
+          "file": "lib/memstore.js",
+          "startLine": 148,
+          "endLine": 151
+        },
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "inspectFallback",
+          "file": "lib/memstore.js",
+          "startLine": 196,
+          "endLine": 211
+        },
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "formatDomain",
+          "file": "lib/memstore.js",
+          "startLine": 213,
+          "endLine": 225
+        },
+        {
+          "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
+          "name": "formatPath",
+          "file": "lib/memstore.js",
+          "startLine": 227,
+          "endLine": 240
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-41907",
+      "package": "uuid",
+      "installedVersion": "3.4.0",
+      "source": "commit-diff",
+      "functions": []
+    }
+  ]
+}
