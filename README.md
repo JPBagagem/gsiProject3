@@ -330,6 +330,8 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Semgrep | Runs the rule to check for vulnerable usage during validation. |
 | `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
 
+`legacy/audit` holds an older approach that the pipeline does not use. [Its document](legacy/audit/AUDIT.md) explains how it works and why it was replaced.
+
 ## Deferred CVE format
 
 `deferred-cves.json` is a JSON array with one entry per deferred CVE, package, and installed version in the target repository. Each entry records the CVE ID, package name, installed version, known fixed version (or `null`), reachability result, and deferral reason. Use `breaking-upgrade` or `no-fixed-version` for `reason`.

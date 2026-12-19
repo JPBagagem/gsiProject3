@@ -1,5 +1,6 @@
 """Do npm audit de uma app às funções candidatas a vulneráveis.
-Uso: uv run python -m vf_extract.audit <app_dir> [--out specs/auto]
+Uso: uv run --project ../../vf-extract python audit.py <app_dir> [--out specs/auto]
+Abordagem antiga, não usada pelo pipeline: ver AUDIT.md.
 """
 import argparse
 import filecmp
@@ -12,7 +13,22 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from vf_extract.changed_fns import changed_lines, named_functions
+from vf_extract.changed_fns import old_hunk_lines, source_functions
+
+
+def changed_lines(old_file: str, new_file: str) -> list[int]:
+    result = subprocess.run(
+        ["git", "diff", "--no-index", "--no-ext-diff", "--no-color", "-U0", "--", old_file, new_file],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"git diff failed: {result.stderr.strip()}")
+
+    return old_hunk_lines(result.stdout)
+
+
+def named_functions(path: str) -> list[tuple[str, int, int]]:
+    return source_functions(Path(path).read_bytes())
 
 
 def npm_audit(app_dir: str) -> list[dict]:

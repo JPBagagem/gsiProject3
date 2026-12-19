@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.audit import changed_functions, npm_audit
+from audit import changed_functions, npm_audit
 
 
 class AuditTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class AuditTest(unittest.TestCase):
 
     def audit(self, report, returncode):
         result = subprocess.CompletedProcess([], returncode, json.dumps(report), "")
-        with patch("vf_extract.audit.subprocess.run", return_value=result):
+        with patch("audit.subprocess.run", return_value=result):
             return npm_audit(".")
 
     def test_advisories_keep_their_own_ranges(self):
