@@ -101,7 +101,7 @@ class PhaseOneTest(unittest.TestCase):
         item = {"VulnerabilityID": "CVE-2099-0001", "PkgName": "pkg", "InstalledVersion": "2.0.0"}
         cve, = normalize({"SchemaVersion": 2, "Results": [
             {"Vulnerabilities": [{**item, "FixedVersion": "1.2.3, 2.0.1"}]},
-            {"Vulnerabilities": [{**item, "FixedVersion": "2.0.1, 3.0.0"}]},
+            {"Vulnerabilities": [{**item, "FixedVersion": ">=2.0.1, >= 3.0.0"}]},
         ]})
         self.assertEqual(cve["fixedVersions"], ["1.2.3", "2.0.1", "3.0.0"])
 

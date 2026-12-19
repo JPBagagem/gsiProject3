@@ -31,7 +31,8 @@ def normalize(report: dict) -> list[dict]:
                 "patchLinks": [],
             })
             for fixed in (finding.get("FixedVersion") or "").split(","):
-                fixed = fixed.strip()
+                # Some advisories list the first fixed version as a range, such as ">=4.17.11".
+                fixed = fixed.strip().removeprefix(">=").strip()
                 if fixed and fixed not in cve["fixedVersions"]:
                     cve["fixedVersions"].append(fixed)
             cve["description"] = cve["description"] or finding.get("Description") or ""

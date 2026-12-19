@@ -1,0 +1,17 @@
+{
+  "name": "jsonwebtoken-breaking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jsonwebtoken": "8.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/jsonwebtoken": "8.5.9",
+    "typescript": "5.8.3"
+  }
+}

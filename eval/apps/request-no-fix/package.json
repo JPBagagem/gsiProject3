@@ -1,0 +1,17 @@
+{
+  "name": "request-no-fix",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "request": "2.88.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/request": "2.48.12",
+    "typescript": "5.8.3"
+  }
+}

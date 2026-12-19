@@ -1,0 +1,19 @@
+{
+  "name": "minimist-transitive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "minimist": "1.2.8",
+    "mkdirp": "0.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/minimist": "1.2.5",
+    "@types/mkdirp": "0.5.2",
+    "typescript": "5.8.3"
+  }
+}

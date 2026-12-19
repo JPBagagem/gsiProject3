@@ -256,15 +256,32 @@ Example result for a scan with two lodash CVEs:
 
 A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. `targetVersion` is `null` when no CVE in the group can be fixed. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
 
+## Evaluation apps
+
+`eval/expected.json` records the expected result for each case, with the reason.
+
+| App | Case |
+| --- | --- |
+| `lodash-reachable`, `lodash-unreachable` | Same direct dependency, with and without a call to the vulnerable function |
+| `minimist-transitive` | Vulnerable copy nested under `mkdirp`, next to a safe direct copy |
+| `jsonwebtoken-breaking` | The fixed version makes the app's tests fail |
+| `request-no-fix` | Direct dependency with no fixed version |
+| `json-server` | Real application: unmodified [json-server](https://github.com/typicode/json-server/tree/v0.17.4) v0.17.4 (MIT), with its own tests. Use `--entry lib` |
+
+`expectedStatus` is the reachability found by reading or running the code, or `null` if nobody has checked it. `ctprStatus` is what `ctpr check` returned on 2026-12-18. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
+
+Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A scan of `json-server` needs more than that, so some of its CVEs fail with `rate limit exceeded`.
+
 ## Run the tests
 
-With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need both evaluation apps installed and built.
+With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built.
 
 ```sh
 npm ci
-for app in lodash-reachable lodash-unreachable; do
-  npm ci --prefix "eval/apps/$app"
-  npm run build --prefix "eval/apps/$app"
+for app in eval/apps/*/; do
+  npm ci --ignore-scripts --prefix "$app"
+  npm run build --prefix "$app"
+  npm test --if-present --prefix "$app"
 done
 npm test
 ```
