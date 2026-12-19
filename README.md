@@ -225,7 +225,7 @@ Install, build, and check `eval/apps/lodash-unreachable` in the same way to obta
 
 The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
 
-`targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
+`targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app. Some of these are false positives: `ctpr check` reports `baseUnset` (CVE-2025-13465) as reachable in both apps, but neither app calls it. `eval/expected.json` explains why. [Other Jelly options](eval/jelly-options.md) do not remove them safely.
 
 One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine on 2026-12-19, with identical JSON output before and after:
 
