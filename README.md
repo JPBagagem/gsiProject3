@@ -227,6 +227,14 @@ The check locates named functions in the installed JavaScript to derive the coor
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
 
+One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine on 2026-12-19, with identical JSON output before and after:
+
+| App | CVEs | One Jelly run per CVE | One Jelly run |
+| --- | --- | --- | --- |
+| `lodash-reachable` | 4 | 9.5 s | 2.7 s |
+| `lodash-unreachable` | 4 | 9.6 s | 2.8 s |
+| `json-server` | 31 | 139.7 s | 7.6 s |
+
 ### Check whether each upgrade is compatible
 
 `ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry.
