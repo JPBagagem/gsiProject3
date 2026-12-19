@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import subprocess
+from collections import deque
 from pathlib import Path
 
 GITHUB_COMMIT = re.compile(
@@ -25,12 +26,15 @@ def normalize(report: dict) -> list[dict]:
                 "id": key[0],
                 "package": key[1],
                 "installedVersion": key[2],
-                "fixedVersion": None,
+                "fixedVersions": [],
                 "description": "",
                 "patchLinks": [],
             })
-            fixed = finding.get("FixedVersion") or ""
-            cve["fixedVersion"] = cve["fixedVersion"] or fixed.split(",")[0].strip() or None
+            for fixed in (finding.get("FixedVersion") or "").split(","):
+                # Some advisories list the first fixed version as a range, such as ">=4.17.11".
+                fixed = fixed.strip().removeprefix(">=").strip()
+                if fixed and fixed not in cve["fixedVersions"]:
+                    cve["fixedVersions"].append(fixed)
             cve["description"] = cve["description"] or finding.get("Description") or ""
             refs = finding.get("References") or []
             # shortcut: recognize GitHub commit references, extend when other patch hosts are needed
@@ -43,6 +47,53 @@ def normalize(report: dict) -> list[dict]:
     return list(findings.values())
 
 
+def resolve(packages: dict, location: str, name: str) -> str | None:
+    """Like Node.js, find the dependency in the closest node_modules."""
+    base = location
+    while (target := f"{base}/node_modules/{name}".lstrip("/")) not in packages:
+        if not base:
+            return None
+        base = base.rpartition("/")[0]
+    return target
+
+
+def own_packages(packages: dict) -> list[str]:
+    """List the app itself and its local packages, such as workspaces."""
+    return [path for path in packages if "node_modules" not in path.split("/")]
+
+
+def dependency_paths(packages: dict) -> dict[str, list[str]]:
+    """Map each lockfile location to the shortest chain of dependency names from the app."""
+    own = own_packages(packages)
+    paths = {path: [] for path in own}
+    queue = deque(own)
+    while queue:
+        location = queue.popleft()
+        entry = packages[location]
+        groups = ["dependencies", "optionalDependencies", "peerDependencies"]
+        if location in own:
+            groups.append("devDependencies")
+        for name in (name for group in groups for name in entry.get(group, {})):
+            target = resolve(packages, location, name)
+            if target and target not in paths:
+                paths[target] = [*paths[location], name]
+                queue.append(target)
+    return paths
+
+
+def add_installations(cves: list[dict], lock: dict) -> None:
+    packages = lock.get("packages", {})
+    paths = dependency_paths(packages)
+    for cve in cves:
+        cve["installations"] = [
+            {"path": path, "direct": len(paths.get(path, [])) == 1, "via": paths.get(path, [])}
+            for path, entry in sorted(packages.items())
+            if "node_modules/" in path and entry.get("version") == cve["installedVersion"]
+            # npm records the real name only when it differs from the folder, as in aliases.
+            and entry.get("name", path.rpartition("node_modules/")[2]) == cve["package"]
+        ]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
@@ -51,7 +102,11 @@ def main() -> None:
         raw = subprocess.check_output(
             ["trivy", "fs", "--format", "json", "."], cwd=args.checkout
         )
-        print(json.dumps(normalize(json.loads(raw)), indent=2))
+        cves = normalize(json.loads(raw))
+        # shortcut: only the root npm lockfile is read, use Trivy's Target when checkouts have several
+        lock = args.checkout / "package-lock.json"
+        add_installations(cves, json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {})
+        print(json.dumps(cves, indent=2))
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Scan failed: {exc}\n")
 

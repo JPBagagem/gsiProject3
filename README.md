@@ -4,11 +4,11 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, and Jelly reachability analysis are available through the CLI. Compatibility, remediation, and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, Jelly reachability analysis, and upgrade compatibility are available through the CLI. Remediation and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
 ## Pipeline
 
-Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. Trivy's `FixedVersion` determines whether to try a dependency upgrade. Remediation decisions for inconclusive Jelly results are **TBD**.
+Clone the target repository with `git clone`, then run `trivy fs --format json .` from its root. Process each CVE from the Trivy report. Patch availability determines how to identify the vulnerable function. CVEs for the same package and installed version share one upgrade. Trivy's `FixedVersion` values determine whether to try it and which version to target. Inconclusive Jelly results are never deferred automatically, as described in the [reachability rule](#reachability-rule).
 
 ```mermaid
 flowchart TD
@@ -25,15 +25,15 @@ flowchart TD
     end
 
     subgraph decision["Decision"]
-        fixed{"FixedVersion available?"}
+        fixed{"Target version available?"}
         fixed -->|Yes| compat["Run ctpr compat"]
         compat --> compatible{"Upgrade compatible?"}
-        compatible -->|No| breakingReach{"Vulnerable function reachable?"}
-        fixed -->|No| noFixReach{"Vulnerable function reachable?"}
+        compatible -->|No| breakingReach{"Reachability status?"}
+        fixed -->|No| noFixReach{"Reachability status?"}
     end
 
     subgraph remediation["Remediation"]
-        install["Install pkg at FixedVersion"]
+        install["Install pkg at target version"]
         migrate["Agent B migrates code for the upgrade"]
         rule["Agent A generates a Semgrep rule and validates it with Jelly"]
         rule --> mitigate["Agent C applies the mitigation"]
@@ -54,12 +54,15 @@ flowchart TD
     end
 
     trivy --> extract
-    check --> fixed
+    check --> group["Group CVEs by package and choose one target version"]
+    group --> fixed
     compatible -->|Yes| install
-    breakingReach -->|Yes| migrate
-    breakingReach -->|No| defer
-    noFixReach -->|Yes| rule
-    noFixReach -->|No| defer
+    breakingReach -->|reachable| migrate
+    breakingReach -->|unreachable| defer
+    breakingReach -->|inconclusive| issue
+    noFixReach -->|reachable| rule
+    noFixReach -->|unreachable| defer
+    noFixReach -->|inconclusive| issue
     install --> validate
     migrate --> validate
     mitigate --> validate
@@ -73,7 +76,7 @@ flowchart TD
     classDef success fill:#dcfce7,stroke:#15803d,color:#052e16
     classDef failure fill:#fee2e2,stroke:#b91c1c,color:#450a0a
 
-    class clone,trivy,extract,diff,check,compat,install,validate,retry deterministic
+    class clone,trivy,extract,diff,check,group,compat,install,validate,retry deterministic
     class fallback,migrate,rule,mitigate agent
     class patch,fixed,compatible,breakingReach,noFixReach,passed,attempts choice
     class defer deferred
@@ -81,9 +84,23 @@ flowchart TD
     class issue failure
 ```
 
-A compatible fix is applied with `npm install pkg@FixedVersion`. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer an unreachable CVE when the fix is breaking or no fixed version is available.
+A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
-Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis found the vulnerable function reachable or `low-priority` if it found the function unreachable. After three failed attempts, open an Issue labeled `manual-review`.
+Run `npm run build && npm test && ctpr check && ctpr compat` on each validation attempt. Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
+
+### Reachability rule
+
+Always read `status`. The `reachable` boolean is `false` for both `unreachable` and `inconclusive`.
+
+| Status | Compatible upgrade | Breaking upgrade | No fixed version |
+| --- | --- | --- | --- |
+| `reachable` | Install it | Agent B migrates the code | Agents A and C mitigate |
+| `unreachable` | Install it | Defer | Defer |
+| `inconclusive` | Install it | `manual-review` | `manual-review` |
+
+Use `unreachable` only when every relevant change in the fix was checked. The result is `inconclusive` if the fix changes code that cannot be checked, or if the vulnerability can have an effect without a function call. Examples are a malicious install script and an insecure default setting. Remove or replace malicious packages urgently.
+
+`ctpr check` does not detect all of these cases yet, so it can still report `unreachable` for them. See [issue #29](https://github.com/STojal/gsiProject3/issues/29).
 
 ## Phase 1 — Scan and extract vulnerable functions
 
@@ -123,11 +140,16 @@ Example entry from `ctpr-scan` (description shortened):
   "id": "CVE-2021-23337",
   "package": "lodash",
   "installedVersion": "4.17.20",
-  "fixedVersion": "4.17.21",
+  "fixedVersions": ["4.17.21"],
   "description": "The lodash template function is affected.",
-  "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"]
+  "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"],
+  "installations": [
+    {"path": "node_modules/lodash", "direct": true, "via": ["lodash"]}
+  ]
 }
 ```
+
+`installations` lists every copy of that package version in the root `package-lock.json`. `direct` is `true` when the app, or one of its workspaces, declares the package. `via` is the shortest dependency chain, so its first entry is the direct dependency that brings the package in. Other packages can depend on the same copy. The list is empty without a root npm lockfile in version 2 or later.
 
 Example output from `vf-extract`:
 
@@ -149,7 +171,7 @@ Example output from `vf-extract`:
 }
 ```
 
-The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. It uses the first version listed by Trivy when several fixes are reported, or `null` when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
+The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. `fixedVersions` keeps every version listed by Trivy, and is empty when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
 
 To load these settings from a file, copy `.env.example` to `.env`, edit it, and run `set -a; source ./.env; set +a` in Bash before running the pipeline.
 
@@ -203,40 +225,91 @@ Install, build, and check `eval/apps/lodash-unreachable` in the same way to obta
 
 The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
 
-`targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
+`targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app. Some of these are false positives: `ctpr check` reports `baseUnset` (CVE-2025-13465) as reachable in both apps, but neither app calls it. `eval/expected.json` explains why. [Other Jelly options](eval/jelly-options.md) do not remove them safely.
 
-### Check fixed version availability
+One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine on 2026-12-19, with identical JSON output before and after:
 
-`ctpr compat` currently checks whether Trivy listed a fixed version for each CVE. It reads the normalized scan output and reports availability without installing packages or accessing the registry.
+| App | CVEs | One Jelly run per CVE | One Jelly run |
+| --- | --- | --- | --- |
+| `lodash-reachable` | 4 | 9.5 s | 2.7 s |
+| `lodash-unreachable` | 4 | 9.6 s | 2.8 s |
+| `json-server` | 31 | 139.7 s | 7.6 s |
+
+### Check whether each upgrade is compatible
+
+`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry.
 Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
 
 ```sh
-uv run --locked --project vf-extract ctpr compat --cves /tmp/lodash-cves.json
+uv run --locked --project vf-extract ctpr compat eval/apps/jsonwebtoken-breaking \
+  --cves /tmp/jsonwebtoken-cves.json
 ```
 
-Example result for one CVE:
+Example result, with one of the three CVEs and a shortened output:
 
 ```json
-{
-  "id": "CVE-2021-23337",
-  "package": "lodash",
-  "installedVersion": "4.17.20",
-  "fixedVersion": "4.17.21",
-  "fixedVersionAvailable": true
-}
+[
+  {
+    "package": "jsonwebtoken",
+    "installedVersion": "8.5.1",
+    "targetVersion": "9.0.0",
+    "cves": [
+      {"id": "CVE-2022-23539", "fixedVersions": ["9.0.0"], "fixedByTarget": true}
+    ],
+    "changeType": "major",
+    "compatibility": {
+      "status": "incompatible",
+      "install": "passed",
+      "build": "passed",
+      "tests": "failed",
+      "output": "Error: secretOrPrivateKey has a minimum key size of 2048 bits for RS256",
+      "reason": "The tests failed after the upgrade"
+    }
+  }
+]
 ```
 
-When Trivy lists no fix, the command returns `"fixedVersion": null` and `"fixedVersionAvailable": false`. This keeps the availability check local and gives both cases an explicit result. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
+`targetVersion` is the lowest listed version, above the installed one, that covers every fixable CVE in the group. A fix can be released on several lines. With fixes `1.2.3` and `2.0.1`, version `1.3.0` is covered but `2.0.0` is not.
+
+A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. When no CVE in the group can be fixed, `targetVersion`, `changeType` and `compatibility` are `null`.
+
+`changeType` is `major`, `minor`, `patch` or `prerelease`. It does not affect `status`:
+
+| Status | Meaning |
+| --- | --- |
+| `compatible` | The build, if there is one, and the tests pass after the upgrade |
+| `incompatible` | The build or tests fail after the upgrade, or npm finds a dependency conflict |
+| `no-tests` | The app has no test script, so nothing shows that it still works. Do not treat it as compatible |
+| `inconclusive` | The upgrade could not be judged. For example, the app already failed before it, or the install failed |
+
+In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
+
+## Evaluation apps
+
+`eval/expected.json` records the expected result for each case, with the reason.
+
+| App | Case |
+| --- | --- |
+| `lodash-reachable`, `lodash-unreachable` | Same direct dependency, with and without a call to the vulnerable function |
+| `minimist-transitive` | Vulnerable copy nested under `mkdirp`, next to a safe direct copy |
+| `jsonwebtoken-breaking` | The fixed version makes the app's tests fail |
+| `request-no-fix` | Direct dependency with no fixed version |
+| `json-server` | Real application: unmodified [json-server](https://github.com/typicode/json-server/tree/v0.17.4) v0.17.4 (MIT), with its own tests. Use `--entry lib` |
+
+`expectedStatus` is the reachability found by reading or running the code, or `null` if nobody has checked it. `ctprStatus` is what `ctpr check` returned on 2026-12-18. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
+
+Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A scan of `json-server` needs more than that, so some of its CVEs fail with `rate limit exceeded`.
 
 ## Run the tests
 
-With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need both evaluation apps installed and built.
+With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built. The compatibility tests download packages from the npm registry.
 
 ```sh
 npm ci
-for app in lodash-reachable lodash-unreachable; do
-  npm ci --prefix "eval/apps/$app"
-  npm run build --prefix "eval/apps/$app"
+for app in eval/apps/*/; do
+  npm ci --ignore-scripts --prefix "$app"
+  npm run build --prefix "$app"
+  npm test --if-present --prefix "$app"
 done
 npm test
 ```
@@ -250,12 +323,14 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
-| `ctpr compat` | Reports whether Trivy lists a fixed version. Upgrade compatibility checks are planned. |
+| `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
 | Semgrep | Runs the rule to check for vulnerable usage during validation. |
 | `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
+
+`legacy/audit` holds an older approach that the pipeline does not use. [Its document](legacy/audit/AUDIT.md) explains how it works and why it was replaced.
 
 ## Deferred CVE format
 

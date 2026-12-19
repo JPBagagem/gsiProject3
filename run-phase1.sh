@@ -9,7 +9,7 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --cves-out FILE       Normalized vulnerabilities (default: cves.json)
   --functions-out FILE  Function extraction results (default: functions.json)
   --reachability-out FILE  Also run ctpr check and save its JSON results
-  --compat-out FILE     Also report fixed version availability as JSON
+  --compat-out FILE     Also try one upgrade per package and save the results as JSON
   --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
@@ -162,13 +162,15 @@ export PATH="$tools_dir/bin:$tools_dir/node/bin:$HOME/.local/bin:$PATH"
 check_tool uv
 check_tool jq
 check_tool trivy
-if [[ -n "$reachability_out" ]]; then
+if [[ -n "$reachability_out" || -n "$compat_out" ]]; then
   if ! node -e 'process.exit(+process.versions.node.split(".")[0] < 22)' 2>/dev/null ||
      ! npm --version >/dev/null 2>&1; then
     install_tool node
   fi
   node --version >&2
   npm --version >&2
+fi
+if [[ -n "$reachability_out" ]]; then
   jelly="$repo_dir/node_modules/.bin/jelly"
   if ! "$jelly" --version >/dev/null 2>&1; then
     npm ci --include=dev --prefix "$repo_dir"
@@ -206,8 +208,8 @@ if [[ -n "$reachability_out" ]]; then
   printf 'Reachability results: %s\n' "$reachability_out"
 fi
 if [[ -n "$compat_out" ]]; then
-  "${run[@]}" ctpr compat --cves "$cves_out" > "$stage/compat.json"
+  "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" > "$stage/compat.json"
   cp -- "$stage/compat.json" "$compat_out"
-  printf 'Fixed version results: %s\n' "$compat_out"
+  printf 'Upgrade results: %s\n' "$compat_out"
 fi
 exit "$failed"

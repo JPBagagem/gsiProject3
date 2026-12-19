@@ -1,0 +1,621 @@
+[
+  {
+    "app": "lodash-reachable",
+    "case": "direct",
+    "package": "lodash",
+    "installedVersion": "4.17.20",
+    "direct": true,
+    "targetVersion": "4.18.0",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2021-23337",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2026-4800",
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2020-28500",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2025-13465",
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "The app calls _.template. The other two reachable results are false positives. For CVE-2025-13465, template calls attempt, which runs the wrapper shared by all rest-argument functions, and Jelly also assigns it the _.omit callback that calls baseUnset. For CVE-2020-28500, template calls the native slice of a string, and Jelly takes it for lodash's own slice, which calls toNumber. V8 coverage of one run shows no call to baseUnset, toNumber, trim or trimEnd."
+  },
+  {
+    "app": "lodash-unreachable",
+    "case": "direct",
+    "package": "lodash",
+    "installedVersion": "4.17.20",
+    "direct": true,
+    "targetVersion": "4.18.0",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2021-23337",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2026-4800",
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2020-28500",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2025-13465",
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "The app only calls _.chunk. CVE-2025-13465 is a false positive: chunk calls nativeMax, which is Math.max, but Jelly resolves it to the wrapper shared by lodash's rest-argument functions, and from there to the _.omit callback that calls baseUnset. Jelly's other path, _.pick while lodash loads, needs a context argument that is not passed. V8 coverage of one run shows no call to baseUnset. CVE-2020-28500 is reachable: chunk converts its size with toInteger, toFinite and toNumber. The size is the number 2, so toNumber returns before the vulnerable regular expression."
+  },
+  {
+    "app": "minimist-transitive",
+    "case": "transitive",
+    "package": "minimist",
+    "installedVersion": "0.0.8",
+    "direct": false,
+    "targetVersion": "0.2.4",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2021-44906",
+        "fixedVersions": [
+          "1.2.6",
+          "0.2.4"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2020-7598",
+        "fixedVersions": [
+          "0.2.1",
+          "1.2.3"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Only the mkdirp command line script loads the nested minimist, and the app uses the library. Installing minimist@1.2.8 directly leaves the nested copy. Updating mkdirp to 0.5.6 removes it and the app tests pass."
+  },
+  {
+    "app": "jsonwebtoken-breaking",
+    "case": "breaking upgrade",
+    "package": "jsonwebtoken",
+    "installedVersion": "8.5.1",
+    "direct": true,
+    "targetVersion": "9.0.0",
+    "upgradeBreaksApp": true,
+    "cves": [
+      {
+        "id": "CVE-2022-23539",
+        "fixedVersions": [
+          "9.0.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2022-23540",
+        "fixedVersions": [
+          "9.0.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2022-23541",
+        "fixedVersions": [
+          "9.0.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "The app calls jwt.verify, which the fix changes. ctpr cannot match it because the library exports an anonymous function. Version 9 rejects the app's 1024-bit RSA key, so the app tests fail after the upgrade."
+  },
+  {
+    "app": "request-no-fix",
+    "case": "no fix",
+    "package": "request",
+    "installedVersion": "2.88.2",
+    "direct": true,
+    "targetVersion": null,
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2023-28155",
+        "fixedVersions": [],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "Every request creates a Redirect object, and the app test follows a redirect. The package is deprecated and has no fixed version. Its vulnerable dependencies are not part of this case."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "body-parser",
+    "installedVersion": "1.20.1",
+    "direct": false,
+    "targetVersion": "1.20.9",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-45590",
+        "fixedVersions": [
+          "1.20.3"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-111181",
+        "fixedVersions": [
+          "2.4.0",
+          "1.20.9"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2026-12590",
+        "fixedVersions": [
+          "1.20.6",
+          "2.3.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "body-parser",
+    "installedVersion": "1.20.2",
+    "direct": true,
+    "targetVersion": "1.20.9",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-45590",
+        "fixedVersions": [
+          "1.20.3"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2026-111181",
+        "fixedVersions": [
+          "2.4.0",
+          "1.20.9"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2026-12590",
+        "fixedVersions": [
+          "1.20.6",
+          "2.3.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "The app parses JSON and form bodies. A JSON POST runs read, so the unreachable result from ctpr for CVE-2026-111181 is wrong."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "compression",
+    "installedVersion": "1.7.4",
+    "direct": true,
+    "targetVersion": "1.8.2",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2026-87776",
+        "fixedVersions": [
+          "1.8.2"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Every compressed response runs onResponseHeaders."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "cookie",
+    "installedVersion": "0.5.0",
+    "direct": false,
+    "targetVersion": "0.7.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-47764",
+        "fixedVersions": [
+          "0.7.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "express",
+    "installedVersion": "4.18.2",
+    "direct": true,
+    "targetVersion": "4.20.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-29041",
+        "fixedVersions": [
+          "4.19.2",
+          "5.0.0-beta.3"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2024-43796",
+        "fixedVersions": [
+          "4.20.0",
+          "5.0.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      }
+    ],
+    "reason": "Creating a resource calls res.location, so the unreachable result from ctpr for CVE-2024-29041 is wrong."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "lodash",
+    "installedVersion": "4.17.21",
+    "direct": true,
+    "targetVersion": "4.18.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2026-4800",
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      },
+      {
+        "id": "CVE-2025-13465",
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "morgan",
+    "installedVersion": "1.10.0",
+    "direct": true,
+    "targetVersion": "1.12.1",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2026-15603",
+        "fixedVersions": [
+          "1.12.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2026-5078",
+        "fixedVersions": [
+          "1.11.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-87859",
+        "fixedVersions": [
+          "1.12.1"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Loading morgan runs token, which the fix for CVE-2026-15603 changes."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "nanoid",
+    "installedVersion": "3.3.6",
+    "direct": true,
+    "targetVersion": "3.3.18",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2026-67213",
+        "fixedVersions": [
+          "3.3.18",
+          "5.1.6"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-67214",
+        "fixedVersions": [
+          "3.3.16",
+          "5.1.16"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-73086",
+        "fixedVersions": [
+          "3.3.12",
+          "5.1.11"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2024-55565",
+        "fixedVersions": [
+          "5.0.9",
+          "3.3.8"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Creating a resource next to string ids calls nanoid, which runs fillPool."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "on-headers",
+    "installedVersion": "1.0.2",
+    "direct": false,
+    "targetVersion": "1.1.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2025-7339",
+        "fixedVersions": [
+          "1.1.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "path-to-regexp",
+    "installedVersion": "0.1.7",
+    "direct": false,
+    "targetVersion": "0.1.13",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-45296",
+        "fixedVersions": [
+          "1.9.0",
+          "0.1.10",
+          "8.0.0",
+          "3.3.0",
+          "6.3.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2024-52798",
+        "fixedVersions": [
+          "0.1.12"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-4867",
+        "fixedVersions": [
+          "0.1.13"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Express compiles each route with this function."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "path-to-regexp",
+    "installedVersion": "1.8.0",
+    "direct": false,
+    "targetVersion": "1.9.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-45296",
+        "fixedVersions": [
+          "1.9.0",
+          "0.1.10",
+          "8.0.0",
+          "3.3.0",
+          "6.3.0"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "express-urlrewrite compiles each custom route with it."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "proxy-addr",
+    "installedVersion": "2.0.7",
+    "direct": false,
+    "targetVersion": "2.0.8",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2026-90711",
+        "fixedVersions": [
+          "2.0.8"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "qs",
+    "installedVersion": "6.11.0",
+    "direct": false,
+    "targetVersion": "6.16.1",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2025-15284",
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      },
+      {
+        "id": "CVE-2026-110816",
+        "fixedVersions": [
+          "6.16.1"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-82417",
+        "fixedVersions": [
+          "6.16.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "inconclusive"
+      },
+      {
+        "id": "CVE-2026-2391",
+        "fixedVersions": [
+          "6.14.2"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "reachable"
+      }
+    ],
+    "reason": "Express parses each query string with qs.parse."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "send",
+    "installedVersion": "0.18.0",
+    "direct": false,
+    "targetVersion": "0.19.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-43799",
+        "fixedVersions": [
+          "0.19.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  },
+  {
+    "app": "json-server",
+    "case": "real application",
+    "package": "serve-static",
+    "installedVersion": "1.15.0",
+    "direct": false,
+    "targetVersion": "1.16.0",
+    "upgradeBreaksApp": false,
+    "cves": [
+      {
+        "id": "CVE-2024-43800",
+        "fixedVersions": [
+          "1.16.0",
+          "2.1.0"
+        ],
+        "expectedStatus": null,
+        "ctprStatus": "unreachable"
+      }
+    ],
+    "reason": "Reachability was not checked by hand."
+  }
+]

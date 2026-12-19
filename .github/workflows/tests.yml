@@ -27,11 +27,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install Jelly
         run: npm ci
-      - name: Install and build the evaluation apps
+      - name: Install, build and test the evaluation apps
         run: |
-          for app in lodash-reachable lodash-unreachable; do
-            npm ci --prefix "eval/apps/$app"
-            npm run build --prefix "eval/apps/$app"
+          for app in eval/apps/*/; do
+            npm ci --ignore-scripts --prefix "$app"
+            npm run build --prefix "$app"
+            npm test --if-present --prefix "$app"
           done
       - name: Run tests
         run: npm test
