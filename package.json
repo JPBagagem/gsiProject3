@@ -7,7 +7,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "uv run --locked --project vf-extract python -m unittest discover -s vf-extract/tests"
+    "test": "uv run --locked --project vf-extract python -m unittest discover -s vf-extract/tests && uv run --locked --project vf-extract python -m unittest discover -s legacy/audit"
   },
   "dependencies": {
     "@cs-au-dk/jelly": "0.13.0"

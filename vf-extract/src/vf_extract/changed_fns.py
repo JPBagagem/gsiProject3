@@ -1,24 +1,11 @@
 """Map changed JavaScript lines to function ranges in the old source."""
 
 import re
-import subprocess
-from pathlib import Path
 
 from tree_sitter import Language, Parser
 from tree_sitter_javascript import language
 
 JS = Language(language())
-
-
-def changed_lines(old_file: str, new_file: str) -> list[int]:
-    result = subprocess.run(
-        ["git", "diff", "--no-index", "--no-ext-diff", "--no-color", "-U0", "--", old_file, new_file],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    if result.returncode not in (0, 1):
-        raise RuntimeError(f"git diff failed: {result.stderr.strip()}")
-
-    return old_hunk_lines(result.stdout)
 
 
 def old_hunk_lines(diff: str) -> list[int]:
@@ -42,10 +29,6 @@ def old_hunk_lines(diff: str) -> list[int]:
             lines.append(old_line - 1)
             insertion = False
     return lines
-
-
-def named_functions(path: str) -> list[tuple[str, int, int]]:
-    return source_functions(Path(path).read_bytes())
 
 
 def source_functions(source: bytes) -> list[tuple[str, int, int]]:
