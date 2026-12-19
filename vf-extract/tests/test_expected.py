@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from vf_extract.check import group_upgrades
+from vf_extract.compat import group_upgrades
 from vf_extract.scan import add_installations
 
 EVAL = Path(__file__).resolve().parents[2] / "eval"

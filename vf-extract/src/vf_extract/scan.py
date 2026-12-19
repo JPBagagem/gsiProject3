@@ -47,10 +47,24 @@ def normalize(report: dict) -> list[dict]:
     return list(findings.values())
 
 
+def resolve(packages: dict, location: str, name: str) -> str | None:
+    """Like Node.js, find the dependency in the closest node_modules."""
+    base = location
+    while (target := f"{base}/node_modules/{name}".lstrip("/")) not in packages:
+        if not base:
+            return None
+        base = base.rpartition("/")[0]
+    return target
+
+
+def own_packages(packages: dict) -> list[str]:
+    """List the app itself and its local packages, such as workspaces."""
+    return [path for path in packages if "node_modules" not in path.split("/")]
+
+
 def dependency_paths(packages: dict) -> dict[str, list[str]]:
     """Map each lockfile location to the shortest chain of dependency names from the app."""
-    # Entries outside node_modules are the app itself and its local packages, such as workspaces.
-    own = [path for path in packages if "node_modules" not in path.split("/")]
+    own = own_packages(packages)
     paths = {path: [] for path in own}
     queue = deque(own)
     while queue:
@@ -60,11 +74,8 @@ def dependency_paths(packages: dict) -> dict[str, list[str]]:
         if location in own:
             groups.append("devDependencies")
         for name in (name for group in groups for name in entry.get(group, {})):
-            # Like Node.js, use the closest node_modules that contains the dependency.
-            base = location
-            while (target := f"{base}/node_modules/{name}".lstrip("/")) not in packages and base:
-                base = base.rpartition("/")[0]
-            if target in packages and target not in paths:
+            target = resolve(packages, location, name)
+            if target and target not in paths:
                 paths[target] = [*paths[location], name]
                 queue.append(target)
     return paths
