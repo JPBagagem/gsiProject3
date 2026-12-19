@@ -1,0 +1,233 @@
+"""Group CVEs into upgrades and try each one in an isolated copy of the app."""
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from vf_extract.scan import add_installations, own_packages, resolve
+
+TIMEOUT = 600
+NPM_FLAGS = ["--ignore-scripts", "--include=dev", "--no-audit", "--no-fund"]
+
+
+def version_key(version: str) -> tuple:
+    """Sort key that follows SemVer precedence, including prereleases."""
+    match = re.fullmatch(
+        r"v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?",
+        version, re.ASCII,
+    )
+    if not match:
+        raise ValueError(f"Cannot compare version {version!r}")
+    release = tuple(int(part or 0) for part in match.groups()[:3])
+    prerelease = [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in (match[4] or "").split(".") if part
+    ]
+    return *release, not prerelease, prerelease
+
+
+def covers(version: str, fixes: list[str]) -> bool:
+    """Tell whether a version includes a fix that was released on one or more release lines."""
+    target = version_key(version)
+    keys = [version_key(fix) for fix in fixes]
+    later = [key for key in keys if key > target]
+    if not later:
+        return bool(keys)
+    # A later fix means some newer line was patched separately. The target is only safe if its
+    # own line has an earlier fix: same major, or same minor when both fixes share the major.
+    following = min(later)
+    size = 1 if following[0] != target[0] else 2
+    return following[:size] != target[:size] and any(
+        key <= target and key[:size] == target[:size] for key in keys
+    )
+
+
+def group_upgrades(cves: list) -> list[dict]:
+    """Choose one target version per package and installed version."""
+    if not isinstance(cves, list):
+        raise ValueError("Expected a JSON array of Phase 1 scan results")
+    groups = {}
+    for cve in cves:
+        if not isinstance(cve.get("fixedVersions"), list):
+            raise ValueError(f"{cve['id']} has no fixedVersions list, run ctpr-scan again")
+        groups.setdefault((cve["package"], cve["installedVersion"]), []).append(cve)
+    results = []
+    for (package, installed), members in groups.items():
+        fixable = []
+        candidates = set()
+        for cve in members:
+            try:
+                current = version_key(installed)
+                newer = {fix for fix in cve["fixedVersions"] if version_key(fix) > current}
+            except ValueError as error:
+                print(f"{cve['id']} ({package}) left out of the target: {error}", file=sys.stderr)
+                continue
+            if newer:
+                fixable.append(cve["fixedVersions"])
+                candidates |= newer
+        # The highest candidate covers every fixable CVE, so one always qualifies.
+        target = min(
+            (fix for fix in candidates if all(covers(fix, fixes) for fixes in fixable)),
+            key=version_key, default=None,
+        )
+        results.append({
+            "package": package,
+            "installedVersion": installed,
+            "targetVersion": target,
+            "cves": [{
+                "id": cve["id"],
+                "fixedVersions": cve["fixedVersions"],
+                "fixedByTarget": cve["fixedVersions"] in fixable,
+            } for cve in members],
+        })
+    return results
+
+
+def change_type(installed: str, target: str) -> str:
+    """Name the first SemVer part that changes."""
+    pairs = zip(("major", "minor", "patch"), version_key(installed), version_key(target))
+    return next((name for name, old, new in pairs if old != new), "prerelease")
+
+
+def run(command: list[str], cwd: Path) -> tuple[bool, str]:
+    """Run a command and return whether it passed, with the end of its output."""
+    # An outer npm exports its own prefix, which would send this npm to another folder.
+    env = {
+        key: value for key, value in os.environ.items()
+        if key.lower() not in {"npm_config_prefix", "npm_config_local_prefix"}
+    }
+    process = subprocess.Popen(
+        command, cwd=cwd, env={**env, "CI": "true"}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True,
+    )
+    try:
+        output, _ = process.communicate(timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        # npm starts child processes, so stop the whole group.
+        os.killpg(process.pid, signal.SIGKILL)
+        output = process.communicate()[0] + f"\nStopped after {TIMEOUT} seconds"
+    return process.returncode == 0, "\n".join(output.strip().splitlines()[-40:])
+
+
+def build_and_test(app: Path) -> dict:
+    scripts = json.loads((app / "package.json").read_text(encoding="utf-8")).get("scripts", {})
+    result = {"build": "missing", "tests": "missing"}
+    for step, script in (("build", "build"), ("tests", "test")):
+        # npm init writes a test script that only prints this message and fails.
+        if not scripts.get(script) or "no test specified" in scripts[script]:
+            continue
+        passed, output = run(["npm", "run", script], app)
+        result[step] = "passed" if passed else "failed"
+        if not passed:
+            if step == "build":
+                result["tests"] = "not-run"
+            return {**result, "output": output}
+    return result
+
+
+def installed_copies(lock: dict, package: str, version: str) -> list[str]:
+    cve = {"package": package, "installedVersion": version}
+    add_installations([cve], lock)
+    return [item["path"] for item in cve["installations"]]
+
+
+def declare_target(app: Path, packages: dict, copies: list[str], package: str, target: str) -> None:
+    """Ask for the target wherever the vulnerable copies are used, and unlock those copies."""
+    def update(entry: dict, location: str) -> None:
+        # Peer ranges stay as they are, so npm can still report a real conflict.
+        for group in ("dependencies", "devDependencies", "optionalDependencies"):
+            for name in entry.get(group, {}):
+                if resolve(packages, location, name) in copies:
+                    entry[group][name] = target if name == package else f"npm:{package}@{target}"
+
+    for location in own_packages(packages):
+        path = app / location / "package.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        update(manifest, location)
+        path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    # npm overrides do not reliably replace locked copies, so edit what the lockfile asks for.
+    path = app / "package-lock.json"
+    lock = json.loads(path.read_text(encoding="utf-8"))
+    for location, entry in list(lock["packages"].items()):
+        if any(location == copy or location.startswith(f"{copy}/") for copy in copies):
+            del lock["packages"][location]
+        else:
+            update(entry, location)
+    path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+
+
+def try_upgrade(clean: Path, copy: Path, group: dict) -> dict:
+    """Install one target version in a new copy of the app, then build and test it."""
+    package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
+    result = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
+    lock = json.loads((clean / "package-lock.json").read_text(encoding="utf-8"))
+    copies = installed_copies(lock, package, installed)
+    if not copies:
+        return {**result, "reason": f"{package}@{installed} is not in package-lock.json"}
+    shutil.copytree(clean, copy, symlinks=True)
+    declare_target(copy, lock["packages"], copies, package, target)
+    passed, output = run(["npm", "install", *NPM_FLAGS], copy)
+    if not passed:
+        # Other failures, such as a registry error, say nothing about compatibility.
+        conflict = "ERESOLVE" in output
+        return {
+            **result, "status": "incompatible" if conflict else "inconclusive", "install": "failed",
+            "reason": "npm found a dependency conflict" if conflict else "The install failed", "output": output,
+        }
+    lock = json.loads((copy / "package-lock.json").read_text(encoding="utf-8"))
+    if installed_copies(lock, package, installed) or not installed_copies(lock, package, target):
+        return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
+    result = {**result, "install": "passed", **build_and_test(copy)}
+    if "failed" in (result["build"], result["tests"]):
+        step = "build" if result["build"] == "failed" else "tests"
+        return {**result, "status": "incompatible", "reason": f"The {step} failed after the upgrade"}
+    if result["tests"] == "missing":
+        return {**result, "status": "no-tests", "reason": "The app has no test script"}
+    return {**result, "status": "compatible", "reason": "The tests passed after the upgrade"}
+
+
+def check_upgrades(app: Path, groups: list[dict]) -> list[dict]:
+    """Add the SemVer change and the result of trying each upgrade on its own."""
+    results = [{
+        **group,
+        "changeType": change_type(group["installedVersion"], group["targetVersion"])
+        if group["targetVersion"] else None,
+        "compatibility": None,
+    } for group in groups]
+    upgrades = [group for group in results if group["targetVersion"]]
+    if not upgrades:
+        return results
+    blocked = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
+    with tempfile.TemporaryDirectory(prefix="ctpr-compat-") as directory:
+        clean = Path(directory) / "clean"
+        if not (app / "package-lock.json").is_file():
+            blocked["reason"] = "The app has no package-lock.json"
+        else:
+            print("Checking the app before any upgrade", file=sys.stderr)
+            shutil.copytree(app, clean, symlinks=True, ignore=shutil.ignore_patterns("node_modules"))
+            passed, output = run(["npm", "ci", *NPM_FLAGS], clean)
+            if not passed:
+                blocked |= {"reason": "The install failed before the upgrade", "output": output}
+            else:
+                baseline = Path(directory) / "baseline"
+                shutil.copytree(clean, baseline, symlinks=True)
+                before = build_and_test(baseline)
+                shutil.rmtree(baseline)
+                if "output" in before:
+                    blocked |= {"reason": "The build or tests failed before the upgrade", "output": before["output"]}
+        for group in upgrades:
+            if "reason" in blocked:
+                group["compatibility"] = blocked
+                continue
+            print(f"Trying {group['package']} {group['installedVersion']} -> {group['targetVersion']}", file=sys.stderr)
+            # One at a time, because test suites can share ports or other resources.
+            copy = Path(directory) / "upgrade"
+            group["compatibility"] = try_upgrade(clean, copy, group)
+            shutil.rmtree(copy, ignore_errors=True)
+    return results

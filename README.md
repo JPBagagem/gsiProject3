@@ -4,7 +4,7 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, and Jelly reachability analysis are available through the CLI. Compatibility, remediation, and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, Jelly reachability analysis, and upgrade compatibility are available through the CLI. Remediation and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
 ## Pipeline
 
@@ -227,34 +227,54 @@ The check locates named functions in the installed JavaScript to derive the coor
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app.
 
-### Choose one target version per package
+### Check whether each upgrade is compatible
 
-`ctpr compat` groups the CVEs that share a package and installed version, so that one upgrade fixes them together. It reads the normalized scan output without installing packages or accessing the registry.
+`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry.
 Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
 
 ```sh
-uv run --locked --project vf-extract ctpr compat --cves /tmp/lodash-cves.json
+uv run --locked --project vf-extract ctpr compat eval/apps/jsonwebtoken-breaking \
+  --cves /tmp/jsonwebtoken-cves.json
 ```
 
-Example result for a scan with two lodash CVEs:
+Example result, with one of the three CVEs and a shortened output:
 
 ```json
 [
   {
-    "package": "lodash",
-    "installedVersion": "4.17.20",
-    "targetVersion": "4.18.0",
+    "package": "jsonwebtoken",
+    "installedVersion": "8.5.1",
+    "targetVersion": "9.0.0",
     "cves": [
-      {"id": "CVE-2021-23337", "fixedVersions": ["4.17.21"], "fixedByTarget": true},
-      {"id": "CVE-2026-4800", "fixedVersions": ["4.18.0"], "fixedByTarget": true}
-    ]
+      {"id": "CVE-2022-23539", "fixedVersions": ["9.0.0"], "fixedByTarget": true}
+    ],
+    "changeType": "major",
+    "compatibility": {
+      "status": "incompatible",
+      "install": "passed",
+      "build": "passed",
+      "tests": "failed",
+      "output": "Error: secretOrPrivateKey has a minimum key size of 2048 bits for RS256",
+      "reason": "The tests failed after the upgrade"
+    }
   }
 ]
 ```
 
 `targetVersion` is the lowest listed version, above the installed one, that covers every fixable CVE in the group. A fix can be released on several lines. With fixes `1.2.3` and `2.0.1`, version `1.3.0` is covered but `2.0.0` is not.
 
-A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. `targetVersion` is `null` when no CVE in the group can be fixed. **TODO** Assess upgrade compatibility using SemVer, an isolated dependency install, the build, and tests.
+A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. When no CVE in the group can be fixed, `targetVersion`, `changeType` and `compatibility` are `null`.
+
+`changeType` is `major`, `minor`, `patch` or `prerelease`. It does not affect `status`:
+
+| Status | Meaning |
+| --- | --- |
+| `compatible` | The build, if there is one, and the tests pass after the upgrade |
+| `incompatible` | The build or tests fail after the upgrade, or npm finds a dependency conflict |
+| `no-tests` | The app has no test script, so nothing shows that it still works. Do not treat it as compatible |
+| `inconclusive` | The upgrade could not be judged. For example, the app already failed before it, or the install failed |
+
+In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
 
 ## Evaluation apps
 
@@ -274,7 +294,7 @@ Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A s
 
 ## Run the tests
 
-With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built.
+With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built. The compatibility tests download packages from the npm registry.
 
 ```sh
 npm ci
@@ -295,7 +315,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
-| `ctpr compat` | Groups CVEs by package and installed version, and chooses one target version for each group. Upgrade compatibility checks are planned. |
+| `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
