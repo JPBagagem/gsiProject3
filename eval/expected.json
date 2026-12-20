@@ -14,7 +14,9 @@
           "4.17.21"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "template runs, but the app passes a static string and no options, so no untrusted value reaches the Function() sink."
       },
       {
         "id": "CVE-2026-4800",
@@ -22,7 +24,9 @@
           "4.18.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Same call. The bug needs untrusted options.imports key names, which the app never passes."
       },
       {
         "id": "CVE-2020-28500",
@@ -30,7 +34,9 @@
           "4.17.21"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2025-13465",
@@ -38,7 +44,9 @@
           "4.17.23"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
     "reason": "The app calls _.template. The other two reachable results are false positives. For CVE-2025-13465, template calls attempt, which runs the wrapper shared by all rest-argument functions, and Jelly also assigns it the _.omit callback that calls baseUnset. For CVE-2020-28500, template calls the native slice of a string, and Jelly takes it for lodash's own slice, which calls toNumber. V8 coverage of one run shows no call to baseUnset, toNumber, trim or trimEnd."
@@ -58,7 +66,9 @@
           "4.17.21"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "unreachable"
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-4800",
@@ -66,7 +76,9 @@
           "4.18.0"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "unreachable"
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2020-28500",
@@ -74,7 +86,9 @@
           "4.17.21"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "toNumber runs via chunk, but only on the integer 2. The ReDoS needs an untrusted string."
       },
       {
         "id": "CVE-2025-13465",
@@ -82,7 +96,9 @@
           "4.17.23"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
     "reason": "The app only calls _.chunk. CVE-2025-13465 is a false positive: chunk calls nativeMax, which is Math.max, but Jelly resolves it to the wrapper shared by lodash's rest-argument functions, and from there to the _.omit callback that calls baseUnset. Jelly's other path, _.pick while lodash loads, needs a context argument that is not passed. V8 coverage of one run shows no call to baseUnset. CVE-2020-28500 is reachable: chunk converts its size with toInteger, toFinite and toNumber. The size is the number 2, so toNumber returns before the vulnerable regular expression."
@@ -103,7 +119,9 @@
           "0.2.4"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2020-7598",
@@ -112,7 +130,9 @@
           "1.2.3"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
     "reason": "Only the mkdirp command line script loads the nested minimist, and the app uses the library. Installing minimist@1.2.8 directly leaves the nested copy. Updating mkdirp to 0.5.6 removes it and the app tests pass."
@@ -132,7 +152,9 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "verify runs. The app signs with a 1024-bit RSA key, which is weak, but whether that counts as the insecure key type this CVE describes was not confirmed."
       },
       {
         "id": "CVE-2022-23540",
@@ -140,7 +162,9 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "The app calls jwt.verify without an algorithms option, the condition this CVE needs, but the public-key-as-HMAC-secret confusion was not triggered here."
       },
       {
         "id": "CVE-2022-23541",
@@ -148,7 +172,9 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "The bug needs secretOrPublicKey as a key-retrieval function. The app passes a static public key."
       }
     ],
     "reason": "The app calls jwt.verify, which the fix changes. ctpr cannot match it because the library exports an anonymous function. Version 9 rejects the app's 1024-bit RSA key, so the app tests fail after the upgrade."
@@ -166,10 +192,126 @@
         "id": "CVE-2023-28155",
         "fixedVersions": [],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "The Redirect path runs and the app follows redirects to any server, but this CVE is a bypass of SSRF mitigations and the app has no such mitigation to bypass."
       }
     ],
-    "reason": "Every request creates a Redirect object, and the app test follows a redirect. The package is deprecated and has no fixed version. Its vulnerable dependencies are not part of this case."
+    "reason": "Every request creates a Redirect object, and the app test follows a redirect. The package is deprecated and has no fixed version. Its vulnerable dependencies are listed separately."
+  },
+  {
+    "app": "request-no-fix",
+    "case": "transitive",
+    "package": "form-data",
+    "installedVersion": "2.3.3",
+    "direct": false,
+    "targetVersion": "2.5.6",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2025-7783",
+        "fixedVersions": [
+          "2.5.4",
+          "3.0.4",
+          "4.0.4"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
+      },
+      {
+        "id": "CVE-2026-12143",
+        "fixedVersions": [
+          "2.5.6",
+          "3.0.5",
+          "4.0.6"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
+      }
+    ],
+    "reason": "request only creates a form when the caller asks for one. The app passes only a URL."
+  },
+  {
+    "app": "request-no-fix",
+    "case": "transitive",
+    "package": "qs",
+    "installedVersion": "6.5.6",
+    "direct": false,
+    "targetVersion": "6.16.0",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2025-15284",
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
+      },
+      {
+        "id": "CVE-2026-82417",
+        "fixedVersions": [
+          "6.16.0"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
+      }
+    ],
+    "reason": "request only calls qs for the qs, form and oauth options. The app passes only a URL, so the reachable result from ctpr for CVE-2025-15284 is a false positive."
+  },
+  {
+    "app": "request-no-fix",
+    "case": "transitive",
+    "package": "tough-cookie",
+    "installedVersion": "2.5.0",
+    "direct": false,
+    "targetVersion": "4.1.3",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2023-26136",
+        "fixedVersions": [
+          "4.1.3"
+        ],
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "A local run showed no prototype pollution: the app does not enable a cookie jar with rejectPublicSuffixes=false."
+      }
+    ],
+    "reason": "Loading request creates a cookie jar, which runs the MemoryCookieStore constructor that the fix changes. The app does not enable cookies, so the flaw itself needs other options."
+  },
+  {
+    "app": "request-no-fix",
+    "case": "transitive",
+    "package": "uuid",
+    "installedVersion": "3.4.0",
+    "direct": false,
+    "targetVersion": "11.1.1",
+    "upgradeBreaksApp": null,
+    "cves": [
+      {
+        "id": "CVE-2026-41907",
+        "fixedVersions": [
+          "11.1.1",
+          "12.0.1",
+          "13.0.1"
+        ],
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
+      }
+    ],
+    "reason": "request only loads uuid/v4. The fix changes v3, v5 and v6."
   },
   {
     "app": "json-server",
@@ -185,8 +327,10 @@
         "fixedVersions": [
           "1.20.3"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-111181",
@@ -194,8 +338,10 @@
           "2.4.0",
           "1.20.9"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-12590",
@@ -203,11 +349,13 @@
           "1.20.6",
           "2.3.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "Express loads this copy to export express.json and the other parsers, but the app uses its own copy, 1.20.2, and never calls them."
   },
   {
     "app": "json-server",
@@ -224,7 +372,9 @@
           "1.20.3"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "The urlencoded parser runs, but the specific crafted payload was not tested against this app."
       },
       {
         "id": "CVE-2026-111181",
@@ -233,7 +383,9 @@
           "1.20.9"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "unreachable"
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "A local run with trailing bytes after a gzip and a deflate body did not crash the process; the request returned 400 or 201 and the server kept running."
       },
       {
         "id": "CVE-2026-12590",
@@ -242,7 +394,9 @@
           "2.3.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The bug needs an invalid limit option such as NaN. The app sets limit to '10mb', which is valid."
       }
     ],
     "reason": "The app parses JSON and form bodies. A JSON POST runs read, so the unreachable result from ctpr for CVE-2026-111181 is wrong."
@@ -262,7 +416,9 @@
           "1.8.2"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "yes",
+        "exploitCondition": "A local run of 20 aborted compressed downloads left 20 zlib streams not destroyed, reproducing the leak."
       }
     ],
     "reason": "Every compressed response runs onResponseHeaders."
@@ -281,11 +437,13 @@
         "fixedVersions": [
           "0.7.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "Only res.cookie and res.clearCookie call serialize, and nothing in the app calls them."
   },
   {
     "app": "json-server",
@@ -303,7 +461,9 @@
           "5.0.0-beta.3"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "unreachable"
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "res.location runs when a resource is created, but only with the app's own resource URL, not an untrusted redirect target."
       },
       {
         "id": "CVE-2024-43796",
@@ -311,11 +471,13 @@
           "4.20.0",
           "5.0.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Creating a resource calls res.location, so the unreachable result from ctpr for CVE-2024-29041 is wrong."
+    "reason": "Creating a resource calls res.location, so the unreachable result from ctpr for CVE-2024-29041 is wrong. Nothing in the app calls res.redirect, which the fix for CVE-2024-43796 changes."
   },
   {
     "app": "json-server",
@@ -331,19 +493,23 @@
         "fixedVersions": [
           "4.18.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2025-13465",
         "fixedVersions": [
           "4.17.23"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "reachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "Neither the app, lowdb nor lodash-id calls template, or the functions that use baseUnset: omit, unset and pullAt. The reachable result from ctpr for CVE-2025-13465 is a false positive."
   },
   {
     "app": "json-server",
@@ -360,26 +526,32 @@
           "1.12.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "A local run showed Node rejects raw U+0085/U+2028 in the request with 400, and a percent-encoded separator is logged literally. The remote-user vector is not in the app's dev format."
       },
       {
         "id": "CVE-2026-5078",
         "fixedVersions": [
           "1.11.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-87859",
         "fixedVersions": [
           "1.12.1"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "The fix escapes the double quote that delimits quoted log fields. The app's dev format has no quoted fields."
       }
     ],
-    "reason": "Loading morgan runs token, which the fix for CVE-2026-15603 changes."
+    "reason": "Loading morgan runs token, which the fix for CVE-2026-15603 changes. The app uses the dev format, which never runs the remote-user token of CVE-2026-5078. The fix for CVE-2026-87859 changes how every token is escaped, and the dev format writes unescaped tokens. It does not quote them, so the flaw itself needs another format."
   },
   {
     "app": "json-server",
@@ -396,8 +568,10 @@
           "3.3.18",
           "5.1.6"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-67214",
@@ -405,8 +579,10 @@
           "3.3.16",
           "5.1.16"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-73086",
@@ -415,7 +591,9 @@
           "5.1.11"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "fillPool runs, but the app always calls nanoid(7). The overflow needs size 2147483648."
       },
       {
         "id": "CVE-2024-55565",
@@ -423,11 +601,13 @@
           "5.0.9",
           "3.3.8"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "nanoid runs, but only with the integer 7. The bug needs a non-integer size."
       }
     ],
-    "reason": "Creating a resource next to string ids calls nanoid, which runs fillPool."
+    "reason": "Creating a resource next to string ids calls nanoid, which runs fillPool. The fix for CVE-2024-55565 also changes nanoid, although the app always passes the integer 7. The app never calls customAlphabet or customRandom, and never loads nanoid/non-secure."
   },
   {
     "app": "json-server",
@@ -443,11 +623,13 @@
         "fixedVersions": [
           "1.1.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "setHeadersFromArray only runs when writeHead receives an array, and nothing in the app does that."
   },
   {
     "app": "json-server",
@@ -468,7 +650,9 @@
           "6.3.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Express compiles its own route strings, none of which has two parameters in one segment separated by a non-period. A local run reached catastrophic timing only with an added custom route."
       },
       {
         "id": "CVE-2024-52798",
@@ -476,15 +660,19 @@
           "0.1.12"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive"
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Same condition as CVE-2024-45296, which the app's own routes do not meet."
       },
       {
         "id": "CVE-2026-4867",
         "fixedVersions": [
           "0.1.13"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "reachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Needs three parameters in one segment separated by non-periods, which the app's own routes do not have."
       }
     ],
     "reason": "Express compiles each route with this function."
@@ -508,7 +696,9 @@
           "6.3.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "express-urlrewrite compiles only user-supplied custom routes. The app as shipped defines none."
       }
     ],
     "reason": "express-urlrewrite compiles each custom route with it."
@@ -527,11 +717,13 @@
         "fixedVersions": [
           "2.0.8"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "The fix changes the trust functions built from a list of subnets. The app leaves trust proxy off, so Express uses trustNone instead."
   },
   {
     "app": "json-server",
@@ -548,23 +740,29 @@
           "6.14.1"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "A local run capped a[] arrays at the default parameterLimit of 1000, which the advisory says mitigates the DoS."
       },
       {
         "id": "CVE-2026-110816",
         "fixedVersions": [
           "6.16.1"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-82417",
         "fixedVersions": [
           "6.16.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "inconclusive"
+        "expectedStatus": "unreachable",
+        "ctprStatus": "inconclusive",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable."
       },
       {
         "id": "CVE-2026-2391",
@@ -572,10 +770,12 @@
           "6.14.2"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "reachable"
+        "ctprStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The comma bypass needs the comma option, which Express does not set."
       }
     ],
-    "reason": "Express parses each query string with qs.parse."
+    "reason": "Express parses each query string with qs.parse. Nothing in the app calls qs.stringify, the only function that uses the code of CVE-2026-110816 and CVE-2026-82417."
   },
   {
     "app": "json-server",
@@ -591,11 +791,13 @@
         "fixedVersions": [
           "0.19.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "reachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "redirect runs, but serve-static handles the directory redirect first, so the line the fix changes never runs, and the output is URL-encoded."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "A request for a static directory without a trailing slash runs redirect, so the unreachable result from ctpr is wrong. serve-static handles the redirect first, so the changed line inside that function does not run."
   },
   {
     "app": "json-server",
@@ -612,10 +814,12 @@
           "1.16.0",
           "2.1.0"
         ],
-        "expectedStatus": null,
-        "ctprStatus": "unreachable"
+        "expectedStatus": "reachable",
+        "ctprStatus": "unreachable",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "A local run reached redirect for a directory without a trailing slash, but the redirect target is percent-encoded in the output and no code execution was shown."
       }
     ],
-    "reason": "Reachability was not checked by hand."
+    "reason": "A request for a static directory without a trailing slash runs redirect and the line that the fix changes, so the unreachable result from ctpr is wrong."
   }
 ]
