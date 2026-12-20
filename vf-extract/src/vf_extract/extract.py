@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -68,7 +69,7 @@ def patch_functions(link: str, verify: bool = False) -> list[dict]:
     return functions
 
 
-def llm_functions(description: str) -> list[dict]:
+def ask_llm(description: str) -> str:
     command = shlex.split(os.environ.get("VF_EXTRACT_LLM_COMMAND", ""))
     model = os.environ.get("VF_EXTRACT_LLM_MODEL")
     if model:
@@ -83,15 +84,22 @@ def llm_functions(description: str) -> list[dict]:
         "of strings, or [] if no function is identified.\n\n"
         + json.dumps(description)
     )
-    result = subprocess.run(
+    return subprocess.run(
         command, input=prompt, text=True, stdout=subprocess.PIPE, check=True, timeout=120
-    )
-    names = json.loads(result.stdout)
-    if not isinstance(names, list) or any(
-        not isinstance(name, str) or not name.strip() for name in names
-    ):
-        raise ValueError("the LLM must return a JSON array of non-empty function names")
-    return [{"name": name} for name in dict.fromkeys(name.strip() for name in names)]
+    ).stdout
+
+
+def parse_names(answer: str) -> list[str]:
+    """Read the function names from a model's answer, as the source code declares them."""
+    # Models often put the array in a Markdown code block, although the prompt asks for JSON only.
+    block = re.fullmatch(r"\s*```\w*\n(.*)```\s*", answer, re.DOTALL)
+    names = json.loads(block[1] if block else answer)
+    if isinstance(names, list) and all(isinstance(name, str) for name in names):
+        # ctpr check looks for `template`, not `_.template()` or `Lodash#template`.
+        names = [re.sub(r"^.*(?:\.|\w#)", "", re.sub(r"\(.*\)$", "", name.strip())) for name in names]
+        if all(names):
+            return list(dict.fromkeys(names))
+    raise ValueError("the LLM must return a JSON array of non-empty function names")
 
 
 def extract(cve: dict, verify: bool = False) -> dict:
@@ -110,7 +118,7 @@ def extract(cve: dict, verify: bool = False) -> dict:
     functions = (
         [{"commit": link, **function} for link in dict.fromkeys(links)
          for function in patch_functions(link, verify)]
-        if links else llm_functions(description)
+        if links else [{"name": name} for name in parse_names(ask_llm(description))]
     )
     return {
         "id": cve["id"],

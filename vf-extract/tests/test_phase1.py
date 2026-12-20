@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.extract import extract
+from vf_extract.extract import extract, parse_names
 from vf_extract.scan import add_installations, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,6 +150,20 @@ class PhaseOneTest(unittest.TestCase):
                 report = extract({**cve, "description": "The template function is affected."})
         self.assertEqual(report["source"], "llm")
         self.assertEqual(report["functions"], [{"name": "template"}])
+
+    def test_model_answers_are_read_as_declared_names(self):
+        for answer, names in (
+            ('["template"]', ["template"]),
+            ("[]", []),
+            ('```json\n["_.template", "template"]\n```\n', ["template"]),
+            ('```\n[]\n```', []),
+            ('["res.location()", "FormData#append", "sign(a, b.c)", "#priv"]', ["location", "append", "sign", "#priv"]),
+        ):
+            with self.subTest(answer=answer):
+                self.assertEqual(parse_names(answer), names)
+        for answer in ("", "The function is template.", '{"name": "template"}', "[1]", '[" "]', '["()"]'):
+            with self.subTest(answer=answer), self.assertRaises(ValueError):
+                parse_names(answer)
 
     def test_fingerprint_ignores_only_comments_and_formatting(self):
         def of(source):

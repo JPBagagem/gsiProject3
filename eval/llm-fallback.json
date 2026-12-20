@@ -1,0 +1,419 @@
+{
+  "command": "claude -p --model claude-haiku-5-5 --safe-mode --tools '' --no-session-persistence --system-prompt 'Follow the instructions in the message.'",
+  "date": "2026-12-20",
+  "cves": [
+    {
+      "id": "CVE-2020-28500",
+      "package": "lodash",
+      "description": "Lodash versions prior to 4.17.21 are vulnerable to Regular Expression Denial of Service (ReDoS) via the toNumber, trim and trimEnd functions.",
+      "named": [
+        "toNumber",
+        "trim",
+        "trimEnd"
+      ],
+      "answers": [
+        "[\"toNumber\", \"trim\", \"trimEnd\"]\n",
+        "[\"toNumber\", \"trim\", \"trimEnd\"]\n",
+        "[\"toNumber\", \"trim\", \"trimEnd\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2020-7598",
+      "package": "minimist",
+      "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2021-23337",
+      "package": "lodash",
+      "description": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+      "named": [
+        "template"
+      ],
+      "answers": [
+        "[\"template\"]\n",
+        "```json\n[\"template\"]\n```\n",
+        "[\"template\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2021-44906",
+      "package": "minimist",
+      "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
+      "named": [
+        "setKey"
+      ],
+      "answers": [
+        "[\"setKey\"]\n",
+        "[\"setKey\"]\n",
+        "[\"setKey\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2022-23539",
+      "package": "jsonwebtoken",
+      "description": "Versions `<=8.5.1` of `jsonwebtoken` library could be misconfigured so that legacy, insecure key types are used for signature verification. For example, DSA keys could be used with the RS256 algorithm. You are affected if you are using an algorithm and a key type other than a combination listed in the GitHub Security Advisory as unaffected. This issue has been fixed, please update to version 9.0.0. This version validates for asymmetric key type and algorithm combinations. Please refer to the above mentioned algorithm / key type combinations for the valid secure configuration. After updating to version 9.0.0, if you still intend to continue with signing or verifying tokens using invalid key type/algorithm value combinations, you’ll need to set the `allowInvalidAsymmetricKeyTypes` option  to `true` in the `sign()` and/or `verify()` functions.",
+      "named": [
+        "sign",
+        "verify"
+      ],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[\"sign\", \"verify\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2022-23540",
+      "package": "jsonwebtoken",
+      "description": "In versions `<=8.5.1` of `jsonwebtoken` library, lack of algorithm definition in the `jwt.verify()` function can lead to signature validation bypass due to defaulting to the `none` algorithm for signature verification. Users are affected if you do not specify algorithms in the `jwt.verify()` function. This issue has been fixed, please update to version 9.0.0 which removes the default support for the none algorithm in the `jwt.verify()` method. There will be no impact, if you update to version 9.0.0 and you don’t need to allow for the `none` algorithm. If you need 'none' algorithm, you have to explicitly specify that in `jwt.verify()` options.",
+      "named": [
+        "verify"
+      ],
+      "answers": [
+        "[\"jwt.verify\"]\n",
+        "[\"jwt.verify\"]\n",
+        "[\"jwt.verify\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2022-23541",
+      "package": "jsonwebtoken",
+      "description": "jsonwebtoken is an implementation of JSON Web Tokens. Versions `<= 8.5.1` of `jsonwebtoken` library can be misconfigured so that passing a poorly implemented key retrieval function referring to the `secretOrPublicKey` argument from the readme link will result in incorrect verification of tokens. There is a possibility of using a different algorithm and key combination in verification, other than the one that was used to sign the tokens. Specifically, tokens signed with an asymmetric public key could be verified with a symmetric HS256 algorithm. This can lead to successful validation of  forged tokens. If your application is supporting usage of both symmetric key and asymmetric key in jwt.verify() implementation with the same key retrieval function. This issue has been patched, please update to version 9.0.0.",
+      "named": [
+        "verify"
+      ],
+      "answers": [
+        "[\"jwt.verify\"]\n",
+        "[\"jwt.verify\"]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2023-26136",
+      "package": "tough-cookie",
+      "description": "Versions of the package tough-cookie before 4.1.3 are vulnerable to Prototype Pollution due to improper handling of Cookies when using CookieJar in rejectPublicSuffixes=false mode. This issue arises from the manner in which the objects are initialized.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2023-28155",
+      "package": "request",
+      "description": "The Request package through 2.88.1 for Node.js allows a bypass of SSRF mitigations via an attacker-controller server that does a cross-protocol redirect (HTTP to HTTPS, or HTTPS to HTTP). NOTE: This vulnerability only affects products that are no longer supported by the maintainer.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-29041",
+      "package": "express",
+      "description": "Express.js minimalist web framework for node. Versions of Express.js prior to 4.19.0 and all pre-release alpha and beta versions of 5.0 are affected by an open redirect vulnerability using malformed URLs. When a user of Express performs a redirect using a user-provided URL Express performs an encode [using `encodeurl`](https://github.com/pillarjs/encodeurl) on the contents before passing it to the `location` header. This can cause malformed URLs to be evaluated in unexpected ways by common redirect allow list implementations in Express applications, leading to an Open Redirect via bypass of a properly implemented allow list. The main method impacted is `res.location()` but this is also called from within `res.redirect()`. The vulnerability is fixed in 4.19.2 and 5.0.0-beta.3.",
+      "named": [
+        "location",
+        "redirect"
+      ],
+      "answers": [
+        "[\"res.location\", \"res.redirect\"]\n",
+        "```json\n[\"res.location\", \"res.redirect\"]\n```\n",
+        "[\"res.location\", \"res.redirect\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-43796",
+      "package": "express",
+      "description": "Express.js minimalist web framework for node. In express < 4.20.0, passing untrusted user input - even after sanitizing it - to response.redirect() may execute untrusted code. This issue is patched in express 4.20.0.",
+      "named": [
+        "redirect"
+      ],
+      "answers": [
+        "[\"response.redirect\"]\n",
+        "[\"response.redirect\"]\n",
+        "[\"response.redirect\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-43799",
+      "package": "send",
+      "description": "Send is a library for streaming files from the file system as a http response. Send passes untrusted user input to SendStream.redirect() which executes untrusted code. This issue is patched in send 0.19.0.",
+      "named": [
+        "redirect"
+      ],
+      "answers": [
+        "```json\n[\"SendStream.redirect\"]\n```\n",
+        "```json\n[\"SendStream.redirect\"]\n```\n",
+        "[\"SendStream.redirect\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-43800",
+      "package": "serve-static",
+      "description": "serve-static serves static files. serve-static passes untrusted user input - even after sanitizing it - to redirect() may execute untrusted code. This issue is patched in serve-static 1.16.0.",
+      "named": [
+        "redirect"
+      ],
+      "answers": [
+        "[\"redirect\"]\n",
+        "[\"redirect\"]\n",
+        "```json\n[\"redirect\"]\n```\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-45296",
+      "package": "path-to-regexp",
+      "description": "path-to-regexp turns path strings into a regular expressions. In certain cases, path-to-regexp will output a regular expression that can be exploited to cause poor performance. Because JavaScript is single threaded and regex matching runs on the main thread, poor performance will block the event loop and lead to a DoS. The bad regular expression is generated any time you have two parameters within a single segment, separated by something that is not a period (.). For users of 0.1, upgrade to 0.1.10. All other users should upgrade to 8.0.0.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-45590",
+      "package": "body-parser",
+      "description": "body-parser is Node.js body parsing middleware. body-parser <1.20.3 is vulnerable to denial of service when url encoding is enabled. A malicious actor using a specially crafted payload could flood the server with a large number of requests, resulting in denial of service. This issue is patched in 1.20.3.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-47764",
+      "package": "cookie",
+      "description": "cookie is a basic HTTP cookie parser and serializer for HTTP servers. The cookie name could be used to set other fields of the cookie, resulting in an unexpected cookie value. A similar escape can be used for path and domain, which could be abused to alter other fields of the cookie. Upgrade to 0.7.0, which updates the validation for name, path, and domain.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2024-52798",
+      "package": "path-to-regexp",
+      "description": "path-to-regexp turns path strings into a regular expressions. In certain cases, path-to-regexp will output a regular expression that can be exploited to cause poor performance. The regular expression that is vulnerable to backtracking can be generated in the 0.1.x release of path-to-regexp. Upgrade to 0.1.12. This vulnerability exists because of an incomplete fix for CVE-2024-45296.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2025-13465",
+      "package": "lodash",
+      "description": "The _.unset and _.omit functions in Lodash are vulnerable to prototype pollution. An attacker can pass crafted paths which cause Lodash to delete methods from global prototypes. The issue permits deletion of properties but does not allow overwriting their original behavior. The issue is patched from 4.17.23 to 4.18.0 depending on the package: lodash, lodash-es, and lodash-amd in 4.17.23, and the standalone lodash.unset and lodash.omit packages in 4.18.0.",
+      "named": [
+        "unset",
+        "omit"
+      ],
+      "answers": [
+        "[\"_.unset\", \"_.omit\"]\n",
+        "[\"_.unset\", \"_.omit\"]\n",
+        "[\"_.unset\", \"_.omit\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2025-15284",
+      "package": "qs",
+      "description": "Improper Input Validation vulnerability in qs (parse modules) allows HTTP DoS.\n\nThis issue affects qs: < 6.10.8, >= 6.11.0 < 6.11.5, >= 6.12.0 < 6.12.7, >= 6.13.0 < 6.13.5, and >= 6.14.0 < 6.14.1.\n\n\nSummary\n\n\n\n\n\nThe arrayLimit option in qs did not enforce limits for bracket notation (a[]=1&a[]=2), only for indexed notation (a[0]=1). This is a consistency bug; arrayLimit should apply uniformly across all array notations.\n\n\n\nNote: The default parameterLimit of 1000 effectively mitigates the DoS scenario originally described. With default options, bracket notation cannot produce arrays larger than parameterLimit regardless of arrayLimit, because each a[]=valueconsumes one parameter slot. The severity has been reduced accordingly.\n\nDetails\n\n\n\n\n\nThe arrayLimit option only checked limits for indexed notation (a[0]=1&a[1]=2) but did not enforce it for bracket notation (a[]=1&a[]=2).\n\n\n\nVulnerable code (lib/parse.js:159-162):\n\n\n\nif (root === '[]' && options.parseArrays) {\n    obj = utils.combine([], leaf);  // No arrayLimit check\n}\n\n\n\n\n\n\n\nWorking code (lib/parse.js:175):\n\n\n\nelse if (index <= options.arrayLimit) {  // Limit checked here\n    obj = [];\n    obj[index] = leaf;\n}\n\n\n\n\n\n\n\nThe bracket notation handler at line 159 uses utils.combine([], leaf) without validating against options.arrayLimit, while indexed notation at line 175 checks index <= options.arrayLimit before creating arrays.\n\n\n\n\n\nPoC\n\n\n\n\n\nconst qs = require('qs');\nconst result = qs.parse('a[]=1&a[]=2&a[]=3&a[]=4&a[]=5&a[]=6', { arrayLimit: 5 });\nconsole.log(result.a.length);  // Output: 6 (should be max 5)\n\n\n\n\n\n\n\nNote on parameterLimit interaction: The original advisory's \"DoS demonstration\" claimed a length of 10,000, but parameterLimit (default: 1000) caps parsing to 1,000 parameters. With default options, the actual output is 1,000, not 10,000.\n\nAffected versions\n\nThe fix (3086902) was released as v6.14.1, and backported to v6.13.5, v6.12.7, v6.11.5, and v6.10.8.\n\n\n\n`<6.10.8 || >=6.11.0 <6.11.5 || >=6.12.0 <6.12.7 || >=6.13.0 <6.13.5 || >=6.14.0 <6.14.1`, fixed in v6.10.8, v6.11.5, v6.12.7, v6.13.5, and v6.14.1. Release lines before 6.10 (including 6.0 through 6.9) have no fixed release, so users on them should upgrade to v6.10.8 or later.\n\n\n\nv6.14.1 and later are not affected.\n\nImpact\n\n\n\nConsistency bug in arrayLimit enforcement. With default parameterLimit, the practical DoS risk is negligible since parameterLimit already caps the total number of parsed parameters (and thus array elements from bracket notation). The risk increases only when parameterLimit is explicitly set to a very high value.",
+      "named": [
+        "combine"
+      ],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2025-7339",
+      "package": "on-headers",
+      "description": "on-headers is a node.js middleware for listening to when a response writes headers. A bug in on-headers versions `<1.1.0` may result in response headers being inadvertently modified when an array is passed to `response.writeHead()`. Users should upgrade to version 1.1.0 to receive a patch. Uses are strongly encouraged to upgrade to `1.1.0`, but this issue can be worked around by passing an object to `response.writeHead()` rather than an array.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-110816",
+      "package": "qs",
+      "description": "### Summary\n\n\n\n`qs.stringify` with `arrayFormat: 'comma'` throws `TypeError: Cannot convert object to primitive value` when an array element cannot be coerced to a string, such as an object with an own non-callable `toString` (`{ \"toString\": \"x\" }`) or a null-prototype object. The comma format joins array elements with `Array.prototype.join` and, under `encodeValuesOnly`, first passes each element through `String()` in `utils.encode`; neither guards against an element whose string coercion fails.\n\n\n\n### Details\n\n\n\nIn `lib/stringify.js`, the comma branch collapses the array with `obj.join(',')`. For an element whose own `toString` is not callable, `ToPrimitive` skips it, falls through to `Object.prototype.valueOf` (which returns the object itself), and throws. Under `encodeValuesOnly: true`, the same element first reaches `String(str)` in `utils.encode` (`lib/utils.js`) and throws there. Nested arrays (`{ \"a\": [[{ \"toString\": \"x\" }]] }`) throw the same way, through `Array.prototype.toString`. The `indices`, `brackets`, and `repeat` formats walk into object elements instead of coercing them, and are not affected.\n\n\n\nSuch elements can come from untrusted input. `JSON.parse` produces `{ \"a\": [{ \"toString\": \"x\" }] }` with no qs option involved. `qs.parse(\"a[0][toString]=x\", { allowPrototypes: true })` keeps the `toString` key, and `qs.parse(\"a[][b]=c\", { plainObjects: true })` produces a null-prototype element; the default parse options drop `toString` and produce ordinary objects, which do not throw. Express 4's default `query parser`, Express 5's `extended` query parser, and body-parser's `urlencoded({ extended: true })` all call `qs.parse` with `allowPrototypes: true`.\n\n\n\n#### PoC\n\n\n\n```js\n\n\n\nvar qs = require(\"qs\");\n\n\n\nqs.stringify(JSON.parse(\"{\\\"a\\\":[{\\\"toString\\\":\\\"x\\\"}]}\"), { arrayFormat: \"comma\" });\n\n\n\nqs.stringify(qs.parse(\"a[0][toString]=x\", { allowPrototypes: true }), { arrayFormat: \"comma\" });\n\n\n\nqs.stringify(qs.parse(\"a[][b]=c\", { plainObjects: true }), { arrayFormat: \"comma\", encodeValuesOnly: true });\n\n\n\n// TypeError: Cannot convert object to primitive value\n\n\n\n```\n\n\n\n#### Fix\n\n\n\nApplied in a952e75 on `main` and released as v6.16.1, and backported to the 6.10 through 6.15 lines: an element whose string coercion would fail is coerced to its primitive `valueOf`, if any, or else to `Object.prototype.toString`, so it renders as `[object Object]`, the same as any other object element already does under the comma format. Nested arrays are walked the way `join` walks them. Every input that did not previously throw serializes exactly as before, and a `toString` or `valueOf` that itself throws still propagates.\n\n\n\n### Affected version details\n\n\n\nThe 6.7, 6.8, and 6.9 lines have no fixed release.\n\n\n\nThe `join` path was introduced with the comma format in b84acba and first shipped in v6.7.0; v6.6.x and earlier ignore `arrayFormat: 'comma'` and are not affected. The `encodeValuesOnly` `String()` site was introduced in 4c4b23d (v6.11.1); before that, the same input throws at `join`.\n\n\n\n### Impact\n\n\n\nAn unauthenticated request can make any code path that re-serializes attacker-influenced data with `qs.stringify` and `arrayFormat: 'comma'` (for example, rebuilding a query string from `req.query` for a redirect or an upstream request, or serializing a parsed JSON body) throw synchronously. In a typical Node.js HTTP framework the throw is caught by the framework error boundary and the affected request returns a 500; the process survives and other requests are unaffected. Where the call runs outside an error boundary, such as an `async` Express 4 handler (where the throw becomes an unhandled promise rejection) or a bare `http` request handler, the process exits, so the impact in that case depends on the application error handling rather than on qs. The default `arrayFormat` (`indices`) is not affected.",
+      "named": [
+        "stringify",
+        "encode"
+      ],
+      "answers": [
+        "[\"qs.stringify\", \"utils.encode\"]\n",
+        "[\"qs.stringify\", \"utils.encode\"]\n",
+        "[\"qs.stringify\", \"utils.encode\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-111181",
+      "package": "body-parser",
+      "description": "body-parser is body parsing middleware for Node.js and Express. In versions before 1.20.9 and in versions from 2.0.0 before 2.4.0, a single request can crash any application using body-parser with default options. When a request carries a Content-Encoding such as gzip, body-parser pipes it into a decompression stream and, after reading the body, leaves that stream with no error listener. A payload of one valid compressed frame followed by trailing bytes decodes and the application responds normally, but the trailing bytes then reach the already-finished decoder, which emits an error that is re-thrown as an uncaught exception and terminates the process. No matching route is required because body parsing runs before routing, so any endpoint that parses a body is affected. The issue is fixed in body-parser 2.4.0 and 1.20.9, and users should upgrade to one of those versions or later. As a workaround, disable request-body inflation (set the body-parser inflate option to false) so encoded requests are rejected before any decompression stream is created.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-12590",
+      "package": "body-parser",
+      "description": "Impact: In body-parser versions prior to 1.20.6 (1.x line) and 2.3.0 (2.x line), when the parser is configured with an invalid limit option value such as an unparseable string or NaN, bytes.parse returns null and the request body size check is silently skipped. Applications that rely on limit as their primary safeguard against oversized request bodies will accept arbitrarily large payloads, leading to excessive memory and CPU usage and denial of service. Patches: This issue is fixed in body-parser 1.20.6 and 2.3.0. After the fix, invalid limit values throw a clear error at parser construction time instead of silently disabling enforcement, while null and undefined continue to fall back to the default limit of 100kb. Workarounds: Validate the limit value before passing it to body-parser. For example, parse the value at startup and reject any configuration where the result is null or a non-finite number.",
+      "named": [],
+      "answers": [
+        "[\"bytes.parse\"]\n",
+        "[\"bytes.parse\"]\n",
+        "[\"bytes.parse\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-15603",
+      "package": "morgan",
+      "description": "morgan is an HTTP request logger middleware for Node.js. In versions prior to 1.12.0, the internal helper that escapes log token values did not neutralize the Unicode line separator characters U+0085 (Next Line), U+2028 (Line Separator), and U+2029 (Paragraph Separator). An unauthenticated remote client can place these characters in an attacker-controlled log token, for example a Basic auth username surfaced through the remote-user token, so that Unicode-aware downstream log processing splits a single request log into multiple logical records. This is a log forging issue (CWE-117) and an incomplete-fix follow-up to CVE-2026-5078, which only addressed ASCII control characters. The issue is fixed in morgan 1.12.0, which extends the escaping set to cover these Unicode line separators. Upgrade to morgan 1.12.0 to remediate.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-2391",
+      "package": "qs",
+      "description": "### Summary\nThe `arrayLimit` option in qs does not enforce limits for comma-separated values when `comma: true` is enabled, allowing attackers to cause denial-of-service via memory exhaustion. This is a bypass of the array limit enforcement, similar to the bracket notation bypass addressed in GHSA-6rw7-vpxm-498p (CVE-2025-15284).\n\n### Details\nWhen the `comma` option is set to `true` (not the default, but configurable in applications), qs allows parsing comma-separated strings as arrays (e.g., `?param=a,b,c` becomes `['a', 'b', 'c']`). However, the limit check for `arrayLimit` (default: 20) and the optional throwOnLimitExceeded occur after the comma-handling logic in `parseArrayValue`, enabling a bypass. This permits creation of arbitrarily large arrays from a single parameter, leading to excessive memory allocation.\n\n**Vulnerable code** (lib/parse.js: lines ~40-50):\n```js\nif (val && typeof val === 'string' && options.comma && val.indexOf(',') > -1) {\n    return val.split(',');\n}\n\nif (options.throwOnLimitExceeded && currentArrayLength >= options.arrayLimit) {\n    throw new RangeError('Array limit exceeded. Only ' + options.arrayLimit + ' element' + (options.arrayLimit === 1 ? '' : 's') + ' allowed in an array.');\n}\n\nreturn val;\n```\nThe `split(',')` returns the array immediately, skipping the subsequent limit check. Downstream merging via `utils.combine` does not prevent allocation, even if it marks overflows for sparse arrays.This discrepancy allows attackers to send a single parameter with millions of commas (e.g., `?param=,,,,,,,,...`), allocating massive arrays in memory without triggering limits. It bypasses the intent of `arrayLimit`, which is enforced correctly for indexed (`a[0]=`) and bracket (`a[]=`) notations (the latter fixed in v6.14.1 per GHSA-6rw7-vpxm-498p).\n\n### PoC\n**Test 1 - Basic bypass:**\n```\nnpm install qs\n```\n\n```js\nconst qs = require('qs');\n\nconst payload = 'a=' + ','.repeat(25);  // 26 elements after split (bypasses arrayLimit: 5)\nconst options = { comma: true, arrayLimit: 5, throwOnLimitExceeded: true };\n\ntry {\n  const result = qs.parse(payload, options);\n  console.log(result.a.length);  // Outputs: 26 (bypass successful)\n} catch (e) {\n  console.log('Limit enforced:', e.message);  // Not thrown\n}\n```\n**Configuration:**\n- `comma: true`\n- `arrayLimit: 5`\n- `throwOnLimitExceeded: true`\n\nExpected: Throws \"Array limit exceeded\" error.\nActual: Parses successfully, creating an array of length 26.\n\n\n### Impact\nDenial of Service (DoS) via memory exhaustion.\n\n### Affected versions\n\nFixed in f6a7abf on `main` and released as v6.14.2, and backported to v6.13.5, v6.12.7, v6.11.5, and v6.10.8.\n\n`>=6.7.0 <6.10.8 || >=6.11.0 <6.11.5 || >=6.12.0 <6.12.7 || >=6.13.0 <6.13.5 || >=6.14.0 <6.14.2`, fixed in v6.10.8, v6.11.5, v6.12.7, v6.13.5, and v6.14.2. The 6.7, 6.8, and 6.9 lines have no fixed release.\n\nv6.14.2 and later are not affected. Versions before v6.7.0 are not affected.\n\nUsers of the 6.7, 6.8, or 6.9 lines should upgrade to v6.10.8 or later.",
+      "named": [
+        "parseArrayValue"
+      ],
+      "answers": [
+        "[\"parseArrayValue\"]\n",
+        "[\"parseArrayValue\"]\n",
+        "[\"parseArrayValue\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-4800",
+      "package": "lodash",
+      "description": "The fix for CVE-2021-23337 added validation for the variable option in _.template but did not apply the same validation to options.imports key names, and both paths flow into the same Function() constructor sink. When an application passes untrusted input as options.imports key names, an attacker can inject default-parameter expressions that execute arbitrary code at template compilation time. Additionally, _.template uses assignInWith to merge imports, which enumerates inherited properties via for..in, so if Object.prototype has been polluted by another vector the polluted keys are copied into the imports object and passed to Function(). The issue is fixed in 4.18.1 for lodash, lodash-es, lodash-amd, and lodash.template. As a workaround, do not pass untrusted input as key names in options.imports; use only developer-controlled, static key names.",
+      "named": [
+        "template"
+      ],
+      "answers": [
+        "[\"_.template\", \"assignInWith\"]\n",
+        "[\"_.template\", \"assignInWith\"]\n",
+        "[\"_.template\", \"assignInWith\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-67213",
+      "package": "nanoid",
+      "description": "nanoid (Nano ID) before 5.1.6 contains an infinite loop in the customAlphabet and customRandom functions. When these functions are configured with a size of 0, the internal generation loop never satisfies its exit condition and spins indefinitely, hanging the calling thread. An application that passes an unvalidated, attacker-controlled size of 0 to these functions is exposed to a denial-of-service condition.",
+      "named": [
+        "customAlphabet",
+        "customRandom"
+      ],
+      "answers": [
+        "[\"customAlphabet\", \"customRandom\"]\n",
+        "[\"customAlphabet\", \"customRandom\"]\n",
+        "[\"customAlphabet\", \"customRandom\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-67214",
+      "package": "nanoid",
+      "description": "nanoid (Nano ID) before 3.3.16 and 5.1.16 contains an infinite loop in the customAlphabet and nanoid functions of its non-secure module (nanoid/non-secure). When these functions are given a negative size, the loop counter is decremented from a negative value and never reaches its termination condition, spinning indefinitely and hanging the calling thread. An application that passes an unvalidated, attacker-controlled negative size to these functions is exposed to a denial-of-service condition.",
+      "named": [
+        "customAlphabet",
+        "nanoid"
+      ],
+      "answers": [
+        "[\"customAlphabet\", \"nanoid\"]\n",
+        "[\"customAlphabet\", \"nanoid\"]\n",
+        "[\"customAlphabet\", \"nanoid\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-73086",
+      "package": "nanoid",
+      "description": "nanoid is a secure, URL-friendly, unique string ID generator for JavaScript. Prior to versions 3.3.12 and 5.1.11, the nanoid(size) function in index.js and index.cjs coerces the user-influenced size parameter to a signed 32-bit integer, allowing a value of 2147483648 to become -2147483648 and corrupt the process-wide CSPRNG poolOffset in fillPool(), which causes subsequent session tokens, CSRF tokens, API keys, and unique identifiers to become the deterministic string \"uuuuuuuuuuuuuuuuuuuuu\" until the process restarts. This issue is fixed in versions 3.3.12 and 5.1.11.",
+      "named": [
+        "nanoid",
+        "fillPool"
+      ],
+      "answers": [
+        "[\"nanoid\", \"fillPool\"]\n",
+        "[\"nanoid\"]\n",
+        "[\"nanoid\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-82417",
+      "package": "qs",
+      "description": "### Summary\n\n\n\n`qs.stringify` throws a `TypeError` when it serializes an object whose own `constructor` property has a truthy, non-callable `isBuffer` member. `utils.isBuffer` duck-types buffers by calling `obj.constructor.isBuffer(obj)` after checking only that the property is truthy, so a value such as `{ constructor: { isBuffer: \"x\" } }` makes the call throw `TypeError: obj.constructor.isBuffer is not a function`.\n\n\n\n### Details\n\n\n\n`lib/stringify.js:127` calls `utils.isBuffer` on every non-primitive value it serializes. `utils.isBuffer` (`lib/utils.js:332`) reads `obj.constructor.isBuffer` and invokes it without verifying that it is a function. `constructor` and `isBuffer` are ordinary property names, so any object carrying them as own properties reaches the unchecked call.\n\n\n\nSuch an object can be built from untrusted input. `qs.parse(\"x[constructor][isBuffer]=y\", { plainObjects: true })` or `{ allowPrototypes: true }` keeps the `constructor` key as an own property (the default parse options drop it), and `JSON.parse(\"{\\\"a\\\":{\\\"constructor\\\":{\\\"isBuffer\\\":\\\"x\\\"}}}\")` produces the same shape with no qs option involved. Express 4 with its default `query parser` setting and body-parser with `extended: true` both call `qs.parse` with `allowPrototypes: true`, so on those stacks `req.query` and `req.body` can carry the shape directly.\n\n\n\n#### PoC\n\n\n\n```js\n\n\n\nvar qs = require(\"qs\");\n\n\n\nqs.stringify(qs.parse(\"x[constructor][isBuffer]=y\", { plainObjects: true }));\n\n\n\nqs.stringify(JSON.parse(\"{\\\"a\\\":{\\\"constructor\\\":{\\\"isBuffer\\\":\\\"x\\\"}}}\"));\n\n\n\n// TypeError: obj.constructor.isBuffer is not a function\n\n\n\n//     at Object.isBuffer (lib/utils.js:332:78)\n\n\n\n//     at stringify (lib/stringify.js:127:45)\n\n\n\n```\n\n\n\n#### Fix\n\n\n\n`lib/utils.js`, applied in e83d321 on `main` and released as v6.16.0, and backported to v6.15.5, v6.14.4, v6.13.5, v6.12.7, v6.11.5, v6.10.8, v6.9.10, v6.8.6, v6.7.6, v6.6.4, v6.5.6, v6.4.4, v6.3.6, and v6.2.7:\n\n\n\n```diff\n\n\n\n- return !!(obj.constructor && obj.constructor.isBuffer && obj.constructor.isBuffer(obj));\n\n\n\n+ return !!(obj.constructor && typeof obj.constructor.isBuffer === \"function\" && obj.constructor.isBuffer(obj));\n\n\n\n```\n\n\n\nReal `Buffer`, `safer-buffer`, and browserify `buffer` polyfill instances serialize exactly as before; only the throw is removed.\n\n\n\n### Affected versions\n\n\n\n`>=2.2.5 <6.2.7 || >=6.3.0 <6.3.6 || >=6.4.0 <6.4.4 || >=6.5.0 <6.5.6 || >=6.6.0 <6.6.4 || >=6.7.0 <6.7.6 || >=6.8.0 <6.8.6 || >=6.9.0 <6.9.10 || >=6.10.0 <6.10.8 || >=6.11.0 <6.11.5 || >=6.12.0 <6.12.7 || >=6.13.0 <6.13.5 || >=6.14.0 <6.14.4 || >=6.15.0 <6.15.5`, fixed in v6.2.7, v6.3.6, v6.4.4, v6.5.6, v6.6.4, v6.7.6, v6.8.6, v6.9.10, v6.10.8, v6.11.5, v6.12.7, v6.13.5, v6.14.4, and v6.15.5. Release lines before 6.2 (including the 6.0 and 6.1 lines) have no fixed release.\n\n\n\nv6.16.0 and later are not affected.\n\n\n\nThe unguarded duck-type was introduced in 3768a75 and first shipped in v2.2.5 (September 2014). v2.2.4 and earlier used `Buffer.isBuffer` and are not affected. Every release from v2.2.5 through v6.15.4 contains the unguarded call, except the fixed releases listed above.\n\n\n\n### Impact\n\n\n\nAn unauthenticated request can make any code path that re-serializes attacker-influenced data with `qs.stringify` (for example, rebuilding a query string from `req.query` for a redirect or an upstream request, or serializing a parsed JSON body) throw synchronously. In a typical Node.js HTTP framework the throw is caught by the framework error boundary and the affected request returns a 500; the process survives and other requests are unaffected. Where the call runs outside an error boundary, such as an `async` Express 4 handler (where the throw becomes an unhandled promise rejection) or a background job, the process exits, so the impact in that case depends on the application error handling rather than on qs.",
+      "named": [
+        "isBuffer",
+        "stringify"
+      ],
+      "answers": [
+        "[\"utils.isBuffer\"]\n",
+        "[\"isBuffer\"]\n",
+        "[\"isBuffer\"]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-87776",
+      "package": "compression",
+      "description": "compression is a Node.js and Express compression middleware. In versions before 1.8.2, when a client aborts the connection while a compressed response is still being sent, the zlib stream created to compress that response is never destroyed, so each aborted compressed response leaks its native zlib memory. A remote unauthenticated attacker can repeatedly open requests and disconnect early, exhausting the available memory and crashing the server. All applications using compression are affected. The issue is fixed in compression 1.8.2, and users should upgrade to 1.8.2 or later.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-87859",
+      "package": "morgan",
+      "description": "morgan is an HTTP request logger middleware for Node.js. In versions before 1.12.1, its escapeLogField() function does not escape the double quote character, which delimits the quoted fields of the Apache combined log format that morgan emits. An unauthenticated remote attacker who controls a value written to a quoted field, such as the User-Agent or Referer header, can include a double quote to close that field early, so a log consumer that parses the log by field position reads attacker-supplied text as the following field. In the built-in formats this makes the recorded value differ from the value that was sent, and in custom formats that quote an attacker-controlled token before a server-controlled one it can forge values such as the response status. No newline is injected, so record separation stays intact. The issue is fixed in morgan 1.12.1, which escapes the double quote. Users should upgrade to morgan 1.12.1 or later.",
+      "named": [
+        "escapeLogField"
+      ],
+      "answers": [
+        "[\"escapeLogField\"]\n",
+        "[\"escapeLogField\"]\n",
+        "```json\n[\"escapeLogField\"]\n```\n"
+      ]
+    },
+    {
+      "id": "CVE-2026-90711",
+      "package": "proxy-addr",
+      "description": "proxy-addr is a Node.js module that determines a request's client address behind trusted reverse proxies, and it backs Express req.ip and req.ips. In versions 1.1.0 through 2.0.7, a trust subnet written in IPv4-mapped IPv6 notation with an IPv4-sized prefix, such as ::ffff:10.0.0.0/8 instead of the correct ::ffff:10.0.0.0/104, is accepted without error but trusts every IPv4 address on the internet rather than the block it names. Because the socket peer then becomes trusted at hop 0, any unauthenticated client can supply an arbitrary X-Forwarded-For header and control the address the application reads, which defeats IP-based access control, rate limiting, geolocation, and audit logging. This is a fail-open regression introduced in version 1.1.0. The issue is fixed in proxy-addr 2.0.8, and users should upgrade to 2.0.8 or later. As a workaround, ensure any IPv4-mapped IPv6 trust subnet uses a prefix length of at least 97, or express the range in plain IPv4 notation.",
+      "named": [],
+      "answers": [
+        "[]\n",
+        "[]\n",
+        "[]\n"
+      ]
+    }
+  ]
+}
