@@ -1,4 +1,4 @@
-"""Scan a local checkout and write normalized Trivy CVEs to stdout."""
+"""Scan a local checkout and write normalized Trivy findings to stdout."""
 
 import argparse
 import json
@@ -18,10 +18,8 @@ def normalize(report: dict) -> list[dict]:
     findings = {}
     for result in report.get("Results") or []:
         for finding in result.get("Vulnerabilities") or []:
-            cve_id = finding["VulnerabilityID"]
-            if not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve_id):
-                continue
-            key = (cve_id, finding["PkgName"], finding["InstalledVersion"])
+            # The ID is not always a CVE: some advisories only have a GHSA ID.
+            key = (finding["VulnerabilityID"], finding["PkgName"], finding["InstalledVersion"])
             cve = findings.setdefault(key, {
                 "id": key[0],
                 "package": key[1],

@@ -11,28 +11,45 @@
           "name": "urlencoded",
           "file": "lib/types/urlencoded.js",
           "startLine": 43,
-          "endLine": 124
+          "endLine": 124,
+          "preFix": "6e8b7bb734bc05790d2187331c1343ca1ccfe4a138f1ee8e7a8e99497c591ded",
+          "postFix": [
+            "52edaf7381cdd81449ba8d7c982f4ab2838d5c959bdf92b3db7403f79115b223"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "urlencodedParser",
           "file": "lib/types/urlencoded.js",
           "startLine": 79,
-          "endLine": 123
+          "endLine": 123,
+          "preFix": "c8cbd4bc87b50b2decc03b83e6013deecefff2363169bfd8f8c206ed1178e04b",
+          "postFix": [
+            "5afd32b2af19ab2a758692321184172c6576c29e565bdbe7c9c8c91054a43d0f"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "extendedparser",
           "file": "lib/types/urlencoded.js",
           "startLine": 132,
-          "endLine": 166
+          "endLine": 166,
+          "preFix": "b6e8ed74c074123d99ba08efc90551bc69e55b92314c425ad810fd0e233db967",
+          "postFix": [
+            "6ae51ba33862ad7d00dc74763544bb83d763daa45a605810e15140a3bef9525f"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "queryparse",
           "file": "lib/types/urlencoded.js",
           "startLine": 146,
-          "endLine": 165
+          "endLine": 165,
+          "preFix": "b7dae4c282b5ac060d384ced65881ee91306f022b5667a4f53243e54be9f3dfb",
+          "postFix": [
+            "1b3c8a41ccea03db8aa76c3c900291df87ed7ce9b9bd84a36d57bf1057651510",
+            "b78100574d46400e9c23377ae99a0bf442834aba15d8c95b9839d967aa85a672"
+          ]
         }
       ]
     },
@@ -47,14 +64,22 @@
           "name": "read",
           "file": "lib/read.js",
           "startLine": 40,
-          "endLine": 139
+          "endLine": 139,
+          "preFix": "cb5a2b88e9d4d33fedebd697ba5b26338ff17240565c1c5a8d49bb2088484190",
+          "postFix": [
+            "0b1ec9948da6d13f28211fbe2df9e2f4fd41f02286f409fb4d1545c481d13aff"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/f7075eae3a84c3473ab4bf0a777da28db208e916",
           "name": "read",
           "file": "lib/read.js",
           "startLine": 45,
-          "endLine": 193
+          "endLine": 193,
+          "preFix": "7e1e964300133995892077b9768a5fe75cffc6e7fc4fee57eaea23e7a6c846c9",
+          "postFix": [
+            "f563e8e2d0e57c60a27951ef18b154efa4e3378d5e38c09c3544ae0ebce3e0e7"
+          ]
         }
       ]
     },
@@ -69,35 +94,55 @@
           "name": "normalizeOptions",
           "file": "lib/utils.js",
           "startLine": 56,
-          "endLine": 86
+          "endLine": 86,
+          "preFix": "730fccb89ea8caf88694234ec96a73f67e60c71d54cdc7e3920ca5f3ee554b5f",
+          "postFix": [
+            "38bcb22ee0853994c27f51b14bc7e2ebe089955aac16bab53a4369d61afcfad9"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "json",
           "file": "lib/types/json.js",
           "startLine": 53,
-          "endLine": 145
+          "endLine": 145,
+          "preFix": "2a3acd494b0d7db4b40327e54cdcbb2b9f3c495db671d7d5cde92b298fe6e41f",
+          "postFix": [
+            "123a417f07d543bfe5a7ad865d1c351d2ea7045cbb896601177fbc6eb569c889"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "raw",
           "file": "lib/types/raw.js",
           "startLine": 32,
-          "endLine": 88
+          "endLine": 88,
+          "preFix": "9c5bf5d73d61cdd8fd6eb9820d4599ad212808aaec1d393fa2c4dd9da32c30da",
+          "postFix": [
+            "acb2166f0e6a217467c28ff08a92270a5adc315ac993ef865553b45024e5ddc7"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "text",
           "file": "lib/types/text.js",
           "startLine": 33,
-          "endLine": 93
+          "endLine": 93,
+          "preFix": "6a352be2dd042479ab0704f3274f2226365a80c51adedb4caab44fb81b40089c",
+          "postFix": [
+            "9fbd91b35b9689c9b3e21c6d6bc7312ccd365a7d7fbe8a46ce9cd4728791b21d"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "urlencoded",
           "file": "lib/types/urlencoded.js",
           "startLine": 43,
-          "endLine": 124
+          "endLine": 124,
+          "preFix": "6e8b7bb734bc05790d2187331c1343ca1ccfe4a138f1ee8e7a8e99497c591ded",
+          "postFix": [
+            "8c28522069475b4cda32ed891aefbd2e6963c802b73eb9a2a089ac4e9e46fae9"
+          ]
         }
       ]
     },
@@ -112,28 +157,45 @@
           "name": "urlencoded",
           "file": "lib/types/urlencoded.js",
           "startLine": 43,
-          "endLine": 124
+          "endLine": 124,
+          "preFix": "6e8b7bb734bc05790d2187331c1343ca1ccfe4a138f1ee8e7a8e99497c591ded",
+          "postFix": [
+            "52edaf7381cdd81449ba8d7c982f4ab2838d5c959bdf92b3db7403f79115b223"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "urlencodedParser",
           "file": "lib/types/urlencoded.js",
           "startLine": 79,
-          "endLine": 123
+          "endLine": 123,
+          "preFix": "c8cbd4bc87b50b2decc03b83e6013deecefff2363169bfd8f8c206ed1178e04b",
+          "postFix": [
+            "5afd32b2af19ab2a758692321184172c6576c29e565bdbe7c9c8c91054a43d0f"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "extendedparser",
           "file": "lib/types/urlencoded.js",
           "startLine": 132,
-          "endLine": 166
+          "endLine": 166,
+          "preFix": "b6e8ed74c074123d99ba08efc90551bc69e55b92314c425ad810fd0e233db967",
+          "postFix": [
+            "6ae51ba33862ad7d00dc74763544bb83d763daa45a605810e15140a3bef9525f"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/b2695c4450f06ba3b0ccf48d872a229bb41c9bce",
           "name": "queryparse",
           "file": "lib/types/urlencoded.js",
           "startLine": 146,
-          "endLine": 165
+          "endLine": 165,
+          "preFix": "b7dae4c282b5ac060d384ced65881ee91306f022b5667a4f53243e54be9f3dfb",
+          "postFix": [
+            "1b3c8a41ccea03db8aa76c3c900291df87ed7ce9b9bd84a36d57bf1057651510",
+            "b78100574d46400e9c23377ae99a0bf442834aba15d8c95b9839d967aa85a672"
+          ]
         }
       ]
     },
@@ -148,14 +210,22 @@
           "name": "read",
           "file": "lib/read.js",
           "startLine": 40,
-          "endLine": 139
+          "endLine": 139,
+          "preFix": "cb5a2b88e9d4d33fedebd697ba5b26338ff17240565c1c5a8d49bb2088484190",
+          "postFix": [
+            "0b1ec9948da6d13f28211fbe2df9e2f4fd41f02286f409fb4d1545c481d13aff"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/f7075eae3a84c3473ab4bf0a777da28db208e916",
           "name": "read",
           "file": "lib/read.js",
           "startLine": 45,
-          "endLine": 193
+          "endLine": 193,
+          "preFix": "7e1e964300133995892077b9768a5fe75cffc6e7fc4fee57eaea23e7a6c846c9",
+          "postFix": [
+            "f563e8e2d0e57c60a27951ef18b154efa4e3378d5e38c09c3544ae0ebce3e0e7"
+          ]
         }
       ]
     },
@@ -170,35 +240,55 @@
           "name": "normalizeOptions",
           "file": "lib/utils.js",
           "startLine": 56,
-          "endLine": 86
+          "endLine": 86,
+          "preFix": "730fccb89ea8caf88694234ec96a73f67e60c71d54cdc7e3920ca5f3ee554b5f",
+          "postFix": [
+            "38bcb22ee0853994c27f51b14bc7e2ebe089955aac16bab53a4369d61afcfad9"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "json",
           "file": "lib/types/json.js",
           "startLine": 53,
-          "endLine": 145
+          "endLine": 145,
+          "preFix": "2a3acd494b0d7db4b40327e54cdcbb2b9f3c495db671d7d5cde92b298fe6e41f",
+          "postFix": [
+            "123a417f07d543bfe5a7ad865d1c351d2ea7045cbb896601177fbc6eb569c889"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "raw",
           "file": "lib/types/raw.js",
           "startLine": 32,
-          "endLine": 88
+          "endLine": 88,
+          "preFix": "9c5bf5d73d61cdd8fd6eb9820d4599ad212808aaec1d393fa2c4dd9da32c30da",
+          "postFix": [
+            "acb2166f0e6a217467c28ff08a92270a5adc315ac993ef865553b45024e5ddc7"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "text",
           "file": "lib/types/text.js",
           "startLine": 33,
-          "endLine": 93
+          "endLine": 93,
+          "preFix": "6a352be2dd042479ab0704f3274f2226365a80c51adedb4caab44fb81b40089c",
+          "postFix": [
+            "9fbd91b35b9689c9b3e21c6d6bc7312ccd365a7d7fbe8a46ce9cd4728791b21d"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/body-parser/commit/3492672eee593d5c158f239b6e9115498a5dbeac",
           "name": "urlencoded",
           "file": "lib/types/urlencoded.js",
           "startLine": 43,
-          "endLine": 124
+          "endLine": 124,
+          "preFix": "6e8b7bb734bc05790d2187331c1343ca1ccfe4a138f1ee8e7a8e99497c591ded",
+          "postFix": [
+            "8c28522069475b4cda32ed891aefbd2e6963c802b73eb9a2a089ac4e9e46fae9"
+          ]
         }
       ]
     },
@@ -213,14 +303,23 @@
           "name": "compression",
           "file": "index.js",
           "startLine": 80,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "eaf7b53465fb0694dcae3a8107a287e6c965536ec501f5e3c959a34cb53a55b5",
+          "postFix": [
+            "458170637cee8b8d4c35ad2a5f2f972665a8e97fc1605ed6f1a5ef0bb5bff1b4",
+            "7bb717ac281f0368c42aa3f3af9f5010cf9f18ff50d955117128caa3979af1d0"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/compression/commit/151f63e91e1b64f8fb0b064e19321a4f28db6bff",
           "name": "onResponseHeaders",
           "file": "index.js",
           "startLine": 161,
-          "endLine": 241
+          "endLine": 241,
+          "preFix": "a022f0d40ea7f0e9e9ffb7803309dc61ae1dae0bafc1107a44d8832cedfc8b53",
+          "postFix": [
+            "d1576b91d0f3a355153d709a6ba300b2d43ffd8db93122181bdec890975ddf6c"
+          ]
         }
       ]
     },
@@ -235,7 +334,11 @@
           "name": "serialize",
           "file": "index.js",
           "startLine": 111,
-          "endLine": 222
+          "endLine": 222,
+          "preFix": "1e1a2c4a569b7fb895adb1adb482d4cf5e3e9597986953f9b9769b2cfe7eaebe",
+          "postFix": [
+            "a60796a7814d9a188fec1c041c1b93f087f94520b644355e71ec0b6fcba7bc57"
+          ]
         }
       ]
     },
@@ -250,14 +353,22 @@
           "name": "location",
           "file": "lib/response.js",
           "startLine": 906,
-          "endLine": 916
+          "endLine": 916,
+          "preFix": "5fac4d14c65e06981cc6b2a44c4667054c4e1caa1dd2480ce1cc4cc65a161ea1",
+          "postFix": [
+            "1b76d073d0ad6d30093e7166539c503ba8e6b31d763691f2e3562a06a47d67f6"
+          ]
         },
         {
           "commit": "https://github.com/expressjs/express/commit/0b746953c4bd8e377123527db11f9cd866e39f94",
           "name": "location",
           "file": "lib/response.js",
           "startLine": 907,
-          "endLine": 934
+          "endLine": 934,
+          "preFix": "e0b3bb612b4328036204cf299ccf0bfae1b136b0caabbe6ee71cb50a5e0168e7",
+          "postFix": [
+            "2293ec73d3e2f64c814960386c438f67104c26cb7eea9b4341bdccdc6d685d3e"
+          ]
         }
       ]
     },
@@ -272,7 +383,11 @@
           "name": "redirect",
           "file": "lib/response.js",
           "startLine": 945,
-          "endLine": 989
+          "endLine": 989,
+          "preFix": "978dbd043260a818a9979e0b786d8d740541a2925b7623694a6ba109efd2bfa6",
+          "postFix": [
+            "016165002dff708437dbc5791081e73ecdf592265512d70672759ac8ace90d7d"
+          ]
         }
       ]
     },
@@ -283,10 +398,15 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c",
           "name": "template",
           "file": "lodash.js",
           "startLine": 14796,
-          "endLine": 14905
+          "endLine": 14905,
+          "preFix": "b12d4b18a7c78e29a05ccae1824d920f3d8ddd71b1978c537b734a1053e148f2",
+          "postFix": [
+            "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
+          ]
         }
       ]
     },
@@ -297,16 +417,26 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
           "name": "baseUnset",
           "file": "dist/lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         },
         {
+          "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
           "name": "baseUnset",
           "file": "lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         }
       ]
     },
@@ -317,22 +447,37 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/expressjs/morgan/commit/fbf93833186920cc39bb19b247e4a86b61bef4fe",
           "name": "escapeLogField",
           "file": "index.js",
           "startLine": 60,
-          "endLine": 76
+          "endLine": 76,
+          "preFix": "363a55a13b234fbef85e820248ed3f4d68fd918a45ad21a5f46d4b986e82d671",
+          "postFix": [
+            "b0d218efffeeeddf4a290b9bbe9b46cce721354b3363e4f914262eef935b5a6b"
+          ]
         },
         {
+          "commit": "https://github.com/expressjs/morgan/commit/fbf93833186920cc39bb19b247e4a86b61bef4fe",
           "name": "getRemoteUserToken",
           "file": "index.js",
           "startLine": 345,
-          "endLine": 353
+          "endLine": 353,
+          "preFix": "aae2c9f410af197897accf6430447e94b1708e18d3824f3dd88138c3c6506ff5",
+          "postFix": [
+            "5b6afdc7fd3d5e2bd678cc72809aab0b1d45b2eb5850d078e888d43763f78c33"
+          ]
         },
         {
+          "commit": "https://github.com/expressjs/morgan/commit/fbf93833186920cc39bb19b247e4a86b61bef4fe",
           "name": "token",
           "file": "index.js",
           "startLine": 587,
-          "endLine": 590
+          "endLine": 590,
+          "preFix": "71296e7663db86b0a2b11530e8cf66d28481612b3926077aa147294086bc22f9",
+          "postFix": [
+            "131a06a090d3441aaaa935f3e18189758a9c3a9f6ce6d225b4318693db3f7437"
+          ]
         }
       ]
     },
@@ -350,10 +495,15 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/expressjs/morgan/commit/4b695edf967ce179cdf4009fe8cddd184b7511ee",
           "name": "escapeLogField",
           "file": "index.js",
           "startLine": 60,
-          "endLine": 76
+          "endLine": 76,
+          "preFix": "b0d218efffeeeddf4a290b9bbe9b46cce721354b3363e4f914262eef935b5a6b",
+          "postFix": [
+            "9db60ef5b07783fdf4a3b0cc554beddbdea8123615e1010ee68da80782f491dc"
+          ]
         }
       ]
     },
@@ -364,64 +514,114 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ai/nanoid/commit/cb3626d0f3342fdf179cd425fd9c4fbb92c7d0e7",
           "name": "customRandom",
           "file": "index.js",
           "startLine": 33,
-          "endLine": 66
+          "endLine": 66,
+          "preFix": "22782b0296fb8a0a50bd4bef99cc272bcecfb3dfe77b7991bc8e9dbdeb973fe3",
+          "postFix": [
+            "a6c02094a598804963efc0c5103bdfc0f14879b6ea450aff8f78ac0d1e6109b8"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/e10f8d40ce9d1ab47f66d65a16b48086432730d0",
           "name": "customAlphabet",
           "file": "async/index.native.js",
           "startLine": 7,
-          "endLine": 40
+          "endLine": 40,
+          "preFix": "9aaf3c02f69ae45b174358c500f77658c710db8c59e8ca31e73ad05d42766076",
+          "postFix": [
+            "a3b16adf161fee533da8b5f7dcbc5bbf808e37beb7a38fa1c5c522cc08392eb9"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customAlphabet",
           "file": "async/index.browser.cjs",
           "startLine": 3,
-          "endLine": 40
+          "endLine": 40,
+          "preFix": "b891b664f093892a270267a0d3b2d8144b859c403d964609497059e3a4284638",
+          "postFix": [
+            "22be5194bb44d852347f5dede834fe211f4fe7e70efca257872bd311ce2fcc4f"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customAlphabet",
           "file": "async/index.browser.js",
           "startLine": 3,
-          "endLine": 40
+          "endLine": 40,
+          "preFix": "b891b664f093892a270267a0d3b2d8144b859c403d964609497059e3a4284638",
+          "postFix": [
+            "22be5194bb44d852347f5dede834fe211f4fe7e70efca257872bd311ce2fcc4f"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customAlphabet",
           "file": "async/index.cjs",
           "startLine": 21,
-          "endLine": 54
+          "endLine": 54,
+          "preFix": "9aaf3c02f69ae45b174358c500f77658c710db8c59e8ca31e73ad05d42766076",
+          "postFix": [
+            "a3b16adf161fee533da8b5f7dcbc5bbf808e37beb7a38fa1c5c522cc08392eb9"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customAlphabet",
           "file": "async/index.js",
           "startLine": 21,
-          "endLine": 54
+          "endLine": 54,
+          "preFix": "9aaf3c02f69ae45b174358c500f77658c710db8c59e8ca31e73ad05d42766076",
+          "postFix": [
+            "a3b16adf161fee533da8b5f7dcbc5bbf808e37beb7a38fa1c5c522cc08392eb9"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customRandom",
           "file": "index.browser.cjs",
           "startLine": 8,
-          "endLine": 45
+          "endLine": 45,
+          "preFix": "902b4681cd9c03105b43257a0eb82a0fe1dc29a9c18caa16268ba226147c14a1",
+          "postFix": [
+            "cf4a84b38053eb032ffcf2cc446987d54dba64982b6550f34f3b980703daf6ad"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customRandom",
           "file": "index.browser.js",
           "startLine": 8,
-          "endLine": 45
+          "endLine": 45,
+          "preFix": "902b4681cd9c03105b43257a0eb82a0fe1dc29a9c18caa16268ba226147c14a1",
+          "postFix": [
+            "cf4a84b38053eb032ffcf2cc446987d54dba64982b6550f34f3b980703daf6ad"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customRandom",
           "file": "index.cjs",
           "startLine": 32,
-          "endLine": 65
+          "endLine": 65,
+          "preFix": "d93fdcee5bec5f4619ac3bb93d375686605cd9c7c13fd8d4bdd36030cd74407f",
+          "postFix": [
+            "262ad4c00392a92668af9c81cdc2b330933875ef69a487d6df9524c8428c5b53"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/f9d13f150847d117877adee3460a46eceb0cf49b",
           "name": "customRandom",
           "file": "index.js",
           "startLine": 37,
-          "endLine": 70
+          "endLine": 70,
+          "preFix": "d93fdcee5bec5f4619ac3bb93d375686605cd9c7c13fd8d4bdd36030cd74407f",
+          "postFix": [
+            "262ad4c00392a92668af9c81cdc2b330933875ef69a487d6df9524c8428c5b53"
+          ]
         }
       ]
     },
@@ -432,28 +632,48 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ai/nanoid/commit/e835c9b71eab832bc6106944bdd26ea96cf2c66d",
           "name": "customAlphabet",
           "file": "non-secure/index.cjs",
           "startLine": 10,
-          "endLine": 21
+          "endLine": 21,
+          "preFix": "26b453cb05fa11061e89f6a04f68838e2f3887a7238953a312204f911b30e25f",
+          "postFix": [
+            "7607988d1b0304e9484eb815f5e72e13ea8f36276f5159beb63c2730b0671059"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/e835c9b71eab832bc6106944bdd26ea96cf2c66d",
           "name": "nanoid",
           "file": "non-secure/index.cjs",
           "startLine": 23,
-          "endLine": 32
+          "endLine": 32,
+          "preFix": "0b077029dbb042e289ce1bd389b3d74fca152a0dfa53851abf3175d00b111521",
+          "postFix": [
+            "cac2061377f0bb6e7fddeb02b0b6323102e3449c98630f442f4f51b602f88142"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/e835c9b71eab832bc6106944bdd26ea96cf2c66d",
           "name": "customAlphabet",
           "file": "non-secure/index.js",
           "startLine": 10,
-          "endLine": 21
+          "endLine": 21,
+          "preFix": "26b453cb05fa11061e89f6a04f68838e2f3887a7238953a312204f911b30e25f",
+          "postFix": [
+            "7607988d1b0304e9484eb815f5e72e13ea8f36276f5159beb63c2730b0671059"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/e835c9b71eab832bc6106944bdd26ea96cf2c66d",
           "name": "nanoid",
           "file": "non-secure/index.js",
           "startLine": 23,
-          "endLine": 32
+          "endLine": 32,
+          "preFix": "0b077029dbb042e289ce1bd389b3d74fca152a0dfa53851abf3175d00b111521",
+          "postFix": [
+            "cac2061377f0bb6e7fddeb02b0b6323102e3449c98630f442f4f51b602f88142"
+          ]
         }
       ]
     },
@@ -464,22 +684,37 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ai/nanoid/commit/7087969281cab8ba8ae3babf1894e819068b3bb4",
           "name": "fillPool",
           "file": "index.js",
           "startLine": 15,
-          "endLine": 26
+          "endLine": 26,
+          "preFix": "79c10c5b90e8ca492bdd1fc40f9e7e1dae4bacc95fa1a054158d0c2096f69e09",
+          "postFix": [
+            "0e1b09f93bda59d406967bbc678c811537e82e90b736f29a83603f6d6c4ed29e"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/821dfed7b5db7f88e92f56c60eef32c8135077c3",
           "name": "fillPool",
           "file": "index.js",
           "startLine": 13,
-          "endLine": 23
+          "endLine": 23,
+          "preFix": "1d9bb36a70e3e6f98cf33dc996d4370e45e44caa192a96fd56f2e1457a6130b5",
+          "postFix": [
+            "db8556397a2b8ee62c77d41af07a9782aab0648914052382575ae240286b0c85"
+          ]
         },
         {
+          "commit": "https://github.com/ai/nanoid/commit/b0036ed60dc9facd7f1191a50dfb3076500202ac",
           "name": "fillPool",
           "file": "index.cjs",
           "startLine": 13,
-          "endLine": 23
+          "endLine": 23,
+          "preFix": "1d9bb36a70e3e6f98cf33dc996d4370e45e44caa192a96fd56f2e1457a6130b5",
+          "postFix": [
+            "db8556397a2b8ee62c77d41af07a9782aab0648914052382575ae240286b0c85"
+          ]
         }
       ]
     },
@@ -497,10 +732,15 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/jshttp/on-headers/commit/c6e384908c9c6127d18831d16ab0bd96e1231867",
           "name": "setHeadersFromArray",
           "file": "index.js",
           "startLine": 76,
-          "endLine": 80
+          "endLine": 80,
+          "preFix": "8467a05bbe2aa0d53c94e5725b38479a5472f107ad20b155c2a8b2f8630cce2e",
+          "postFix": [
+            "09636beebb70def58d73e3b5a7b6f43cdca04d83028c40fe00bdce890a90c92d"
+          ]
         }
       ]
     },
@@ -511,22 +751,35 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/29b96b4a1de52824e1ca0f49a701183cc4ed476f",
           "name": "pathtoRegexp",
           "file": "index.js",
           "startLine": 28,
-          "endLine": 134
+          "endLine": 134,
+          "preFix": "d5e20551d936304800cff6963d881fba8299f0af8dadc3ca3c47f2e02169222a",
+          "postFix": []
         },
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/925ac8e3c5780b02f58cbd4e52f95da8ad2ac485",
           "name": "parse",
           "file": "index.js",
           "startLine": 37,
-          "endLine": 101
+          "endLine": 101,
+          "preFix": "dc1633013fdb4924ef53c84081bd97dcd144a00253ccc349fb8c14d9e5fd8276",
+          "postFix": [
+            "767f46fa67f9b90fbd3df174964f7bb24d0993b793225ebd98ef86f955e25a64"
+          ]
         },
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/d31670ae8f6e69cbfd56e835742195b7d10942ef",
           "name": "parse",
           "file": "index.js",
           "startLine": 41,
-          "endLine": 112
+          "endLine": 112,
+          "preFix": "e126df85b9f03931b0591cd0e46d869d28808a68b1fc6bd15a9c122b3e974c38",
+          "postFix": [
+            "da87189081378914e0ad2317dfef65986134a78dccdb0d8adadb66e743869709"
+          ]
         }
       ]
     },
@@ -537,10 +790,15 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/f01c26a013b1889f0c217c643964513acf17f6a4",
           "name": "pathToRegexp",
           "file": "index.js",
           "startLine": 28,
-          "endLine": 150
+          "endLine": 150,
+          "preFix": "9b81b611e70bb783a9ba702c78120915ba7a47bb70ada75eb3a0ae6f822aec50",
+          "postFix": [
+            "bc98621eb97261bff804683ca448ddf1964356615ad76dd2fdc797891d68fe24"
+          ]
         }
       ]
     },
@@ -558,22 +816,35 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/29b96b4a1de52824e1ca0f49a701183cc4ed476f",
           "name": "pathtoRegexp",
           "file": "index.js",
           "startLine": 28,
-          "endLine": 134
+          "endLine": 134,
+          "preFix": "d5e20551d936304800cff6963d881fba8299f0af8dadc3ca3c47f2e02169222a",
+          "postFix": []
         },
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/925ac8e3c5780b02f58cbd4e52f95da8ad2ac485",
           "name": "parse",
           "file": "index.js",
           "startLine": 37,
-          "endLine": 101
+          "endLine": 101,
+          "preFix": "dc1633013fdb4924ef53c84081bd97dcd144a00253ccc349fb8c14d9e5fd8276",
+          "postFix": [
+            "767f46fa67f9b90fbd3df174964f7bb24d0993b793225ebd98ef86f955e25a64"
+          ]
         },
         {
+          "commit": "https://github.com/pillarjs/path-to-regexp/commit/d31670ae8f6e69cbfd56e835742195b7d10942ef",
           "name": "parse",
           "file": "index.js",
           "startLine": 41,
-          "endLine": 112
+          "endLine": 112,
+          "preFix": "e126df85b9f03931b0591cd0e46d869d28808a68b1fc6bd15a9c122b3e974c38",
+          "postFix": [
+            "da87189081378914e0ad2317dfef65986134a78dccdb0d8adadb66e743869709"
+          ]
         }
       ]
     },
@@ -584,16 +855,28 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/jshttp/proxy-addr/commit/780911d84d18e2c5fa008ed0c0d387631ec11965",
           "name": "trust",
           "file": "index.js",
           "startLine": 255,
-          "endLine": 291
+          "endLine": 291,
+          "preFix": "33cec60ef5b5a895df7ffb5a79c1473c86552352cb547aaf269cc9dde146fed5",
+          "postFix": [
+            "9d2c797ceef556d20091f07e337b31c3de44ec86add14c8d3e6aa2f0c0b81437",
+            "ff116a56da8e904fd610a0a6daf6428aefdaa3358254e64568e66a83de96fe7d"
+          ]
         },
         {
+          "commit": "https://github.com/jshttp/proxy-addr/commit/780911d84d18e2c5fa008ed0c0d387631ec11965",
           "name": "trust",
           "file": "index.js",
           "startLine": 307,
-          "endLine": 326
+          "endLine": 326,
+          "preFix": "4e3c4b183f9f1afe56a5ddb3e22b6cad7bafc7f36e10a03527ae7d793637efcf",
+          "postFix": [
+            "9d2c797ceef556d20091f07e337b31c3de44ec86add14c8d3e6aa2f0c0b81437",
+            "ff116a56da8e904fd610a0a6daf6428aefdaa3358254e64568e66a83de96fe7d"
+          ]
         }
       ]
     },
@@ -604,124 +887,224 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 60,
-          "endLine": 144
+          "endLine": 144,
+          "preFix": "b92f589b401fd84a4cd62c4b38d26b3332e4a1d5e7f8e148f5a6c917425f5c76",
+          "postFix": [
+            "015414e2b4f9dbb3cdae78392b913d616154b7a704e58b3d4c9e03d1f32b8ca3"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 146,
-          "endLine": 188
+          "endLine": 188,
+          "preFix": "4e953ac875ef7b79a3652071e57d27eacaa52854a3368c118b4fc2af7244b50d",
+          "postFix": [
+            "dba978077bfdcf3212948dd2c9f7f1320079532710ed9bb2890549dad8c90ae6"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "7faef4d90054ee09121c180512e83977d4f2bcb7782e87bc6d5ad6b7f16e3749",
+          "postFix": [
+            "071ce97776bbc3c49f67b40ee164ea7ed7fa28962c525eeace1ae5f7fe8ab731"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 54,
-          "endLine": 125
+          "endLine": 125,
+          "preFix": "c77a26679c8a8f5d35df6faa5e8e3440fa134709fc181b87fa498002c553da9f",
+          "postFix": [
+            "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 127,
-          "endLine": 163
+          "endLine": 163,
+          "preFix": "408f2df997d34759f761dd38aa168cbf2df64ea72fc771cdb5265f1862c3cee4",
+          "postFix": [
+            "c7c0fff4cc3b86a48869bab4de372465746840ec30c33ae871e8d06138f3bfab"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "32e4362a600c86e59ed5f97b3a9319c4ce4165c0b51f17e827a53b37dbfceaf6",
+          "postFix": [
+            "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 123,
-          "endLine": 156
+          "endLine": 156,
+          "preFix": "4e00d08badbf4f076b5135236df68e0fe49b83a629357fa35ac34177d17c5476",
+          "postFix": [
+            "a57e9c092b53180b42d5ea3bc836702429d6c9f0b0cdb2d57162f9c8183857c5"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "32e4362a600c86e59ed5f97b3a9319c4ce4165c0b51f17e827a53b37dbfceaf6",
+          "postFix": [
+            "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 123,
-          "endLine": 156
+          "endLine": 156,
+          "preFix": "4e00d08badbf4f076b5135236df68e0fe49b83a629357fa35ac34177d17c5476",
+          "postFix": [
+            "a57e9c092b53180b42d5ea3bc836702429d6c9f0b0cdb2d57162f9c8183857c5"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 55,
-          "endLine": 125
+          "endLine": 125,
+          "preFix": "c77a26679c8a8f5d35df6faa5e8e3440fa134709fc181b87fa498002c553da9f",
+          "postFix": [
+            "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 127,
-          "endLine": 163
+          "endLine": 163,
+          "preFix": "408f2df997d34759f761dd38aa168cbf2df64ea72fc771cdb5265f1862c3cee4",
+          "postFix": [
+            "c7c0fff4cc3b86a48869bab4de372465746840ec30c33ae871e8d06138f3bfab"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         }
       ]
     },
@@ -732,88 +1115,158 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ljharb/qs/commit/0add6d50492f58864095ee2555f97634c64b3b4b",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 67,
-          "endLine": 208
+          "endLine": 208,
+          "preFix": "d32f2a3ccfbc728baae52991e3411ebeeb793c20588d62f4b35e1fa324252bd4",
+          "postFix": [
+            "0831061852deecc56697b1366fb540f3b2cd8534eb50bae285c0ea532504fde4"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/0add6d50492f58864095ee2555f97634c64b3b4b",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 216,
-          "endLine": 295
+          "endLine": 295,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/0b6a87887f60f8b1497470a3311c01bf019bf9d1",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 63,
-          "endLine": 193
+          "endLine": 193,
+          "preFix": "b28166fc7a397363533d0cdf983499c4fece92f6a237212896a774a5349a9e1f",
+          "postFix": [
+            "fba34c657929cde885da6352f277bca7723711ad767d825340a6409e00319688"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/0b6a87887f60f8b1497470a3311c01bf019bf9d1",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 216,
-          "endLine": 295
+          "endLine": 295,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/654af39e3c91bc87dce3a3517b96d6a9c872c4be",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 65,
-          "endLine": 206
+          "endLine": 206,
+          "preFix": "d32f2a3ccfbc728baae52991e3411ebeeb793c20588d62f4b35e1fa324252bd4",
+          "postFix": [
+            "0831061852deecc56697b1366fb540f3b2cd8534eb50bae285c0ea532504fde4"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/654af39e3c91bc87dce3a3517b96d6a9c872c4be",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 226,
-          "endLine": 305
+          "endLine": 305,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/6b2cbdce8c0c3c3c4e3a253fb45eca5ffff25b44",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 62,
-          "endLine": 190
+          "endLine": 190,
+          "preFix": "43dd17a94a3c88afbf3f50e8c6b2bf913ee42091b73d380848765459f7bbd237",
+          "postFix": [
+            "1419b631a93a18c662ee890dcae0338025cdd7f05f74d5065a203eb0b5d363f9"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/6b2cbdce8c0c3c3c4e3a253fb45eca5ffff25b44",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 216,
-          "endLine": 295
+          "endLine": 295,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a952e7519338ef0cfb25694a2988848f93333727",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 66,
-          "endLine": 215
+          "endLine": 215,
+          "preFix": "53e05986d30af412e48236db9dc15333acc5a9c4b48ee496e2d10136f93ef052",
+          "postFix": [
+            "93bac720ca92e0f2cc5ee91b25a28b7a8fd8c2f6d866df83f5cbd87424b5f96a"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/a952e7519338ef0cfb25694a2988848f93333727",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 281,
-          "endLine": 360
+          "endLine": 360,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e2182ae223a52bf77372ed03c893133b85e91f29",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 65,
-          "endLine": 206
+          "endLine": 206,
+          "preFix": "d32f2a3ccfbc728baae52991e3411ebeeb793c20588d62f4b35e1fa324252bd4",
+          "postFix": [
+            "0831061852deecc56697b1366fb540f3b2cd8534eb50bae285c0ea532504fde4"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e2182ae223a52bf77372ed03c893133b85e91f29",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 214,
-          "endLine": 293
+          "endLine": 293,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e365e868ba3799c446ea39d9bec7448f2336d30d",
           "name": "stringify",
           "file": "lib/stringify.js",
           "startLine": 65,
-          "endLine": 206
+          "endLine": 206,
+          "preFix": "d32f2a3ccfbc728baae52991e3411ebeeb793c20588d62f4b35e1fa324252bd4",
+          "postFix": [
+            "0831061852deecc56697b1366fb540f3b2cd8534eb50bae285c0ea532504fde4"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e365e868ba3799c446ea39d9bec7448f2336d30d",
           "name": "encode",
           "file": "lib/utils.js",
           "startLine": 281,
-          "endLine": 360
+          "endLine": 360,
+          "preFix": "a9dd082347bc7d6c6d09f467d17cd612d4f7389013693886f7c22f2ab145b80f",
+          "postFix": [
+            "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
+          ]
         }
       ]
     },
@@ -824,94 +1277,169 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ljharb/qs/commit/11859509fa5bc88bc9211f56b457910b86f2f728",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/13a4e92c6c39fb25688c3f9fab9455efc1ce4749",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/2d57faaa95e01690d134aad9838e787fbe90725b",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/3220f034a9132078986a10eace1be05ba202d5df",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/3de8b576864200ec7a6b5dd3f94d15ad04694251",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 311,
-          "endLine": 317
+          "endLine": 317,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/41042b86c89452d018962a8b4cfc15884de35d33",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 228,
-          "endLine": 234
+          "endLine": 234,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/46a6ec467eab137f117a5290f19b956fd157d88f",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 224,
-          "endLine": 230
+          "endLine": 230,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/5b7bdf7f16180377c0576d0d265592315a5b992c",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 213,
-          "endLine": 219
+          "endLine": 219,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/6976873c63418115bbdedabbd52518509248e6d0",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 213,
-          "endLine": 219
+          "endLine": 219,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/89accbb6dbf7c8ae67a938590f79c6eac1196845",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/90a905c808da396586101e088089e6e5340ea9ff",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 327,
-          "endLine": 333
+          "endLine": 333,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/b160312399c2acec310ee05070f2e8247b3f309f",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e042b0e718b43312b1653cefc7eabf9fa420f5ad",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e65929f5b4360627be7ce9438dcf087a49e41ea4",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 241,
-          "endLine": 247
+          "endLine": 247,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/e83d321ffafb38cf210683ac31714fce6ce1c6c6",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 327,
-          "endLine": 333
+          "endLine": 333,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         }
       ]
     },
@@ -922,34 +1450,59 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/ljharb/qs/commit/39a15a2660370c1b22fe576a15590c8231067035",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 55,
-          "endLine": 130
+          "endLine": 130,
+          "preFix": "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1",
+          "postFix": [
+            "ec812214213317f18803442a51da383ea0bbb8a017ee426b058d68f235e3db70"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/4a7b43ec855960139796c674eb1ab3c0878175e4",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 54,
-          "endLine": 130
+          "endLine": 130,
+          "preFix": "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1",
+          "postFix": [
+            "ec812214213317f18803442a51da383ea0bbb8a017ee426b058d68f235e3db70"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/6f86bfc65a37aaab0cf11e20dc54f0585441c60c",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 126
+          "endLine": 126,
+          "preFix": "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3",
+          "postFix": [
+            "4c9f06855b68d62a2312ac06266629be0838c15866049dded3a0276eb9a19d51"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/c8c756cd8a652cb4b720612b764afce71ae3fcdc",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 126
+          "endLine": 126,
+          "preFix": "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3",
+          "postFix": [
+            "4c9f06855b68d62a2312ac06266629be0838c15866049dded3a0276eb9a19d51"
+          ]
         },
         {
+          "commit": "https://github.com/ljharb/qs/commit/f6a7abff1f13d644db9b05fe4f2c98ada6bf8482",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 60,
-          "endLine": 149
+          "endLine": 149,
+          "preFix": "a4dbe5c75d456214b918c1e1f73f5b6e4ae413c1a97af355079afe09fbc86fc4",
+          "postFix": [
+            "846f826bf5f9d50d498a08c60f08b96034464680946c824845f7616f8eb4a259"
+          ]
         }
       ]
     },
@@ -960,10 +1513,15 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/pillarjs/send/commit/ae4f2989491b392ae2ef3b0015a019770ae65d35",
           "name": "redirect",
           "file": "index.js",
           "startLine": 471,
-          "endLine": 496
+          "endLine": 496,
+          "preFix": "58a0aa2e9afe5dedb276a830064677d09d82fea2d5cd0f7b037f16bf67e377ee",
+          "postFix": [
+            "ce606478b5546a2b4a76376a704351a3f7338d6abe41f5eac5a1b583ac77ea14"
+          ]
         }
       ]
     },
@@ -974,16 +1532,26 @@
       "source": "commit-diff",
       "functions": [
         {
+          "commit": "https://github.com/expressjs/serve-static/commit/0c11fad159898cdc69fd9ab63269b72468ecaf6b",
           "name": "redirect",
           "file": "index.js",
           "startLine": 183,
-          "endLine": 209
+          "endLine": 209,
+          "preFix": "f5fae1c4985c972dc0b83b8c6e532e1c2542eed000eacc17610cddbad08adfa6",
+          "postFix": [
+            "c1add54358556dde9887144379e7f0c13828c5219884ed038fddd93b6287bd3e"
+          ]
         },
         {
+          "commit": "https://github.com/expressjs/serve-static/commit/ce730896fddce1588111d9ef6fdf20896de5c6fa",
           "name": "redirect",
           "file": "index.js",
           "startLine": 182,
-          "endLine": 208
+          "endLine": 208,
+          "preFix": "f5fae1c4985c972dc0b83b8c6e532e1c2542eed000eacc17610cddbad08adfa6",
+          "postFix": [
+            "c1add54358556dde9887144379e7f0c13828c5219884ed038fddd93b6287bd3e"
+          ]
         }
       ]
     }
@@ -1000,42 +1568,87 @@
           "name": "sign",
           "file": "test/schema.tests.js",
           "startLine": 13,
-          "endLine": 16
+          "endLine": 16,
+          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
+          "postFix": [
+            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
+            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 117,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 131,
-          "endLine": 133
+          "endLine": 133,
+          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 143,
-          "endLine": 145
+          "endLine": 145,
+          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 156,
-          "endLine": 160
+          "endLine": 160,
+          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 170,
-          "endLine": 174
+          "endLine": 174,
+          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         }
       ]
     },
@@ -1050,42 +1663,87 @@
           "name": "sign",
           "file": "test/schema.tests.js",
           "startLine": 13,
-          "endLine": 16
+          "endLine": 16,
+          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
+          "postFix": [
+            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
+            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 117,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 131,
-          "endLine": 133
+          "endLine": 133,
+          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 143,
-          "endLine": 145
+          "endLine": 145,
+          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 156,
-          "endLine": 160
+          "endLine": 160,
+          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 170,
-          "endLine": 174
+          "endLine": 174,
+          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         }
       ]
     },
@@ -1100,42 +1758,87 @@
           "name": "sign",
           "file": "test/schema.tests.js",
           "startLine": 13,
-          "endLine": 16
+          "endLine": 16,
+          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
+          "postFix": [
+            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
+            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 117,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 131,
-          "endLine": 133
+          "endLine": 133,
+          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 143,
-          "endLine": 145
+          "endLine": 145,
+          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 156,
-          "endLine": 160
+          "endLine": 160,
+          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         },
         {
           "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
           "name": "keyFunc",
           "file": "test/verify.tests.js",
           "startLine": 170,
-          "endLine": 174
+          "endLine": 174,
+          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+          "postFix": [
+            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
+            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
+            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
+            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
+            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
+          ]
         }
       ]
     }
@@ -1152,7 +1855,11 @@
           "name": "template",
           "file": "lodash.js",
           "startLine": 14796,
-          "endLine": 14905
+          "endLine": 14905,
+          "preFix": "b12d4b18a7c78e29a05ccae1824d920f3d8ddd71b1978c537b734a1053e148f2",
+          "postFix": [
+            "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
+          ]
         }
       ]
     },
@@ -1167,7 +1874,11 @@
           "name": "template",
           "file": "lodash.js",
           "startLine": 14796,
-          "endLine": 14905
+          "endLine": 14905,
+          "preFix": "b12d4b18a7c78e29a05ccae1824d920f3d8ddd71b1978c537b734a1053e148f2",
+          "postFix": [
+            "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
+          ]
         }
       ]
     },
@@ -1182,21 +1893,33 @@
           "name": "toNumber",
           "file": "lodash.js",
           "startLine": 12496,
-          "endLine": 12515
+          "endLine": 12515,
+          "preFix": "c00f84e23999b23cb2d0767a150377ce842babf599e4b928aee2eda3220fe43e",
+          "postFix": [
+            "5b133f99cb88e78b56ba937dd0c2d2ff5cdd1fcca2ea9a6f6194095dc371cfc2"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
           "name": "trim",
           "file": "lodash.js",
           "startLine": 14998,
-          "endLine": 15012
+          "endLine": 15012,
+          "preFix": "98e4da572dc241de93cc35a2a9c753d5e51892de3da2ddc46f71814c7a9b779f",
+          "postFix": [
+            "01f401d9c9221429863e4a81b4eb5319f848e97e430bdcff4718226e1b15acf1"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
           "name": "trimEnd",
           "file": "lodash.js",
           "startLine": 15033,
-          "endLine": 15045
+          "endLine": 15045,
+          "preFix": "b519af60578b110220279b21d36e9143bae3da9a5e81a2647bbaab714b6ef2ea",
+          "postFix": [
+            "543437fbb89e8178d3bf10b02e0b621a14e22506dc96e1cc16a0d1adbc8ad6e1"
+          ]
         }
       ]
     },
@@ -1211,14 +1934,22 @@
           "name": "baseUnset",
           "file": "dist/lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
           "name": "baseUnset",
           "file": "lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         }
       ]
     }
@@ -1235,7 +1966,11 @@
           "name": "template",
           "file": "lodash.js",
           "startLine": 14796,
-          "endLine": 14905
+          "endLine": 14905,
+          "preFix": "b12d4b18a7c78e29a05ccae1824d920f3d8ddd71b1978c537b734a1053e148f2",
+          "postFix": [
+            "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
+          ]
         }
       ]
     },
@@ -1250,7 +1985,11 @@
           "name": "template",
           "file": "lodash.js",
           "startLine": 14796,
-          "endLine": 14905
+          "endLine": 14905,
+          "preFix": "b12d4b18a7c78e29a05ccae1824d920f3d8ddd71b1978c537b734a1053e148f2",
+          "postFix": [
+            "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
+          ]
         }
       ]
     },
@@ -1265,21 +2004,33 @@
           "name": "toNumber",
           "file": "lodash.js",
           "startLine": 12496,
-          "endLine": 12515
+          "endLine": 12515,
+          "preFix": "c00f84e23999b23cb2d0767a150377ce842babf599e4b928aee2eda3220fe43e",
+          "postFix": [
+            "5b133f99cb88e78b56ba937dd0c2d2ff5cdd1fcca2ea9a6f6194095dc371cfc2"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
           "name": "trim",
           "file": "lodash.js",
           "startLine": 14998,
-          "endLine": 15012
+          "endLine": 15012,
+          "preFix": "98e4da572dc241de93cc35a2a9c753d5e51892de3da2ddc46f71814c7a9b779f",
+          "postFix": [
+            "01f401d9c9221429863e4a81b4eb5319f848e97e430bdcff4718226e1b15acf1"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/c4847ebe7d14540bb28a8b932a9ce1b9ecbfee1a",
           "name": "trimEnd",
           "file": "lodash.js",
           "startLine": 15033,
-          "endLine": 15045
+          "endLine": 15045,
+          "preFix": "b519af60578b110220279b21d36e9143bae3da9a5e81a2647bbaab714b6ef2ea",
+          "postFix": [
+            "543437fbb89e8178d3bf10b02e0b621a14e22506dc96e1cc16a0d1adbc8ad6e1"
+          ]
         }
       ]
     },
@@ -1294,14 +2045,22 @@
           "name": "baseUnset",
           "file": "dist/lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         },
         {
           "commit": "https://github.com/lodash/lodash/commit/edadd452146f7e4bad4ea684e955708931d84d81",
           "name": "baseUnset",
           "file": "lodash.js",
           "startLine": 4371,
-          "endLine": 4375
+          "endLine": 4375,
+          "preFix": "f77bc1ecb868d53c61c1991882aaca8fb3b9d54c3a0135612a2dc878df180021",
+          "postFix": [
+            "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
+          ]
         }
       ]
     }
@@ -1318,28 +2077,44 @@
           "name": "isConstructorOrProto",
           "file": "index.js",
           "startLine": 9,
-          "endLine": 11
+          "endLine": 11,
+          "preFix": "10355a86ff17a6c807366ed0ee7854e7b16bfb9629979c2c6f9ef9aa2d3b1761",
+          "postFix": [
+            "00f7c2da2db7033ebc32c559d6a5a5dccc4705bf9686a47febb63a00c1dee90d"
+          ]
         },
         {
           "commit": "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703",
           "name": "setKey",
           "file": "index.js",
           "startLine": 23,
-          "endLine": 60
+          "endLine": 60,
+          "preFix": "31d16b10d672e114760bec5b5c06b96e18e7ffdf9dd9ee4aaa5d9165b26fb42c",
+          "postFix": [
+            "cb5ddde5976d9ab8ce0777e893134ef96079eec2ee8efd91e940400232c73e5a"
+          ]
         },
         {
           "commit": "https://github.com/minimistjs/minimist/commit/c2b981977fa834b223b408cfb860f933c9811e4d",
           "name": "setKey",
           "file": "index.js",
           "startLine": 69,
-          "endLine": 95
+          "endLine": 95,
+          "preFix": "a72bb4a12406818357145360b80501e8f08a564918f58f8b986e67cd6d6582bc",
+          "postFix": [
+            "f67276f486cacd13e22db2ba35c40e7f9ae378e08d63204a6006e6ca7613bd78"
+          ]
         },
         {
           "commit": "https://github.com/minimistjs/minimist/commit/ef9153fc52b6cea0744b2239921c5dcae4697f11",
           "name": "setKey",
           "file": "index.js",
           "startLine": 19,
-          "endLine": 54
+          "endLine": 54,
+          "preFix": "9125ba8583b5c8aebf05bc662db737d05b66a548f53a2b6220822e4d25d1f0fe",
+          "postFix": [
+            "31d16b10d672e114760bec5b5c06b96e18e7ffdf9dd9ee4aaa5d9165b26fb42c"
+          ]
         }
       ]
     },
@@ -1354,21 +2129,33 @@
           "name": "setKey",
           "file": "index.js",
           "startLine": 176,
-          "endLine": 193
+          "endLine": 193,
+          "preFix": "8cbb28b8ec4d7ea6a711f34ca3aea7c266cc1a8e9cd32ed3b48a8eb45c3c88e3",
+          "postFix": [
+            "692848c55e1f3c6dabdbf697cc95b4128ab70233b8d0cf9b90bce424d5d5e495"
+          ]
         },
         {
           "commit": "https://github.com/minimistjs/minimist/commit/38a4d1caead72ef99e824bb420a2528eec03d9ab",
           "name": "setKey",
           "file": "index.js",
           "startLine": 69,
-          "endLine": 87
+          "endLine": 87,
+          "preFix": "2c7d0a012a3fabdc1aed19d8a220facbe0a5325ac88f35bed5d24c11a411240e",
+          "postFix": [
+            "a72bb4a12406818357145360b80501e8f08a564918f58f8b986e67cd6d6582bc"
+          ]
         },
         {
           "commit": "https://github.com/minimistjs/minimist/commit/63e7ed05aa4b1889ec2f3b196426db4500cbda94",
           "name": "setKey",
           "file": "index.js",
           "startLine": 69,
-          "endLine": 86
+          "endLine": 86,
+          "preFix": "8f875421612db2f5b4d2e9854772c8dfcd4cfd0f5e829a86ddc3771bfd0ad642",
+          "postFix": [
+            "2c7d0a012a3fabdc1aed19d8a220facbe0a5325ac88f35bed5d24c11a411240e"
+          ]
         }
       ]
     }
@@ -1399,140 +2186,220 @@
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 60,
-          "endLine": 144
+          "endLine": 144,
+          "preFix": "b92f589b401fd84a4cd62c4b38d26b3332e4a1d5e7f8e148f5a6c917425f5c76",
+          "postFix": [
+            "015414e2b4f9dbb3cdae78392b913d616154b7a704e58b3d4c9e03d1f32b8ca3"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 146,
-          "endLine": 188
+          "endLine": 188,
+          "preFix": "4e953ac875ef7b79a3652071e57d27eacaa52854a3368c118b4fc2af7244b50d",
+          "postFix": [
+            "dba978077bfdcf3212948dd2c9f7f1320079532710ed9bb2890549dad8c90ae6"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "7faef4d90054ee09121c180512e83977d4f2bcb7782e87bc6d5ad6b7f16e3749",
+          "postFix": [
+            "071ce97776bbc3c49f67b40ee164ea7ed7fa28962c525eeace1ae5f7fe8ab731"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/3086902ecf7f088d0d1803887643ac6c03d415b9",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 54,
-          "endLine": 125
+          "endLine": 125,
+          "preFix": "c77a26679c8a8f5d35df6faa5e8e3440fa134709fc181b87fa498002c553da9f",
+          "postFix": [
+            "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 127,
-          "endLine": 163
+          "endLine": 163,
+          "preFix": "408f2df997d34759f761dd38aa168cbf2df64ea72fc771cdb5265f1862c3cee4",
+          "postFix": [
+            "c7c0fff4cc3b86a48869bab4de372465746840ec30c33ae871e8d06138f3bfab"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/62500c775e591730288dfa760a3ff3bdf0c66b0a",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "32e4362a600c86e59ed5f97b3a9319c4ce4165c0b51f17e827a53b37dbfceaf6",
+          "postFix": [
+            "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 123,
-          "endLine": 156
+          "endLine": 156,
+          "preFix": "4e00d08badbf4f076b5135236df68e0fe49b83a629357fa35ac34177d17c5476",
+          "postFix": [
+            "a57e9c092b53180b42d5ea3bc836702429d6c9f0b0cdb2d57162f9c8183857c5"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/84da91eba01e9593b7a798dca767f53c3d818e75",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 51,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "32e4362a600c86e59ed5f97b3a9319c4ce4165c0b51f17e827a53b37dbfceaf6",
+          "postFix": [
+            "697561a341e7216b35e01409e06e381f96b3e96f82eb4270bcad1f74795127c3"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 123,
-          "endLine": 156
+          "endLine": 156,
+          "preFix": "4e00d08badbf4f076b5135236df68e0fe49b83a629357fa35ac34177d17c5476",
+          "postFix": [
+            "a57e9c092b53180b42d5ea3bc836702429d6c9f0b0cdb2d57162f9c8183857c5"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/a893e13a4574e6bf50a40bf9c3cb493781f528fd",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "parseValues",
           "file": "lib/parse.js",
           "startLine": 55,
-          "endLine": 125
+          "endLine": 125,
+          "preFix": "c77a26679c8a8f5d35df6faa5e8e3440fa134709fc181b87fa498002c553da9f",
+          "postFix": [
+            "922c7d3cee2a477e1e4f3d2eb533c943aa64d3233ed8956f1c54f5f36a2399d1"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "parseObject",
           "file": "lib/parse.js",
           "startLine": 127,
-          "endLine": 163
+          "endLine": 163,
+          "preFix": "408f2df997d34759f761dd38aa168cbf2df64ea72fc771cdb5265f1862c3cee4",
+          "postFix": [
+            "c7c0fff4cc3b86a48869bab4de372465746840ec30c33ae871e8d06138f3bfab"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "merge",
           "file": "lib/utils.js",
           "startLine": 47,
-          "endLine": 105
+          "endLine": 105,
+          "preFix": "b54eba27d5dec9ba410b36fe236080439b1d5d61dba6758ace93084e929e863a",
+          "postFix": [
+            "191a2af4e17828e59b1fac52a9ac9960c04b37a0a763d804a9673d27035d4b31"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/ce821688cc111c0b0064184f0d54bb6017532b98",
           "name": "combine",
           "file": "lib/utils.js",
           "startLine": 242,
-          "endLine": 244
+          "endLine": 244,
+          "preFix": "7c7bed48eb14b2fac5fafc91ede8c2570e667743b6f674cd0f8f445e3d48537f",
+          "postFix": [
+            "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
+          ]
         }
       ]
     },
@@ -1547,105 +2414,165 @@
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/13a4e92c6c39fb25688c3f9fab9455efc1ce4749",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/2d57faaa95e01690d134aad9838e787fbe90725b",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/3220f034a9132078986a10eace1be05ba202d5df",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/3de8b576864200ec7a6b5dd3f94d15ad04694251",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 311,
-          "endLine": 317
+          "endLine": 317,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/41042b86c89452d018962a8b4cfc15884de35d33",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 228,
-          "endLine": 234
+          "endLine": 234,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/46a6ec467eab137f117a5290f19b956fd157d88f",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 224,
-          "endLine": 230
+          "endLine": 230,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/5b7bdf7f16180377c0576d0d265592315a5b992c",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 213,
-          "endLine": 219
+          "endLine": 219,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/6976873c63418115bbdedabbd52518509248e6d0",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 213,
-          "endLine": 219
+          "endLine": 219,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/89accbb6dbf7c8ae67a938590f79c6eac1196845",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/90a905c808da396586101e088089e6e5340ea9ff",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 327,
-          "endLine": 333
+          "endLine": 333,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/b160312399c2acec310ee05070f2e8247b3f309f",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 240,
-          "endLine": 246
+          "endLine": 246,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/e042b0e718b43312b1653cefc7eabf9fa420f5ad",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 302,
-          "endLine": 308
+          "endLine": 308,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/e65929f5b4360627be7ce9438dcf087a49e41ea4",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 241,
-          "endLine": 247
+          "endLine": 247,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         },
         {
           "commit": "https://github.com/ljharb/qs/commit/e83d321ffafb38cf210683ac31714fce6ce1c6c6",
           "name": "isBuffer",
           "file": "lib/utils.js",
           "startLine": 327,
-          "endLine": 333
+          "endLine": 333,
+          "preFix": "ba5a9b92b2c9d4b1140c2177dca179e7e90a8a7c47bf54b6db7c8873a02194a8",
+          "postFix": [
+            "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
+          ]
         }
       ]
     },
@@ -1660,35 +2587,55 @@
           "name": "Redirect",
           "file": "lib/redirect.js",
           "startLine": 6,
-          "endLine": 17
+          "endLine": 17,
+          "preFix": "79a1f9b221a29690ea86a4a370f00c33a5cfe4e1d57b974900edc446648bd0ba",
+          "postFix": [
+            "3103278b73a09f266dcb851f4725686b18ec19485f6e90b33600dbd3e00c9036"
+          ]
         },
         {
           "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
           "name": "processRedirect",
           "file": "lib/redirect.js",
           "startLine": 86,
-          "endLine": 155
+          "endLine": 155,
+          "preFix": "1c7d61378c2f447ed9b72d5c7e6b6c059b0a1892d849e8c4de1d573ddaa4d8ff",
+          "postFix": [
+            "ef6833d83b514e682a5010f50210b188e7bc64e9a30eedc8f25d47b3d89da75a"
+          ]
         },
         {
           "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
           "name": "runTests",
           "file": "tests/test-httpModule.js",
           "startLine": 69,
-          "endLine": 98
+          "endLine": 98,
+          "preFix": "c3b9911fb40fb05b71406d3f2dd2f4af9604f4142ef75c95222a3b1c2fb0195f",
+          "postFix": [
+            "1a05fd83ed1532784982c48bbd5816b6eb8fba9c483a6a857a6a8ebb6183c412"
+          ]
         },
         {
           "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
           "name": "doRedirect",
           "file": "tests/test-redirect-complex.js",
           "startLine": 65,
-          "endLine": 80
+          "endLine": 80,
+          "preFix": "fd7b9385b000da874b9aa14a6cc74b6a05bdbdd76823d2d69d03698e6c6abed5",
+          "postFix": [
+            "3a1bbdec7b24a80c39c4adb2e27e9535de83878d382c8c3a5c7876bf1212da07"
+          ]
         },
         {
           "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
           "name": "addTests",
           "file": "tests/test-tunnel.js",
           "startLine": 129,
-          "endLine": 450
+          "endLine": 450,
+          "preFix": "8916d09c4e93d0908466460acc548613794f8755aee1de967d6c4eaa8ef817df",
+          "postFix": [
+            "3b0bb1b931496fbe3c9529d52732f97f051db352018a4cb957cd93515e35bff7"
+          ]
         }
       ]
     },
@@ -1703,42 +2650,66 @@
           "name": "constructor",
           "file": "lib/memstore.js",
           "startLine": 39,
-          "endLine": 47
+          "endLine": 47,
+          "preFix": "1dff849f8145e74fed3d55bb3e4a8475fed182f5b1a3b4de085b693f1ba178cc",
+          "postFix": [
+            "7a1f822933fd59975e4f2cb2d44ce6d32c5558547da873cffb96f61c12881904"
+          ]
         },
         {
           "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
           "name": "putCookie",
           "file": "lib/memstore.js",
           "startLine": 112,
-          "endLine": 121
+          "endLine": 121,
+          "preFix": "0a1c817fffc30d5baabf58fbb63859a3e4d84324ed6c28fd1712265e9bed4e15",
+          "postFix": [
+            "06c9e781fd1ee98e3b5e4a48698319d741fc092f1deb3d2b2c474d37580467ea"
+          ]
         },
         {
           "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
           "name": "removeAllCookies",
           "file": "lib/memstore.js",
           "startLine": 148,
-          "endLine": 151
+          "endLine": 151,
+          "preFix": "3d4dd94e7d92e1e5f92eaf85030b76a4b5b6590f34f6652bbea1960006604e84",
+          "postFix": [
+            "398ba034110ef80b3a58ebbeca47176af1a16efe396eb238aed7f62d5871e489"
+          ]
         },
         {
           "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
           "name": "inspectFallback",
           "file": "lib/memstore.js",
           "startLine": 196,
-          "endLine": 211
+          "endLine": 211,
+          "preFix": "8653910872273f0318d00cf7f081d8660e2adb11ea0bf29e9044af7591e15a53",
+          "postFix": [
+            "b4c9061e3edb4de1f80967204f0be8a81640dd86298c500106a47350d3a5a328"
+          ]
         },
         {
           "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
           "name": "formatDomain",
           "file": "lib/memstore.js",
           "startLine": 213,
-          "endLine": 225
+          "endLine": 225,
+          "preFix": "f27a3d334b8b8449b7400954d47c130266662fe289d2bd3079e16e2ced2a8e4d",
+          "postFix": [
+            "9b111fa73607a10169e534176b18558e268dce94b7306dab25d4a2e5a52c9352"
+          ]
         },
         {
           "commit": "https://github.com/salesforce/tough-cookie/commit/12d474791bb856004e858fdb1c47b7608d09cf6e",
           "name": "formatPath",
           "file": "lib/memstore.js",
           "startLine": 227,
-          "endLine": 240
+          "endLine": 240,
+          "preFix": "ee7e7e2c6c9b065355af9ac5dcccf9dbcab72320f3a133eb4c3bcc4c7d3ca5a9",
+          "postFix": [
+            "c1c4eb4e318dcad1173d5f9b2261eef07f26072622c5d1fe11058bf9e5fdcfa2"
+          ]
         }
       ]
     },

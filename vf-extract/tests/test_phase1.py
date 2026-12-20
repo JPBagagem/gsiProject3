@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vf_extract.extract import extract
+from vf_extract.changed_fns import fingerprint, function_nodes
+from vf_extract.extract import extract, parse_names
 from vf_extract.scan import add_installations, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,6 +98,11 @@ class PhaseOneTest(unittest.TestCase):
         self.assertEqual(cve["fixedVersions"], [])
         self.assertEqual(cve["patchLinks"], [])
 
+    def test_findings_without_a_cve_id_are_kept(self):
+        item = {"VulnerabilityID": "GHSA-5p4m-2wfm-xmqj", "PkgName": "js-yaml", "InstalledVersion": "4.1.0"}
+        finding, = normalize({"SchemaVersion": 2, "Results": [{"Vulnerabilities": [item]}]})
+        self.assertEqual(finding["id"], "GHSA-5p4m-2wfm-xmqj")
+
     def test_all_fixed_versions_are_kept(self):
         item = {"VulnerabilityID": "CVE-2099-0001", "PkgName": "pkg", "InstalledVersion": "2.0.0"}
         cve, = normalize({"SchemaVersion": 2, "Results": [
@@ -116,12 +122,20 @@ class PhaseOneTest(unittest.TestCase):
             }],
         }
         source = b"function template() {\noldCall();\n}\nfunction chunk() {}\n"
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source]):
-            report = extract({**cve, "patchLinks": [COMMIT]})
+        fixed = source.replace(b"oldCall", b"newCall")
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read:
+            report = extract({**cve, "patchLinks": [COMMIT]}, verify=True)
+        self.assertIn("1" * 40, read.call_args.args[0])
+        (_, _, before), = [item for item in function_nodes(source) if item[0] == "template"]
+        (_, _, after), = [item for item in function_nodes(fixed) if item[0] == "template"]
         self.assertEqual(report["functions"], [
             {"name": "template", "file": "lodash.js", "startLine": 1, "endLine": 3,
-             "commit": COMMIT}
+             "commit": COMMIT, "preFix": fingerprint(before), "postFix": [fingerprint(after)]}
         ])
+        # Without the flag, the fixed version is not downloaded.
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source]):
+            function, = extract({**cve, "patchLinks": [COMMIT]})["functions"]
+        self.assertEqual(function.keys(), {"commit", "name", "file", "startLine", "endLine"})
         with tempfile.TemporaryDirectory() as directory:
             script = Path(directory) / "model.py"
             script.write_text(
@@ -136,3 +150,28 @@ class PhaseOneTest(unittest.TestCase):
                 report = extract({**cve, "description": "The template function is affected."})
         self.assertEqual(report["source"], "llm")
         self.assertEqual(report["functions"], [{"name": "template"}])
+
+    def test_model_answers_are_read_as_declared_names(self):
+        for answer, names in (
+            ('["template"]', ["template"]),
+            ("[]", []),
+            ('```json\n["_.template", "template"]\n```\n', ["template"]),
+            ('```\n[]\n```', []),
+            ('["res.location()", "FormData#append", "sign(a, b.c)", "#priv"]', ["location", "append", "sign", "#priv"]),
+        ):
+            with self.subTest(answer=answer):
+                self.assertEqual(parse_names(answer), names)
+        for answer in ("", "The function is template.", '{"name": "template"}', "[1]", '[" "]', '["()"]'):
+            with self.subTest(answer=answer), self.assertRaises(ValueError):
+                parse_names(answer)
+
+    def test_fingerprint_ignores_only_comments_and_formatting(self):
+        def of(source):
+            (_, _, node), = function_nodes(source)
+            return fingerprint(node)
+
+        code = of(b"function f(a) { return a + 'x y'; }")
+        self.assertEqual(code, of(b"function f(a) {\n  // note\n  return a + /* b */ 'x y';\n}"))
+        for other in (b"function f(a) { return a - 'x y'; }", b"function f(a) { return a + 'x  y'; }"):
+            self.assertNotEqual(code, of(other))
+        self.assertNotEqual(of(b"function f() { return `a b`; }"), of(b"function f() { return `a  b`; }"))

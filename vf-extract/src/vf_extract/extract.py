@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
 
-from vf_extract.changed_fns import old_hunk_lines, source_functions
+from vf_extract.changed_fns import fingerprint, function_nodes, old_hunk_lines, source_functions
 from vf_extract.scan import GITHUB_COMMIT
 
 
@@ -19,7 +20,7 @@ def read_url(url: str) -> bytes:
         return response.read()
 
 
-def patch_functions(link: str) -> list[dict]:
+def patch_functions(link: str, verify: bool = False) -> list[dict]:
     match = GITHUB_COMMIT.fullmatch(link)
     if match is None:
         raise ValueError(f"expected a GitHub commit URL: {link}")
@@ -49,12 +50,26 @@ def patch_functions(link: str) -> list[dict]:
             containing = [item for item in ranges if item[1] <= line <= item[2]]
             if containing:
                 candidates.add(min(containing, key=lambda item: item[2] - item[1]))
-        for name, start, end in sorted(candidates, key=lambda item: (item[1], item[0], item[2])):
-            functions.append({"name": name, "file": path, "startLine": start, "endLine": end})
+        ordered = sorted(candidates, key=lambda item: (item[1], item[0], item[2]))
+        found = [{"name": name, "file": path, "startLine": start, "endLine": end} for name, start, end in ordered]
+        functions.extend(found)
+        if not verify or not found:
+            continue
+        before = {
+            (name, declaration.start_point.row + 1, declaration.end_point.row + 1): node
+            for name, declaration, node in function_nodes(source)
+        }
+        after = []
+        if file["status"] != "removed":
+            fixed = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{quote(file['filename'])}")
+            after = list(function_nodes(fixed))
+        for function, key in zip(found, ordered):
+            function["preFix"] = fingerprint(before[key])
+            function["postFix"] = sorted({fingerprint(node) for name, _, node in after if name == key[0]})
     return functions
 
 
-def llm_functions(description: str) -> list[dict]:
+def ask_llm(description: str) -> str:
     command = shlex.split(os.environ.get("VF_EXTRACT_LLM_COMMAND", ""))
     model = os.environ.get("VF_EXTRACT_LLM_MODEL")
     if model:
@@ -69,18 +84,25 @@ def llm_functions(description: str) -> list[dict]:
         "of strings, or [] if no function is identified.\n\n"
         + json.dumps(description)
     )
-    result = subprocess.run(
+    return subprocess.run(
         command, input=prompt, text=True, stdout=subprocess.PIPE, check=True, timeout=120
-    )
-    names = json.loads(result.stdout)
-    if not isinstance(names, list) or any(
-        not isinstance(name, str) or not name.strip() for name in names
-    ):
-        raise ValueError("the LLM must return a JSON array of non-empty function names")
-    return [{"name": name} for name in dict.fromkeys(name.strip() for name in names)]
+    ).stdout
 
 
-def extract(cve: dict) -> dict:
+def parse_names(answer: str) -> list[str]:
+    """Read the function names from a model's answer, as the source code declares them."""
+    # Models often put the array in a Markdown code block, although the prompt asks for JSON only.
+    block = re.fullmatch(r"\s*```\w*\n(.*)```\s*", answer, re.DOTALL)
+    names = json.loads(block[1] if block else answer)
+    if isinstance(names, list) and all(isinstance(name, str) for name in names):
+        # ctpr check looks for `template`, not `_.template()` or `Lodash#template`.
+        names = [re.sub(r"^.*(?:\.|\w#)", "", re.sub(r"\(.*\)$", "", name.strip())) for name in names]
+        if all(names):
+            return list(dict.fromkeys(names))
+    raise ValueError("the LLM must return a JSON array of non-empty function names")
+
+
+def extract(cve: dict, verify: bool = False) -> dict:
     if not isinstance(cve, dict) or any(
         not isinstance(cve.get(key), str) or not cve[key]
         for key in ("id", "package", "installedVersion")
@@ -95,8 +117,8 @@ def extract(cve: dict) -> dict:
 
     functions = (
         [{"commit": link, **function} for link in dict.fromkeys(links)
-         for function in patch_functions(link)]
-        if links else llm_functions(description)
+         for function in patch_functions(link, verify)]
+        if links else [{"name": name} for name in parse_names(ask_llm(description))]
     )
     return {
         "id": cve["id"],
@@ -110,10 +132,12 @@ def extract(cve: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cve", help="normalized CVE JSON file, or - for stdin")
+    parser.add_argument("--verify-code", action="store_true",
+                        help="add hashes of each function before and after the fix, for ctpr check --verify-code")
     args = parser.parse_args()
     try:
         raw = sys.stdin.read() if args.cve == "-" else Path(args.cve).read_text(encoding="utf-8")
-        print(json.dumps(extract(json.loads(raw)), indent=2))
+        print(json.dumps(extract(json.loads(raw), args.verify_code), indent=2))
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Extraction failed: {exc}\n")
 

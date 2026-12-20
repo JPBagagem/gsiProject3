@@ -8,7 +8,7 @@
 
 - Tested on 2026-12-19 with Jelly 0.13.0 and Node.js 22.13.1, on an 8-thread Intel i7-1165G7 with 11 GB of memory.
 - Each configuration adds its options to the ones `ctpr check` already uses, and runs on the six apps in `eval/apps`.
-- Results are compared with `expectedStatus` in `eval/expected.json`: 19 CVEs are `reachable` and 7 are `unreachable`. The 19 CVEs with `null` are not counted.
+- Results are compared with `expectedStatus` in `eval/expected.json`: 19 CVEs were `reachable` and 7 were `unreachable`. The other 25 had no label and are not counted. They were labeled on 2026-12-20 for the [precision evaluation](precision.md), so a new run gives different counts.
 - Times cover the check only, without the scan or function extraction. Each is from one run, one app at a time, so small differences mean nothing. A second full run gave the same counts and similar times.
 
 ## Run it again
@@ -21,7 +21,7 @@ uv run --locked --project vf-extract python eval/bench_jelly_options.py
 
 It took about 10 minutes and prints one table row per configuration. To test only some options, pass each set as one argument, for example `"--proto" "--max-indirections 2"`. `--approx` runs code from the app's dependencies, so do not use it on packages you do not trust.
 
-`eval/functions.json` holds the functions that `vf-extract` found for each app on 2026-12-19. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
+`eval/functions.json` holds the functions that `vf-extract` found for each app on 2026-12-19. The hashes for `--verify-code` were added on 2026-12-20, and this test does not use them. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
 
 ## Results
 
@@ -64,7 +64,7 @@ Jelly's dynamic mode (`-d`) was not tested. It needs GraalVM's Node.js, which wa
 
 **Removing the false alarms hides real vulnerabilities.** `--max-indirections 1 --full-indirection-bounding` is the only configuration with no false alarms, but it finds 6 of the 19 reachable CVEs instead of 12. `--no-natives` finds 7. Both report CVE-2026-2391 (`qs`) as `unreachable`, although it is reachable. They also change `baseUnset` to `inconclusive`, not to `unreachable`.
 
-**`--proto` finds one more real vulnerability.** It reports CVE-2026-111181 in `body-parser` 1.20.2 as `reachable`, which the current settings miss. `json-server` takes about 5.6 times as long. It also changes three results that nobody has checked by hand to `reachable`: CVE-2024-45590 and CVE-2026-111181 in `body-parser` 1.20.1, and CVE-2024-43799 in `send` 0.18.0.
+**`--proto` finds one more real vulnerability.** It reports CVE-2026-111181 in `body-parser` 1.20.2 as `reachable`, which the current settings miss. `json-server` takes about 5.6 times as long. It also changes three results that had no label to `reachable`. By the labels added later, CVE-2024-43799 in `send` 0.18.0 is correct, and CVE-2024-45590 and CVE-2026-111181 in `body-parser` 1.20.1 are false alarms.
 
 **`--max-indirections 2` gives the same results in less time**, 11.4 s instead of 16.0 s. A limit can hide longer call paths in other apps, so this is not enough evidence to enable it.
 
@@ -72,6 +72,6 @@ Jelly's dynamic mode (`-d`) was not tested. It needs GraalVM's Node.js, which wa
 
 1. Keep the current settings.
 2. To detect false alarms, use the app's tests to see which functions run ([issue #14](https://github.com/STojal/gsiProject3/issues/14)). A function that did not run in the tests can still be reachable, so do not change its status to `unreachable` automatically.
-3. Consider `--proto` separately, to reduce missed vulnerabilities. Check its three extra results by hand first.
+3. Consider `--proto` separately, to reduce missed vulnerabilities. Run this test again with the new labels first.
 
-The sample is small, and all three known false alarms come from lodash. Repeat the test when more CVEs have an `expectedStatus`.
+The sample is small, and all three false alarms counted here come from lodash.

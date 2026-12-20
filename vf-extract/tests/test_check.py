@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from vf_extract.changed_fns import fingerprint, function_nodes
 from vf_extract.check import LOG_TOTALS, check_findings, count_by_vulnerability, run_jelly
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,6 +68,63 @@ class CheckTest(unittest.TestCase):
             "reachable": (1, 1, 1, 1), "same-function": (1, 1, 1, 1),
             "unreachable": (1, 1, 0, 0), "not-loaded": (1, 0, 0, 0), "partly-loaded": (1, 1, 0, 0),
         })
+
+    def test_installed_code_must_match_the_version_before_the_fix(self):
+        app = ROOT / "eval/apps/lodash-reachable"
+        code = {}
+        for name, _, node in function_nodes((app / "node_modules/lodash/lodash.js").read_bytes()):
+            code.setdefault(name, fingerprint(node))
+
+        def function(name, before, after):
+            return {"name": name, "file": "lodash.js", "preFix": before, "postFix": [after]}
+
+        template, trim = code["template"], code["trim"]
+        cases = {
+            "vulnerable": ([function("template", template, "other")], "vulnerable", "reachable"),
+            "unused": ([function("trim", trim, "other")], "vulnerable", "unreachable"),
+            "fixed": ([function("template", "other", template)], "fixed", "inconclusive"),
+            "fixed-unused": ([function("trim", "other", trim)], "fixed", "inconclusive"),
+            "different": ([function("template", "other", "another")], "published", "reachable"),
+            # The fix left this function as it was, so a match proves nothing.
+            "unchanged": ([function("template", template, template)], "published", "reachable"),
+            "mixed": ([function("template", template, "other"), function("trim", "other", trim)],
+                      "unclear", "inconclusive"),
+            # One exact match is enough when no other function matches its fixed version.
+            "one-match": ([function("template", template, "other"), function("trim", "other", "another")],
+                          "vulnerable", "reachable"),
+            "no-patch": ([{"name": "template"}], "not-compared", "inconclusive"),
+            "no-versions": ([{"name": "template", "file": "lodash.js"}], "published", "reachable"),
+        }
+        findings = [
+            {"id": name, "package": "lodash", "installedVersion": "4.17.20", "functions": functions}
+            for name, (functions, _, _) in cases.items()
+        ]
+        for result in check_findings(app, findings, Path("dist"), verify=True):
+            with self.subTest(case=result["id"]):
+                _, installed, status = cases[result["id"]]
+                self.assertEqual((result["installedCode"], result["status"]), (installed, status))
+                self.assertEqual(result["reachable"], status == "reachable")
+                self.assertEqual("reason" in result, status == "inconclusive")
+
+        # Without the flag, the hashes change nothing.
+        for result in check_findings(app, findings, Path("dist")):
+            with self.subTest(case=result["id"], flag=False):
+                self.assertNotIn("installedCode", result)
+        # The installed code was edited locally, or the release cannot be downloaded.
+        changed = (app / "node_modules/lodash/lodash.js").read_bytes().replace(b"function template(", b"function template(x, ")
+        for files, different, no_versions in (
+            ({"lodash.js": changed}, ("modified", "inconclusive"), ("modified", "inconclusive")),
+            ({}, ("modified", "inconclusive"), ("modified", "inconclusive")),
+            (None, ("unclear", "inconclusive"), ("not-compared", "reachable")),
+        ):
+            with self.subTest(files=files and len(files)), patch("vf_extract.check.release_files", return_value=files):
+                results = {
+                    result["id"]: (result["installedCode"], result["status"])
+                    for result in check_findings(app, findings, Path("dist"), verify=True)
+                }
+                self.assertEqual(results["different"], different)
+                self.assertEqual(results["no-versions"], no_versions)
+                self.assertEqual(results["vulnerable"], ("vulnerable", "reachable"))
 
     def test_unreadable_jelly_log_is_an_error(self):
         line = "Vulnerability warning: Entry package function app:index.js may reach function with vulnerability 0"

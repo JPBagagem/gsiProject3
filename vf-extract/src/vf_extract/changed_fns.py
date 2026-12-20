@@ -1,5 +1,6 @@
 """Map changed JavaScript lines to function ranges in the old source."""
 
+import hashlib
 import re
 
 from tree_sitter import Language, Parser
@@ -36,6 +37,27 @@ def source_functions(source: bytes) -> list[tuple[str, int, int]]:
         (name, declaration.start_point.row + 1, declaration.end_point.row + 1)
         for name, declaration, _ in function_nodes(source)
     ]
+
+
+def source_position(source: bytes, point, offset: int) -> dict:
+    prefix = source[offset - point.column:offset].decode("utf-8")
+    return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
+
+
+def fingerprint(node) -> str:
+    """Hash the code of a node, without comments or the spaces and line breaks between tokens."""
+    tokens = []
+    nodes = [node]
+    while nodes:
+        node = nodes.pop()
+        if node.type == "comment":
+            continue
+        # Spaces inside these are part of the value.
+        if node.child_count and node.type not in ("string", "template_string", "regex"):
+            nodes.extend(reversed(node.children))
+        else:
+            tokens.append(node.text)
+    return hashlib.sha256(b"\0".join(tokens)).hexdigest()
 
 
 def function_nodes(source: bytes):

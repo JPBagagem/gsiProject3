@@ -6,15 +6,17 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
-from vf_extract.changed_fns import function_nodes
-from vf_extract.compat import check_upgrades, group_upgrades
+from vf_extract.changed_fns import fingerprint, function_nodes, source_position
+from vf_extract.compat import ROOT, check_upgrades, group_upgrades, version_key
+from vf_extract.dynamic import executed_functions, v8_range
 
 
-ROOT = Path(__file__).resolve().parents[3]
 COUNTERS = {
     "package": "entryPackagesThatMayDependOnVulnerablePackages",
     "module": "entryPackageModulesThatMayDependOnVulnerableModules",
@@ -40,6 +42,11 @@ LOG_TOTALS = {
     "module": "  Entry package modules that depend on module with vulnerability: ",
     "function": "  Entry package functions that may reach function with vulnerability: ",
     "callSite": "  Entry package function call site that may reach function vulnerability: ",
+}
+UNCONFIRMED = {
+    "fixed": "The installed code matches the version after the fix",
+    "unclear": "The installed code does not clearly match the version before or after the fix",
+    "modified": "The installed code differs from the published release of this version",
 }
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
@@ -133,16 +140,55 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
     }
 
 
-def source_position(source: bytes, point, offset: int) -> dict:
-    prefix = source[offset - point.column:offset].decode("utf-8")
-    return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
+@cache
+def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
+    """Download the JavaScript files that the package published for a version, without installing it."""
+    try:
+        version_key(version)  # npm would also accept a URL or a folder here.
+        with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
+            # Run in the app, so that npm uses its registry settings.
+            subprocess.run(
+                ["npm", "pack", "--loglevel", "error", "--ignore-scripts", "--pack-destination", directory,
+                 "--", f"{package}@{version}"],
+                cwd=app, stdout=subprocess.DEVNULL, check=True, timeout=120,
+            )
+            archive, = Path(directory).iterdir()
+            with tarfile.open(archive) as tar:
+                return {
+                    # npm ignores the name of the top folder.
+                    member.name.partition("/")[2]: tar.extractfile(member).read()
+                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
+                }
+    except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
+        print(f"Cannot compare with the published {package}@{version}: {error}", file=sys.stderr)
+        return None
 
 
-def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple[list[dict], bool]:
+def compare_versions(app: Path, package: str, version: str, matches: list[tuple[str, str, dict]]) -> str:
+    """Compare installed functions with the fix, as in Ponta et al. (2020), section 2.2, then with the release."""
+    if not matches:
+        return "not-compared"
+    compared = [(code, item["preFix"], item["postFix"]) for _, code, item in matches if "preFix" in item]
+    # A function that is the same on both sides says nothing about the version.
+    vulnerable = any(code == before and code not in after for code, before, after in compared)
+    fixed = any(code != before and code in after for code, before, after in compared)
+    if vulnerable or fixed:
+        return "unclear" if vulnerable and fixed else "vulnerable" if vulnerable else "fixed"
+    files = release_files(app, package, version)
+    if files is None:
+        return "unclear" if compared else "not-compared"
+    published = all(
+        code in {fingerprint(node) for name, _, node in function_nodes(files.get(file, b"")) if name == item["name"]}
+        for file, code, item in matches
+    )
+    return "published" if published else "modified"
+
+
+def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple[list[dict], bool, list, list[dict]]:
     package = finding["package"]
     version = finding["installedVersion"]
     if not re.fullmatch(r"(?:@[\w-][\w.-]*/)?[\w-][\w.-]*", package, re.ASCII):
-        return [], False
+        return [], False, [], []
     relative_root = f"node_modules/{package}"
     roots = set()
     for path in {relative_root, *package_paths}:
@@ -157,6 +203,8 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
 
     candidates = finding.get("functions", [])
     specs = []
+    compared = []
+    located = []
     resolved = set()
     for root in sorted(roots):
         for index, candidate in enumerate(candidates):
@@ -166,6 +214,8 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
             else:
                 files = sorted(root.rglob("*"))
             matches = []
+            codes = []
+            ranges = []
             for file in files:
                 if (
                     not file.resolve().is_relative_to(root) or file.suffix not in {".js", ".cjs", ".mjs"}
@@ -176,6 +226,8 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
                 source = file.read_bytes()
                 for name, _, node in function_nodes(source):
                     if name == candidate["name"]:
+                        codes.append(fingerprint(node))
+                        ranges.append((file.resolve().relative_to(app).as_posix(), v8_range(source, node)))
                         matches.append({
                             "functionName": name,
                             "npm": {"name": package, "range": version},
@@ -187,12 +239,18 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
                         })
             if len(matches) == 1:
                 resolved.add(index)
+                compared.append((matches[0]["loc"]["filename"], codes[0], candidate))
+                file, offsets = ranges[0]
+                located.append({
+                    "name": candidate["name"], "file": file,
+                    "startLine": matches[0]["loc"]["start"]["line"], "offsets": offsets,
+                })
                 if matches[0] not in specs:
                     specs.append(matches[0])
-    return specs, len(roots) == 1 and len(resolved) == len(candidates)
+    return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
-def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
+def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
@@ -202,7 +260,10 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
     prepared = []
     combined = {}
     for finding in findings:
-        specs, resolved = installed_specs(app, finding, package_paths)
+        specs, resolved, matches, located = installed_specs(app, finding, package_paths)
+        installed = None
+        if verify:
+            installed = compare_versions(app, finding["package"], finding["installedVersion"], matches)
         ids = set()
         for spec in specs:
             entry_id = str(len(combined))
@@ -210,7 +271,7 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
                 json.dumps(spec, sort_keys=True), {**spec, "npm": {**spec["npm"], "url": entry_id}}
             )
             ids.add(shared["npm"]["url"])
-        prepared.append((finding, ids, resolved))
+        prepared.append((finding, ids, resolved, installed, located))
 
     if combined:
         with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
@@ -218,13 +279,23 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
             _, stacks, log = run_jelly(app, spec_file, entry)
         counts = count_by_vulnerability(log)
+    executed = executed_functions(app) if dynamic and combined else {}
 
     results = []
-    for finding, ids, resolved in prepared:
+    for finding, ids, resolved, installed, located in prepared:
         result = {key: finding[key] for key in ("id", "package", "installedVersion")}
+        if verify:
+            result["installedCode"] = installed
+        ran = []
+        for function in located:
+            offsets = function.pop("offsets")
+            if offsets in executed.get(function["file"], ()) and function not in ran:
+                ran.append(function)
+        if dynamic:
+            result["executedFunctions"] = ran
         if not ids:
             results.append({
-                **result, "reachable": False, "status": "inconclusive",
+                **result, "reachable": False, "status": "inconclusive", "evidence": None,
                 "vulnerableNodeFound": False, "path": [],
                 "targetFunction": None,
                 "reason": finding.get("error", "No unique installed function matched"),
@@ -246,7 +317,16 @@ def check_findings(app: Path, findings: list, entry: Path) -> list[dict]:
         status = "reachable" if report["reachable"] else (
             "unreachable" if resolved and found == ids else "inconclusive"
         )
-        results.append({**result, **report, "status": status})
+        evidence = "static" if report["reachable"] else None
+        if ran:
+            evidence = "combined" if evidence else "dynamic"
+            status = "reachable"
+            report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
+        result.update(report, status=status, evidence=evidence)
+        if installed in UNCONFIRMED:
+            # The path and the executed functions stay in the result as evidence for the manual review.
+            result.update(reachable=False, status="inconclusive", reason=UNCONFIRMED[installed])
+        results.append(result)
     return results
 
 
@@ -257,17 +337,23 @@ def cli() -> int:
     check.add_argument("app", type=Path)
     check.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
     check.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    check.add_argument("--verify-code", action="store_true",
+                       help="Compare the installed functions with the fix and with the published release")
+    check.add_argument("--dynamic", action="store_true",
+                       help="Also run the app's tests in a temporary copy, and count the functions they execute as reachable")
     compat = commands.add_parser("compat", help="Try one target version per package in an isolated copy")
     compat.add_argument("app", type=Path)
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
+    compat.add_argument("--entry", type=Path, default=Path("dist"),
+                        help="App entry file or directory, for the risk metrics (default: dist)")
     args = parser.parse_args()
     try:
         if args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves))
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
-            results = check_findings(args.app.resolve(), findings, args.entry)
+            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic)
         print(json.dumps(results, indent=2))
         return 0
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
