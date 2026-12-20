@@ -10,8 +10,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from vf_extract.metrics import upgrade_metrics
 from vf_extract.scan import add_installations, own_packages, resolve
 
+ROOT = Path(__file__).resolve().parents[3]
 TIMEOUT = 600
 NPM_FLAGS = ["--ignore-scripts", "--include=dev", "--no-audit", "--no-fund"]
 
@@ -162,8 +164,29 @@ def declare_target(app: Path, packages: dict, copies: list[str], package: str, t
     path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
 
-def try_upgrade(clean: Path, copy: Path, group: dict) -> dict:
-    """Install one target version in a new copy of the app, then build and test it."""
+def call_graph(app: Path, entry: Path) -> dict | None:
+    """Run Jelly on a built app. The risk metrics are extra evidence, so a failure does not stop the check."""
+    target = (app / entry).resolve()
+    if not target.is_relative_to(app.resolve()) or not target.exists():
+        print(f"No risk metrics: the built app has no {entry}", file=sys.stderr)
+        return None
+    with tempfile.TemporaryDirectory(prefix="ctpr-graph-") as directory:
+        graph = Path(directory) / "graph.json"
+        try:
+            passed, output = run([
+                str(ROOT / "node_modules/.bin/jelly"), "--basedir", str(app), "--no-tty", "--loglevel", "error",
+                "--callgraph-json", str(graph), "--", str(entry),
+            ], app)
+            if passed:
+                return json.loads(graph.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            output = error
+    print(f"No risk metrics: Jelly failed: {output}", file=sys.stderr)
+    return None
+
+
+def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None) -> dict:
+    """Install one target version in a new copy of the app, then measure the change, build and test it."""
     package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
     result = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
     lock = json.loads((clean / "package-lock.json").read_text(encoding="utf-8"))
@@ -181,8 +204,11 @@ def try_upgrade(clean: Path, copy: Path, group: dict) -> dict:
             "reason": "npm found a dependency conflict" if conflict else "The install failed", "output": output,
         }
     lock = json.loads((copy / "package-lock.json").read_text(encoding="utf-8"))
-    if installed_copies(lock, package, installed) or not installed_copies(lock, package, target):
+    replaced = installed_copies(lock, package, target)
+    if installed_copies(lock, package, installed) or not replaced:
         return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
+    if graph:
+        group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced[0])
     result = {**result, "install": "passed", **build_and_test(copy)}
     if "failed" in (result["build"], result["tests"]):
         step = "build" if result["build"] == "failed" else "tests"
@@ -192,12 +218,13 @@ def try_upgrade(clean: Path, copy: Path, group: dict) -> dict:
     return {**result, "status": "compatible", "reason": "The tests passed after the upgrade"}
 
 
-def check_upgrades(app: Path, groups: list[dict]) -> list[dict]:
-    """Add the SemVer change and the result of trying each upgrade on its own."""
+def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist")) -> list[dict]:
+    """Add the SemVer change, the risk metrics and the result of trying each upgrade on its own."""
     results = [{
         **group,
         "changeType": change_type(group["installedVersion"], group["targetVersion"])
         if group["targetVersion"] else None,
+        "metrics": None,
         "compatibility": None,
     } for group in groups]
     upgrades = [group for group in results if group["targetVersion"]]
@@ -218,6 +245,7 @@ def check_upgrades(app: Path, groups: list[dict]) -> list[dict]:
                 baseline = Path(directory) / "baseline"
                 shutil.copytree(clean, baseline, symlinks=True)
                 before = build_and_test(baseline)
+                graph = None if "output" in before else call_graph(baseline, entry)
                 shutil.rmtree(baseline)
                 if "output" in before:
                     blocked |= {"reason": "The build or tests failed before the upgrade", "output": before["output"]}
@@ -228,6 +256,6 @@ def check_upgrades(app: Path, groups: list[dict]) -> list[dict]:
             print(f"Trying {group['package']} {group['installedVersion']} -> {group['targetVersion']}", file=sys.stderr)
             # One at a time, because test suites can share ports or other resources.
             copy = Path(directory) / "upgrade"
-            group["compatibility"] = try_upgrade(clean, copy, group)
+            group["compatibility"] = try_upgrade(clean, copy, group, graph)
             shutil.rmtree(copy, ignore_errors=True)
     return results

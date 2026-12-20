@@ -172,13 +172,13 @@ if [[ -n "$reachability_out" || -n "$compat_out" ]]; then
   fi
   node --version >&2
   npm --version >&2
-fi
-if [[ -n "$reachability_out" ]]; then
   jelly="$repo_dir/node_modules/.bin/jelly"
   if ! "$jelly" --version >/dev/null 2>&1; then
     npm ci --include=dev --prefix "$repo_dir"
   fi
   "$jelly" --version >&2
+fi
+if [[ -n "$reachability_out" ]]; then
   if [[ -f "$checkout/package-lock.json" && ! -d "$checkout/node_modules" ]]; then
     npm ci --ignore-scripts --prefix "$checkout"
   fi
@@ -211,7 +211,7 @@ if [[ -n "$reachability_out" ]]; then
   printf 'Reachability results: %s\n' "$reachability_out"
 fi
 if [[ -n "$compat_out" ]]; then
-  "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" > "$stage/compat.json"
+  "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" > "$stage/compat.json"
   cp -- "$stage/compat.json" "$compat_out"
   printf 'Upgrade results: %s\n' "$compat_out"
 fi

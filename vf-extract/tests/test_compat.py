@@ -161,10 +161,10 @@ class IsolatedUpgradeTest(unittest.TestCase):
         return result
 
     def test_evaluation_apps(self):
-        for name, change, status, tests in (
-            ("jsonwebtoken-breaking", "major", "incompatible", "failed"),
-            ("minimist-transitive", "minor", "compatible", "passed"),
-            ("lodash-reachable", "minor", "no-tests", "missing"),
+        for name, change, status, tests, metrics in (
+            ("jsonwebtoken-breaking", "major", "incompatible", "failed", (1.0, 0, 0.65)),
+            ("minimist-transitive", "minor", "compatible", "passed", (None, None, None)),
+            ("lodash-reachable", "minor", "no-tests", "missing", (1.0, 0, 0.984)),
         ):
             with self.subTest(app=name):
                 app = EVAL / "apps" / name
@@ -172,6 +172,7 @@ class IsolatedUpgradeTest(unittest.TestCase):
                 before = {path: path.read_bytes() for path in files}
                 result = self.check(app, name)
                 self.assertEqual(result["changeType"], change)
+                self.assertEqual(tuple(result["metrics"].values())[:3], metrics)
                 found = result["compatibility"]
                 self.assertEqual(
                     (found["status"], found["install"], found["build"], found["tests"]),
