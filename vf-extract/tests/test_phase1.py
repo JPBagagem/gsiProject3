@@ -97,6 +97,11 @@ class PhaseOneTest(unittest.TestCase):
         self.assertEqual(cve["fixedVersions"], [])
         self.assertEqual(cve["patchLinks"], [])
 
+    def test_findings_without_a_cve_id_are_kept(self):
+        item = {"VulnerabilityID": "GHSA-5p4m-2wfm-xmqj", "PkgName": "js-yaml", "InstalledVersion": "4.1.0"}
+        finding, = normalize({"SchemaVersion": 2, "Results": [{"Vulnerabilities": [item]}]})
+        self.assertEqual(finding["id"], "GHSA-5p4m-2wfm-xmqj")
+
     def test_all_fixed_versions_are_kept(self):
         item = {"VulnerabilityID": "CVE-2099-0001", "PkgName": "pkg", "InstalledVersion": "2.0.0"}
         cve, = normalize({"SchemaVersion": 2, "Results": [

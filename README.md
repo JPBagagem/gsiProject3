@@ -185,6 +185,14 @@ jq '.patchLinks = []' /tmp/lodash-cve.json |
 
 This example clears the known patch links to exercise the fallback. The response has `"source": "llm"` and, if the model identifies the function, `"functions": [{"name": "template"}]`.
 
+### What the scan covers
+
+**Advisories without a CVE ID are kept.** Trivy uses another ID, such as `GHSA-5p4m-2wfm-xmqj`, when an advisory has no CVE. The `id` field then holds that ID, and the later steps treat the finding like any other. Where this document says CVE, it includes these findings.
+
+**Development dependencies are left out.** Trivy skips npm packages that only `devDependencies` bring in, unless it runs with `--include-dev-deps`, and `ctpr-scan` does not pass that flag. Vulnerabilities in build and test tools are therefore not reported. Checked on 2026-12-20 with Trivy 0.76.2 on `json-server`: 31 findings by default and 102 with the flag. The other evaluation apps give the same findings either way.
+
+To see what is left out, run `trivy fs --include-dev-deps .` in the checkout.
+
 ## Phase 2 — Check function reachability
 
 Install Jelly in this repository, then install and build the app you want to analyze.
@@ -336,7 +344,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 
 ## Deferred CVE format
 
-`deferred-cves.json` is a JSON array with one entry per deferred CVE, package, and installed version in the target repository. Each entry records the CVE ID, package name, installed version, known fixed version (or `null`), reachability result, and deferral reason. Use `breaking-upgrade` or `no-fixed-version` for `reason`.
+`deferred-cves.json` is a JSON array with one entry per deferred CVE, package, and installed version in the target repository. Each entry records the CVE ID (or the other advisory ID when there is no CVE), package name, installed version, known fixed version (or `null`), reachability result, and deferral reason. Use `breaking-upgrade` or `no-fixed-version` for `reason`.
 
 ```json
 [
