@@ -1,6 +1,10 @@
-"""Compare ctpr check with a Trivy-only baseline on the evaluation apps. See precision.md."""
+"""Compare ctpr check with a Trivy-only baseline on the evaluation apps. See precision.md.
+
+Pass --verify-code to run ctpr check with that option.
+"""
 
 import json
+import sys
 from collections import Counter
 from math import sqrt
 from pathlib import Path
@@ -38,7 +42,7 @@ def main() -> None:
     counts, exploit, apps, wrong = Counter(), Counter(), {}, []
     for app, findings in functions.items():
         apps[app] = Counter()
-        for result in check_with([], app, findings):
+        for result in check_with([], app, findings, "--verify-code" in sys.argv[1:]):
             key = (app, result["package"], result["installedVersion"], result["id"])
             cve, status = labels.get(key), result["status"]
             if cve is None:

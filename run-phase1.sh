@@ -10,6 +10,7 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --functions-out FILE  Function extraction results (default: functions.json)
   --reachability-out FILE  Also run ctpr check and save its JSON results
   --compat-out FILE     Also try one upgrade per package and save the results as JSON
+  --verify-code         Also compare the installed functions with the fix and the published release
   --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
@@ -104,9 +105,11 @@ functions_out=functions.json
 reachability_out=
 compat_out=
 entry=dist
+verify=()
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
+    --verify-code) verify=(--verify-code); shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
@@ -189,7 +192,7 @@ cp -- "$stage/cves.json" "$cves_out"
 failed=0
 : > "$stage/results.jsonl"
 while IFS= read -r cve; do
-  if "${run[@]}" vf-extract - <<< "$cve" > "$stage/result.json"; then
+  if "${run[@]}" vf-extract "${verify[@]}" - <<< "$cve" > "$stage/result.json"; then
     cat -- "$stage/result.json" >> "$stage/results.jsonl"
   else
     status=$?
@@ -203,7 +206,7 @@ done < "$stage/queue.jsonl"
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
 if [[ -n "$reachability_out" ]]; then
-  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" > "$stage/reachability.json"
+  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" > "$stage/reachability.json"
   cp -- "$stage/reachability.json" "$reachability_out"
   printf 'Reachability results: %s\n' "$reachability_out"
 fi
