@@ -41,7 +41,7 @@ CONFIGURATIONS = [
 ]
 
 
-def check_with(options: list[str], app: str, findings: list, verify: bool = False) -> list[dict]:
+def check_with(options: list[str], app: str, findings: list, verify: bool = False, dynamic: bool = False) -> list[dict]:
     original = subprocess.run
 
     def run(command, **kwargs):
@@ -60,7 +60,8 @@ def check_with(options: list[str], app: str, findings: list, verify: bool = Fals
     # ctpr check has no setting for extra Jelly options, so add them to the command it runs.
     subprocess.run = run
     try:
-        return check.check_findings(EVAL / "apps" / app, findings, Path("lib" if app == "json-server" else "dist"), verify)
+        entry = Path("lib" if app == "json-server" else "dist")
+        return check.check_findings(EVAL / "apps" / app, findings, entry, verify, dynamic)
     finally:
         subprocess.run = original
 

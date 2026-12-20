@@ -224,6 +224,7 @@ Example projection of the result for `CVE-2021-23337`:
   "installedVersion": "4.17.20",
   "reachable": true,
   "status": "reachable",
+  "evidence": "static",
   "targetFunction": "template",
   "path": ["dist/index.js:2"]
 }
@@ -258,6 +259,51 @@ By default, `ctpr check` trusts the version number and finds functions by name a
 | `not-compared` | No unique installed function was found, or there are no hashes and the release could not be downloaded | None |
 
 `fixed` is not reported as safe, because the linked commit can belong to an earlier fix. For example, Trivy links CVE-2026-4800 to the commit that fixed CVE-2021-23337, so lodash 4.17.21 matches the fixed code although Trivy lists it as vulnerable. When the comparison makes a result `inconclusive`, `reason` says why, and `path` still shows any call path that Jelly found. `published` does not prove that the code is vulnerable. It only shows that nobody changed it after the release.
+
+### Add evidence from the app's tests (optional)
+
+Jelly can miss calls that are only decided at run time, and then reports `unreachable` for a function that does run. With `--dynamic`, `ctpr check` also runs the app's `test` script and records which of the candidate functions it executes. A function that ran makes the CVE `reachable`, whatever Jelly found. **Use it before you defer a CVE as `unreachable`.** Pass the flag to `ctpr check` or to the Bash script:
+
+```sh
+uv run --locked --project vf-extract ctpr check eval/apps/json-server --entry lib \
+  --functions /tmp/json-server-functions.json --dynamic > /tmp/json-server-reachability.json
+```
+
+Example projection of one result, which is `unreachable` without the flag:
+
+```json
+{
+  "id": "CVE-2026-111181",
+  "package": "body-parser",
+  "installedVersion": "1.20.2",
+  "executedFunctions": [
+    {"name": "read", "file": "node_modules/body-parser/lib/read.js", "startLine": 40}
+  ],
+  "reachable": true,
+  "status": "reachable",
+  "evidence": "dynamic",
+  "targetFunction": "read",
+  "path": []
+}
+```
+
+`evidence` is in every result, also without the flag:
+
+| `evidence` | Meaning |
+| --- | --- |
+| `static` | Jelly found a possible call. With `--dynamic`, the tests did not execute the function |
+| `dynamic` | The tests executed the function, but Jelly found no call |
+| `combined` | Both |
+| `null` | Neither |
+
+- The tests run in a temporary copy of the app, for at most 10 minutes, so the checkout does not change. Install and build the app first. The copy is not a sandbox: the tests run with your permissions.
+- If some tests fail, the functions that ran still count. If the app has no test script, only static evidence remains. Both cases print a message on stderr.
+- A function that the tests do not execute can still be reachable, so missing dynamic evidence never changes a status.
+- Coverage does not show who called a function. A test tool or test helper that shares a package with the app can therefore make it `reachable`.
+- Some executions are missed: in a process that a signal stops, in code that a bundler or another tool rewrites, and in functions that could not be located by a unique name.
+- With `--verify-code`, a result that the code comparison makes `inconclusive` stays so, and keeps its `evidence` and `executedFunctions`.
+
+The functions are recorded with the coverage built into Node.js (`NODE_V8_COVERAGE`), so the app needs no extra package. It was checked with the Node.js test runner and Jest. On 2026-12-20, one check of `json-server` took 29.0 s with the flag and 7.7 s without it (one run each).
 
 ### Time for one check
 
@@ -375,7 +421,7 @@ The metrics add one Jelly run per app, and a comparison for each upgrade. On 202
 
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned on 2026-12-20. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
-[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong.
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, two of 9 are.
 
 Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A scan of `json-server` needs more than that, so some of its CVEs fail with `rate limit exceeded`.
 
@@ -401,7 +447,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | --- | --- |
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
-| `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
+| `ctpr check` | Runs Jelly, and optionally the app's tests, and returns `reachable: true` or `reachable: false` for the vulnerable function. |
 | `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |

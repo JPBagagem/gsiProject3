@@ -71,6 +71,18 @@ The results above use the default settings. [`--verify-code`](../README.md#check
 
 Of the 51 findings, 25 are `vulnerable`, 8 `published`, 1 `fixed`, 1 `unclear`, and 16 `not-compared`.
 
+## With `--dynamic`
+
+[`--dynamic`](../README.md#add-evidence-from-the-apps-tests-optional) also runs the app's tests and counts the functions they execute as reachable:
+
+| Status | Default | With `--dynamic` |
+| --- | --- | --- |
+| `reachable` | 17, of which 12 correct | 20, of which 15 correct |
+| `unreachable` | 11, of which 7 correct | 9, of which 7 correct |
+| `inconclusive` | 23 | 22 |
+
+**It corrects two of the four wrong `unreachable` results and adds no false alarm in this sample.** The three changed findings are in `json-server`, all with dynamic evidence only: CVE-2026-111181 in `body-parser` and CVE-2024-29041 in `express` were `unreachable`, and CVE-2026-87776 in `compression`, the one labeled exploitable, was `inconclusive`. The wrong results for `serve-static` and `send` stay, because the tests never request a static directory without a trailing slash. The labels came partly from the same kind of coverage, so this is not independent evidence. The two lodash apps have no tests.
+
 ## Second meaning: can the bug happen
 
 Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), 5 are `unknown`, and 19 are `no`. The one `yes` is CVE-2026-87776 in `compression`: 20 aborted compressed downloads left 20 zlib streams not destroyed. The 5 `unknown` are CVE-2022-23539 and CVE-2022-23540 in `jsonwebtoken`, CVE-2023-28155 in `request`, CVE-2024-45590 in `body-parser`, and CVE-2024-43800 in `serve-static`.
@@ -108,7 +120,7 @@ Install Jelly and build the apps as described in [Run the tests](../README.md#ru
 uv run --locked --project vf-extract python eval/precision.py
 ```
 
-It runs `ctpr check` on the saved findings, compares the statuses with the labels, and prints both result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
+It runs `ctpr check` on the saved findings, compares the statuses with the labels, and prints both result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry, or `--dynamic` to also run the tests of the apps. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
 
 ## Source
 
