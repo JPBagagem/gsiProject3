@@ -293,10 +293,12 @@ In the copy, the check edits `package.json` and `package-lock.json` so that ever
 | `lodash-reachable`, `lodash-unreachable` | Same direct dependency, with and without a call to the vulnerable function |
 | `minimist-transitive` | Vulnerable copy nested under `mkdirp`, next to a safe direct copy |
 | `jsonwebtoken-breaking` | The fixed version makes the app's tests fail |
-| `request-no-fix` | Direct dependency with no fixed version |
+| `request-no-fix` | Direct dependency with no fixed version, and its vulnerable dependencies |
 | `json-server` | Real application: unmodified [json-server](https://github.com/typicode/json-server/tree/v0.17.4) v0.17.4 (MIT), with its own tests. Use `--entry lib` |
 
-`expectedStatus` is the reachability found by reading or running the code, or `null` if nobody has checked it. `ctprStatus` is what `ctpr check` returned on 2026-12-18. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
+`expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned on 2026-12-20. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
+
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong.
 
 Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A scan of `json-server` needs more than that, so some of its CVEs fail with `rate limit exceeded`.
 
