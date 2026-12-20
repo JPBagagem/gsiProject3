@@ -185,6 +185,14 @@ jq '.patchLinks = []' /tmp/lodash-cve.json |
 
 This example clears the known patch links to exercise the fallback. The response has `"source": "llm"` and, if the model identifies the function, `"functions": [{"name": "template"}]`.
 
+Claude Code also works as the command. Give it the model with `--model`, because `VF_EXTRACT_LLM_MODEL` is passed as `-m`:
+
+```sh
+export VF_EXTRACT_LLM_COMMAND="claude -p --model claude-haiku-5-5 --safe-mode --tools '' --no-session-persistence --system-prompt 'Follow the instructions in the message.'"
+```
+
+[The fallback was tested with this model](eval/llm-fallback.md) on 33 CVEs with known functions, three times each. 87 of the 99 answers were right, including 36 that correctly found no function in the description. A name without a file is often not unique in the package, so `ctpr check` was `inconclusive` for 41 of the 45 findings.
+
 ### What the scan covers
 
 **Advisories without a CVE ID are kept.** Trivy uses another ID, such as `GHSA-5p4m-2wfm-xmqj`, when an advisory has no CVE. The `id` field then holds that ID, and the later steps treat the finding like any other. Where this document says CVE, it includes these findings.
