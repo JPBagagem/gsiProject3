@@ -235,6 +235,32 @@ The check locates named functions in the installed JavaScript to derive the coor
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app. Some of these are false positives: `ctpr check` reports `baseUnset` (CVE-2025-13465) as reachable in both apps, but neither app calls it. `eval/expected.json` explains why. [Other Jelly options](eval/jelly-options.md) do not remove them safely.
 
+### Check the installed code (optional)
+
+By default, `ctpr check` trusts the version number and finds functions by name and file. With `--verify-code`, it also compares the code of each installed function it located. Use it when the code may not match the version number, for example after a local patch, or when the linked commit may belong to another fix. Pass the flag to the Bash script, or to both commands if you run them individually:
+
+```sh
+./run-phase1.sh --verify-code --checkout eval/apps/lodash-reachable \
+  --cves-out /tmp/lodash-cves.json \
+  --functions-out /tmp/lodash-functions.json \
+  --reachability-out /tmp/lodash-reachability.json
+```
+
+`vf-extract --verify-code` adds two fields to each function: `preFix`, a hash of its code before the fix, and `postFix`, the hashes of the functions with that name after it. Comments, and spaces and line breaks between tokens, do not change a hash. `ctpr check --verify-code` compares the installed function with them, following the AST equality criterion of Ponta et al. (2020), section 2.2. If that does not settle it, the command downloads the release of the installed version with `npm pack`, without installing it, and compares the function with the published one. The result is in `installedCode`:
+
+| `installedCode` | Meaning | Effect on `status` |
+| --- | --- | --- |
+| `vulnerable` | A function equals its version before the fix, and none equals only its version after it | None |
+| `published` | No function matches one side of the fix, but all equal the published release, so the version number can be trusted | None |
+| `fixed` | A function equals its version after the fix, and none equals only its version before it | `inconclusive` |
+| `modified` | No function matches one side of the fix, and at least one differs from the published release | `inconclusive` |
+| `unclear` | Some functions match each side, or none does and the release could not be downloaded | `inconclusive` |
+| `not-compared` | No unique installed function was found, or there are no hashes and the release could not be downloaded | None |
+
+`fixed` is not reported as safe, because the linked commit can belong to an earlier fix. For example, Trivy links CVE-2026-4800 to the commit that fixed CVE-2021-23337, so lodash 4.17.21 matches the fixed code although Trivy lists it as vulnerable. When the comparison makes a result `inconclusive`, `reason` says why, and `path` still shows any call path that Jelly found. `published` does not prove that the code is vulnerable. It only shows that nobody changed it after the release.
+
+### Time for one check
+
 One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine on 2026-12-19, with identical JSON output before and after:
 
 | App | CVEs | One Jelly run per CVE | One Jelly run |
@@ -242,6 +268,19 @@ One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Ti
 | `lodash-reachable` | 4 | 9.5 s | 2.7 s |
 | `lodash-unreachable` | 4 | 9.6 s | 2.8 s |
 | `json-server` | 31 | 139.7 s | 7.6 s |
+
+`--verify-code` adds the download of some releases, once per package version. Median of three runs of `ctpr check` on 2026-12-20:
+
+| App | CVEs | Default | `--verify-code`, empty npm cache | `--verify-code`, releases in npm cache |
+| --- | --- | --- | --- | --- |
+| `json-server` | 31 | 7.7 s | 9.5 s | 8.9 s |
+| `jsonwebtoken-breaking` | 3 | under 0.1 s | under 0.1 s | under 0.1 s |
+| `lodash-reachable` | 4 | 2.7 s | 2.6 s | 2.7 s |
+| `lodash-unreachable` | 4 | 2.8 s | 2.7 s | 2.8 s |
+| `minimist-transitive` | 2 | 0.5 s | 0.8 s | 0.7 s |
+| `request-no-fix` | 7 | 2.5 s | 2.8 s | 2.6 s |
+
+The lodash apps need no download, so their differences are noise. Jelly does not run for `jsonwebtoken-breaking`, because no function is located. These times leave out `vf-extract --verify-code`, which downloads one more file for each changed file with candidate functions.
 
 ### Check whether each upgrade is compatible
 

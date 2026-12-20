@@ -57,6 +57,20 @@ The pipeline would not defer these four, because it only defers a CVE when its u
 
 **Almost half of the findings are `inconclusive`** (23 of 51), and 9 of them are labeled `reachable`. They must stay visible, so the alerts left to handle drop from 51 to 40.
 
+## With `--verify-code`
+
+The results above use the default settings. [`--verify-code`](../README.md#check-the-installed-code-optional) also compares the installed functions with the fix and with the published release:
+
+| Status | Default | With `--verify-code` |
+| --- | --- | --- |
+| `reachable` | 17, of which 12 correct | 16, of which 11 correct |
+| `unreachable` | 11, of which 7 correct | 10, of which 6 correct |
+| `inconclusive` | 23 | 25 |
+
+**It does not improve precision in this sample.** It changes two correct results to `inconclusive`: CVE-2026-4800 in `lodash` 4.17.21, whose linked commit is an earlier fix, and CVE-2026-15603 in `morgan` 1.10.0, where one function matches each side of the fix. The wrong results stay, because in all of them the installed code is vulnerable or as published, and the error is in the call graph. No app here has a locally patched package, which is the main case for this option.
+
+Of the 51 findings, 25 are `vulnerable`, 8 `published`, 1 `fixed`, 1 `unclear`, and 16 `not-compared`.
+
 ## Second meaning: can the bug happen
 
 Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), 5 are `unknown`, and 19 are `no`. The one `yes` is CVE-2026-87776 in `compression`: 20 aborted compressed downloads left 20 zlib streams not destroyed. The 5 `unknown` are CVE-2022-23539 and CVE-2022-23540 in `jsonwebtoken`, CVE-2023-28155 in `request`, CVE-2024-45590 in `body-parser`, and CVE-2024-43800 in `serve-static`.
@@ -94,7 +108,7 @@ Install Jelly and build the apps as described in [Run the tests](../README.md#ru
 uv run --locked --project vf-extract python eval/precision.py
 ```
 
-It runs `ctpr check` on the saved findings, compares the statuses with the labels, and prints both result tables and each wrong result. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
+It runs `ctpr check` on the saved findings, compares the statuses with the labels, and prints both result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
 
 ## Source
 

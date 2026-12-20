@@ -41,10 +41,12 @@ CONFIGURATIONS = [
 ]
 
 
-def check_with(options: list[str], app: str, findings: list) -> list[dict]:
+def check_with(options: list[str], app: str, findings: list, verify: bool = False) -> list[dict]:
     original = subprocess.run
 
     def run(command, **kwargs):
+        if Path(command[0]).name != "jelly":
+            return original(command, **kwargs)
         command = [command[0], *options, *command[1:]]
         # --approx starts child processes that outlive Jelly, so stop the whole group.
         with subprocess.Popen(command, start_new_session=True, **kwargs) as process:
@@ -58,7 +60,7 @@ def check_with(options: list[str], app: str, findings: list) -> list[dict]:
     # ctpr check has no setting for extra Jelly options, so add them to the command it runs.
     subprocess.run = run
     try:
-        return check.check_findings(EVAL / "apps" / app, findings, Path("lib" if app == "json-server" else "dist"))
+        return check.check_findings(EVAL / "apps" / app, findings, Path("lib" if app == "json-server" else "dist"), verify)
     finally:
         subprocess.run = original
 
