@@ -12,11 +12,10 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 
-from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.compat import check_upgrades, group_upgrades, version_key
+from vf_extract.changed_fns import fingerprint, function_nodes, source_position
+from vf_extract.compat import ROOT, check_upgrades, group_upgrades, version_key
 
 
-ROOT = Path(__file__).resolve().parents[3]
 COUNTERS = {
     "package": "entryPackagesThatMayDependOnVulnerablePackages",
     "module": "entryPackageModulesThatMayDependOnVulnerableModules",
@@ -138,11 +137,6 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "level": level,
         "levels": levels,
     }
-
-
-def source_position(source: bytes, point, offset: int) -> dict:
-    prefix = source[offset - point.column:offset].decode("utf-8")
-    return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
 
 
 @cache
@@ -326,11 +320,13 @@ def cli() -> int:
     compat = commands.add_parser("compat", help="Try one target version per package in an isolated copy")
     compat.add_argument("app", type=Path)
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
+    compat.add_argument("--entry", type=Path, default=Path("dist"),
+                        help="App entry file or directory, for the risk metrics (default: dist)")
     args = parser.parse_args()
     try:
         if args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves))
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
             results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code)

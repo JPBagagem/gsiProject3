@@ -284,7 +284,7 @@ The lodash apps need no download, so their differences are noise. Jelly does not
 
 ### Check whether each upgrade is compatible
 
-`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry.
+`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
 Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
 
 ```sh
@@ -304,6 +304,15 @@ Example result, with one of the three CVEs and a shortened output:
       {"id": "CVE-2022-23539", "fixedVersions": ["9.0.0"], "fixedByTarget": true}
     ],
     "changeType": "major",
+    "metrics": {
+      "calleeStability": 1.0,
+      "developmentEffort": 0,
+      "reachableBodyStability": 0.65,
+      "callees": 2,
+      "missingCallees": [],
+      "appCalls": 2,
+      "reachableFunctions": 20
+    },
     "compatibility": {
       "status": "incompatible",
       "install": "passed",
@@ -318,7 +327,7 @@ Example result, with one of the three CVEs and a shortened output:
 
 `targetVersion` is the lowest listed version, above the installed one, that covers every fixable CVE in the group. A fix can be released on several lines. With fixes `1.2.3` and `2.0.1`, version `1.3.0` is covered but `2.0.0` is not.
 
-A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. When no CVE in the group can be fixed, `targetVersion`, `changeType` and `compatibility` are `null`.
+A CVE with no listed fix above the installed version has `"fixedByTarget": false` and does not block the upgrade for the others. The same applies to a CVE with a version that cannot be compared, such as `latest`, and the command prints a warning on stderr. When no CVE in the group can be fixed, `targetVersion`, `changeType`, `metrics` and `compatibility` are `null`.
 
 `changeType` is `major`, `minor`, `patch` or `prerelease`. It does not affect `status`:
 
@@ -330,6 +339,27 @@ A CVE with no listed fix above the installed version has `"fixedByTarget": false
 | `inconclusive` | The upgrade could not be judged. For example, the app already failed before it, or the install failed |
 
 In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
+
+### Estimate the risk of each upgrade
+
+SemVer and the app's tests do not always reveal a breaking change. `metrics` adds three estimates for this app, from Ponta et al. (2020), section 3. They come from Jelly's call graph of the app before the upgrade, and from the code of the package in both versions. They do not change `status`.
+
+| Metric | Meaning |
+| --- | --- |
+| `calleeStability` | Share of the package's functions that the app calls directly and that still exist in the target version. 1 is best |
+| `developmentEffort` | Number of calls in the app that may need a change, because a function they can reach directly is gone. `missingCallees` lists those functions |
+| `reachableBodyStability` | Share of the package's functions that the app can reach, directly or not, and that have the same code in the target version. 1 is best |
+
+`callees`, `appCalls` and `reachableFunctions` show how many functions and calls each estimate uses. With only a few, one change moves the share a lot.
+
+- `calleeStability` and `developmentEffort` are `null` when Jelly finds no direct call from the app, as with most transitive dependencies. `reachableBodyStability` is `null` when it finds no reachable function.
+- `metrics` is `null` when the upgrade was not installed, the app already failed before it, or Jelly could not analyze the app. In the last case the reason goes to stderr.
+- A function is identified by its file and name. If the file is gone, the same name in any other file counts, except for `module.exports`. Functions without a name are left out of the first two metrics. For the third, one is unchanged if the same file has a nameless function with the same code. Comments and formatting do not count as changes.
+- Jelly can report calls that never happen, so `developmentEffort` can be too high. It can also miss calls. The metrics do not cover changed parameters, options or return values, or a removed file that the app loads by its path.
+
+The metrics add one Jelly run per app, and a comparison for each upgrade. On 2026-12-20, Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took about 4.5 minutes for the 15 upgrades of `json-server`, mostly to install and test them.
+
+**Good values do not prove that an upgrade is safe.** In `jsonwebtoken-breaking`, every function that the app calls still exists, but version 9.0.0 rejects the app's small RSA key and the tests fail. Only `reachableBodyStability`, at 0.65, shows that much of the code changed. Low values do not prove a problem either: in `json-server`, `compression` has 0 because its only reachable function changed, and the tests pass.
 
 ## Evaluation apps
 
@@ -372,7 +402,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly and returns `reachable: true` or `reachable: false` for the vulnerable function. |
-| `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app. |
+| `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |

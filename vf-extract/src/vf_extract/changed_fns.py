@@ -39,6 +39,11 @@ def source_functions(source: bytes) -> list[tuple[str, int, int]]:
     ]
 
 
+def source_position(source: bytes, point, offset: int) -> dict:
+    prefix = source[offset - point.column:offset].decode("utf-8")
+    return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
+
+
 def fingerprint(node) -> str:
     """Hash the code of a node, without comments or the spaces and line breaks between tokens."""
     tokens = []
