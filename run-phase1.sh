@@ -11,6 +11,7 @@ Usage: ./run-phase1.sh --checkout DIR [options]
   --reachability-out FILE  Also run ctpr check and save its JSON results
   --compat-out FILE     Also try one upgrade per package and save the results as JSON
   --verify-code         Also compare the installed functions with the fix and the published release
+  --dynamic             Also run the app's tests, and count the functions they execute as reachable
   --entry PATH          Jelly entry file or directory inside checkout (default: dist)
   --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
   --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
@@ -106,10 +107,12 @@ reachability_out=
 compat_out=
 entry=dist
 verify=()
+dynamic=()
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --verify-code) verify=(--verify-code); shift ;;
+    --dynamic) dynamic=(--dynamic); shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
@@ -166,7 +169,7 @@ check_tool uv
 check_tool jq
 check_tool trivy
 if [[ -n "$reachability_out" || -n "$compat_out" ]]; then
-  if ! node -e 'process.exit(+process.versions.node.split(".")[0] < 22)' 2>/dev/null ||
+  if ! node -e 'process.exit(process.versions.node.split(".")[0] < 22 ? 1 : 0)' 2>/dev/null ||
      ! npm --version >/dev/null 2>&1; then
     install_tool node
   fi
@@ -206,7 +209,7 @@ done < "$stage/queue.jsonl"
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
 if [[ -n "$reachability_out" ]]; then
-  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" > "$stage/reachability.json"
+  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" > "$stage/reachability.json"
   cp -- "$stage/reachability.json" "$reachability_out"
   printf 'Reachability results: %s\n' "$reachability_out"
 fi

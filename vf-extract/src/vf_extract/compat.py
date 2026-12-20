@@ -97,7 +97,7 @@ def change_type(installed: str, target: str) -> str:
     return next((name for name, old, new in pairs if old != new), "prerelease")
 
 
-def run(command: list[str], cwd: Path) -> tuple[bool, str]:
+def run(command: list[str], cwd: Path, extra_env: dict[str, str] | None = None) -> tuple[bool, str]:
     """Run a command and return whether it passed, with the end of its output."""
     # An outer npm exports its own prefix, which would send this npm to another folder.
     env = {
@@ -105,7 +105,7 @@ def run(command: list[str], cwd: Path) -> tuple[bool, str]:
         if key.lower() not in {"npm_config_prefix", "npm_config_local_prefix"}
     }
     process = subprocess.Popen(
-        command, cwd=cwd, env={**env, "CI": "true"}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        command, cwd=cwd, env={**env, "CI": "true", **(extra_env or {})}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True,
     )
     try:
@@ -117,12 +117,16 @@ def run(command: list[str], cwd: Path) -> tuple[bool, str]:
     return process.returncode == 0, "\n".join(output.strip().splitlines()[-40:])
 
 
+def usable_script(app: Path, name: str) -> bool:
+    script = json.loads((app / "package.json").read_text(encoding="utf-8")).get("scripts", {}).get(name)
+    # npm init writes a test script that only prints this message and fails.
+    return bool(script) and "no test specified" not in script
+
+
 def build_and_test(app: Path) -> dict:
-    scripts = json.loads((app / "package.json").read_text(encoding="utf-8")).get("scripts", {})
     result = {"build": "missing", "tests": "missing"}
     for step, script in (("build", "build"), ("tests", "test")):
-        # npm init writes a test script that only prints this message and fails.
-        if not scripts.get(script) or "no test specified" in scripts[script]:
+        if not usable_script(app, script):
             continue
         passed, output = run(["npm", "run", script], app)
         result[step] = "passed" if passed else "failed"
