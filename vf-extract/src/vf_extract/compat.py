@@ -149,12 +149,29 @@ def usable_script(app: Path, name: str) -> bool:
     return bool(script) and "no test specified" not in script
 
 
-def build_and_test(app: Path) -> dict:
+CONFIG = "ctpr.json"
+
+
+def step_command(app: Path, step: str, commands: dict | None = None) -> list[str] | None:
+    """The command for the step ("build" or "tests"): the one given, else the app's ctpr.json, else its npm script."""
+    script = "test" if step == "tests" else "build"
+    command = (commands or {}).get(step)
+    config = app / CONFIG
+    if not command and config.is_file():
+        command = json.loads(config.read_text(encoding="utf-8")).get(script)
+        if command is not None and not isinstance(command, str):
+            raise ValueError(f"{config}: {script} must be a shell command string")
+    if command:
+        return ["sh", "-c", command]
+    return ["npm", "run", script] if usable_script(app, script) else None
+
+
+def build_and_test(app: Path, commands: dict | None = None) -> dict:
     result = {"build": "missing", "tests": "missing"}
-    for step, script in (("build", "build"), ("tests", "test")):
-        if not usable_script(app, script):
+    for step in ("build", "tests"):
+        if not (command := step_command(app, step, commands)):
             continue
-        passed, output = run(["npm", "run", script], app)
+        passed, output = run(command, app)
         result[step] = "passed" if passed else "failed"
         if not passed:
             if step == "build":
@@ -215,7 +232,7 @@ def call_graph(app: Path, entry: Path) -> dict | None:
     return None
 
 
-def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None) -> dict:
+def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None, commands: dict | None = None) -> dict:
     """Install one target version in a new copy of the app, then measure the change, build and test it."""
     package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
     result = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
@@ -239,7 +256,7 @@ def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None) -> dic
         return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
     if graph:
         group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced[0])
-    result = {**result, "install": "passed", **build_and_test(copy)}
+    result = {**result, "install": "passed", **build_and_test(copy, commands)}
     if "failed" in (result["build"], result["tests"]):
         step = "build" if result["build"] == "failed" else "tests"
         return {**result, "status": "incompatible", "reason": f"The {step} failed after the upgrade"}
@@ -248,8 +265,11 @@ def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None) -> dic
     return {**result, "status": "compatible", "reason": "The tests passed after the upgrade"}
 
 
-def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist")) -> list[dict]:
-    """Add the SemVer change, the risk metrics and the result of trying each upgrade on its own."""
+def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), commands: dict | None = None) -> list[dict]:
+    """Add the SemVer change, the risk metrics and the result of trying each upgrade on its own.
+
+    commands maps "build" and "tests" to shell commands that replace the app's npm scripts.
+    """
     results = [{
         **group,
         "changeType": change_type(group["installedVersion"], group["targetVersion"])
@@ -274,7 +294,7 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist")) ->
             else:
                 baseline = Path(directory) / "baseline"
                 shutil.copytree(clean, baseline, symlinks=True)
-                before = build_and_test(baseline)
+                before = build_and_test(baseline, commands)
                 graph = None if "output" in before else call_graph(baseline, entry)
                 shutil.rmtree(baseline)
                 if "output" in before:
@@ -286,6 +306,6 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist")) ->
             print(f"Trying {group['package']} {group['installedVersion']} -> {group['targetVersion']}", file=sys.stderr)
             # One at a time, because test suites can share ports or other resources.
             copy = Path(directory) / "upgrade"
-            group["compatibility"] = try_upgrade(clean, copy, group, graph)
+            group["compatibility"] = try_upgrade(clean, copy, group, graph, commands)
             shutil.rmtree(copy, ignore_errors=True)
     return results
