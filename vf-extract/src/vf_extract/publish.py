@@ -6,7 +6,10 @@ import re
 import subprocess
 from pathlib import Path
 
+from urllib.error import HTTPError
+
 from vf_extract.compat import CONFIG
+from vf_extract.extract import read_url
 
 LABELS = {
     "high-priority": ("b60205", "ctpr: the vulnerable code was reachable or not proven unreachable"),
@@ -23,7 +26,8 @@ def release_notes(package: str, version: str) -> str:
     npm = f"https://www.npmjs.com/package/{package}/v/{version}"
     try:
         return github_notes(package, version, npm)
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+        # Includes the GitHub rate limit for anonymous requests.
         return f"The release notes could not be read. See {npm}"
 
 
@@ -34,9 +38,14 @@ def github_notes(package: str, version: str, npm: str) -> str:
         return f"No GitHub repository is listed. See {npm}"
     repo = f"{match[1]}/{match[2]}"
     for tag in (f"v{version}", version):
-        process = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/{tag}", "--jq", ".body"],
-                                 capture_output=True, text=True, timeout=60)
-        if process.returncode == 0 and (body := process.stdout.strip()):
+        # The anonymous GitHub API, like extraction: public releases need no login.
+        try:
+            body = (json.loads(read_url(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))["body"] or "").strip()
+        except HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        if body:
             cut = body[:NOTES_LIMIT] + ("\n\n(shortened)" if len(body) > NOTES_LIMIT else "")
             return f"{cut}\n\nSource: https://github.com/{repo}/releases/tag/{tag}"
     return f"No GitHub release for {version}. See https://github.com/{repo}/releases and {npm}"

@@ -125,6 +125,20 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertIn("Source: https://github.com/lodash/lodash/releases/tag/", release_notes("lodash", "4.18.0"))
         self.assertIn("No GitHub release for 9.0.0", release_notes("jsonwebtoken", "9.0.0"))
 
+    def test_tag_without_v_and_rate_limit(self):
+        from urllib.error import HTTPError
+
+        def answer(url):
+            if url.endswith("/v4.18.0"):
+                raise HTTPError(url, 404, "Not Found", {}, None)
+            return b'{"body": "Fixed it"}'
+
+        with patch("vf_extract.publish.read_url", side_effect=answer):
+            self.assertIn("Fixed it\n\nSource: https://github.com/lodash/lodash/releases/tag/4.18.0",
+                          release_notes("lodash", "4.18.0"))
+        with patch("vf_extract.publish.read_url", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
+            self.assertIn("could not be read", release_notes("lodash", "4.18.0"))
+
 
 class PublishTest(unittest.TestCase):
     def setUp(self):

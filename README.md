@@ -568,7 +568,7 @@ With `--reachability reachability.json --compat compat.json`, the PR shows the e
 - Each CVE with its reachability, and the call path from Jelly or the reason
 - The SemVer change and the [risk metrics](#estimate-the-risk-of-each-upgrade), with the number of functions or calls behind each one. When Jelly finds no call from the app to the package and no function that the app can reach, the PR says so instead of showing empty metrics
 - The tests of the upgrade on its own from `ctpr compat`, and the build and tests of the last validation attempt
-- The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release
+- The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They come from the anonymous GitHub API, so they need no login, but they share its limit of 60 requests per hour. Past it, the PR links to the npm page
 
 The commit message keeps only the summary. `run.sh --publish` passes both files.
 
