@@ -12,6 +12,7 @@ from pathlib import Path
 
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
+from vf_extract.decide import decide
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -334,9 +335,18 @@ def cli() -> int:
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
     compat.add_argument("--entry", type=Path, default=Path("dist"),
                         help="App entry file or directory, for the risk metrics (default: dist)")
+    choose = commands.add_parser("decide", help="Choose one action per upgrade group and write deferred-cves.json")
+    choose.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    choose.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
+    choose.add_argument("--deferred-out", type=Path, default=Path("deferred-cves.json"),
+                        help="File for the deferred CVEs, replaced if it exists (default: deferred-cves.json)")
     args = parser.parse_args()
     try:
-        if args.command == "compat":
+        if args.command == "decide":
+            results, deferred = decide(*(json.loads(path.read_text(encoding="utf-8"))
+                                         for path in (args.reachability, args.compat)))
+            args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
+        elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
             results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
         else:
