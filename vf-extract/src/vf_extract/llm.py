@@ -5,6 +5,10 @@ import shlex
 import subprocess
 
 
+class LLMNotConfigured(ValueError):
+    """No model CLI is set."""
+
+
 def llm_command(purpose: str) -> list[str]:
     """The command from VF_EXTRACT_LLM_COMMAND, with -m MODEL when VF_EXTRACT_LLM_MODEL is set."""
     command = shlex.split(os.environ.get("VF_EXTRACT_LLM_COMMAND", ""))
@@ -12,7 +16,7 @@ def llm_command(purpose: str) -> list[str]:
     if model:
         command = [*(command or ["llm"]), "-m", model]
     if not command:
-        raise ValueError(f"set VF_EXTRACT_LLM_COMMAND {purpose}")
+        raise LLMNotConfigured(f"set VF_EXTRACT_LLM_COMMAND {purpose}")
     return command
 
 
