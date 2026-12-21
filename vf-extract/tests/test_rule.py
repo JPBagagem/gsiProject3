@@ -1,12 +1,16 @@
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, safe_example, semgrep_matches
+from vf_extract.llm import run_llm
+
+from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, make_rule, safe_example, semgrep_matches
 
 ROOT = Path(__file__).resolve().parents[2]
 LODASH = ROOT / "eval/apps/lodash-reachable"
@@ -142,6 +146,84 @@ class SemgrepMissingTest(unittest.TestCase):
             with self.assertRaises(SemgrepNotFound):
                 check_rule("{}", LODASH, Path("dist"), [LODASH_CALL], "lodash", ["_.template"])
         self.assertTrue(issubclass(SemgrepNotFound, SemgrepError))
+
+
+PASSED = {"valid": True, "jelly": "passed", "safeExample": "passed", "reason": None}
+MISSED = {"valid": True, "jelly": "failed", "safeExample": "passed",
+          "reason": "The rule misses the entry calls dist/index.js:2"}
+
+
+class MakeRuleTest(unittest.TestCase):
+    def make(self, checks, answers=(), callees=("_.template",)):
+        """Run make_rule with a fake check_rule and a fake LLM. Returns the result, the prompts and the rules checked."""
+        prompts, rules = [], []
+        replies = iter(answers)
+
+        def ask(prompt):
+            prompts.append(prompt)
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        sequence = iter(checks)
+
+        def check(rule_text, *args):
+            rules.append(rule_text)
+            return next(sequence)
+
+        with patch("vf_extract.rule.check_rule", side_effect=check):
+            result = make_rule("lodash", ["CVE-2099-0001"], list(callees), LODASH, Path("dist"), [LODASH_CALL], ask)
+        return result, prompts, rules
+
+    def test_template_passes_first_try(self):
+        result, prompts, rules = self.make([PASSED])
+        self.assertEqual((result["attempts"], result["source"], result["status"]), (1, "template", "validated"))
+        self.assertEqual(result["rule"], build_template("lodash", ["_.template"]))
+        self.assertEqual((prompts, result["checks"], result["reason"]), ([], PASSED, None))
+
+    def test_llm_repairs_on_second_attempt(self):
+        result, prompts, rules = self.make([MISSED, PASSED], ["rules: repaired\n"])
+        self.assertEqual((result["attempts"], result["source"], result["status"]), (2, "llm", "validated"))
+        self.assertEqual(result["rule"], "rules: repaired\n")
+        self.assertEqual(len(prompts), 1)
+        for expected in ("lodash", "CVE-2099-0001", "_.template", MISSED["reason"], rules[0]):
+            self.assertIn(expected, prompts[0])
+
+    def test_fenced_answer_is_unwrapped(self):
+        result, _, rules = self.make([MISSED, PASSED], ["```yaml\nrules: repaired\n```\n"])
+        self.assertEqual(rules[1], "rules: repaired\n")
+
+    def test_three_failures_end_failed(self):
+        result, prompts, _ = self.make([MISSED] * 3, ["bad one", "bad two"])
+        self.assertEqual((result["attempts"], result["status"], result["source"]), (3, "failed", "llm"))
+        self.assertEqual((len(prompts), result["rule"], result["reason"]), (2, "bad two", MISSED["reason"]))
+
+    def test_llm_error_counts_as_a_failed_attempt(self):
+        errors = [ValueError("no command"), subprocess.TimeoutExpired("llm", 120)]
+        result, _, _ = self.make([MISSED], errors)
+        self.assertEqual((result["attempts"], result["status"]), (3, "failed"))
+        self.assertIn("timed out", result["reason"])
+
+    def test_no_usable_callee_goes_straight_to_the_llm(self):
+        result, prompts, _ = self.make([PASSED], ["rules: from llm\n"], callees=(None,))
+        self.assertEqual((result["attempts"], result["source"], result["status"]), (2, "llm", "validated"))
+        self.assertIn("no entry call that a template rule can match", prompts[0])
+
+
+class RunLlmTest(unittest.TestCase):
+    def test_uses_the_command_and_model_from_the_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / "echo.py"
+            script.write_text("import sys\nprint(sys.argv[1:], sys.stdin.read())\n")
+            env = {"VF_EXTRACT_LLM_COMMAND": f"{sys.executable} {script}", "VF_EXTRACT_LLM_MODEL": "m 1"}
+            with patch.dict(os.environ, env):
+                self.assertEqual(run_llm("hello").strip(), "['-m', 'm 1'] hello")
+
+    def test_needs_a_command(self):
+        with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "", "VF_EXTRACT_LLM_MODEL": ""}):
+            with self.assertRaisesRegex(ValueError, "VF_EXTRACT_LLM_COMMAND"):
+                run_llm("hello")
 
 
 if __name__ == "__main__":

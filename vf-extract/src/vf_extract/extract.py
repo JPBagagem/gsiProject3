@@ -2,9 +2,7 @@
 
 import argparse
 import json
-import os
 import re
-import shlex
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -15,6 +13,7 @@ from vf_extract.changed_fns import (
     changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
 )
 from vf_extract.compat import release_files
+from vf_extract.llm import llm_command, run_llm
 from vf_extract.scan import GITHUB_COMMIT
 
 
@@ -130,12 +129,7 @@ def patch_functions(link: str, verify: bool = False, published: dict[str, bytes]
 
 
 def ask_llm(description: str) -> str:
-    command = shlex.split(os.environ.get("VF_EXTRACT_LLM_COMMAND", ""))
-    model = os.environ.get("VF_EXTRACT_LLM_MODEL")
-    if model:
-        command = [*(command or ["llm"]), "-m", model]
-    if not command:
-        raise ValueError("set VF_EXTRACT_LLM_COMMAND for CVEs without patch links")
+    command = llm_command("for CVEs without patch links")
     if not description.strip():
         raise ValueError("the CVE has no description")
     prompt = (
@@ -144,9 +138,7 @@ def ask_llm(description: str) -> str:
         "of strings, or [] if no function is identified.\n\n"
         + json.dumps(description)
     )
-    return subprocess.run(
-        command, input=prompt, text=True, stdout=subprocess.PIPE, check=True, timeout=120
-    ).stdout
+    return run_llm(prompt, command)
 
 
 def parse_names(answer: str) -> list[str]:
