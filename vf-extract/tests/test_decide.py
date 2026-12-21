@@ -5,7 +5,11 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from vf_extract.decide import decide
+from vf_extract.decide import decide as decide_with_registry
+
+
+def decide(reachability, compat, releases=lambda package: None):
+    return decide_with_registry(reachability, compat, releases)
 
 
 def group(compatibility, *cves, target="2.0.0"):

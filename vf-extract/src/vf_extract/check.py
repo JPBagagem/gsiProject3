@@ -16,6 +16,7 @@ from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_file
 from vf_extract.decide import decide
 from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.upgrade import apply_upgrades
+from vf_extract.validate import validate
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -256,7 +257,8 @@ def unchecked_reason(finding: dict) -> str | None:
     return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
 
 
-def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False) -> list[dict]:
+def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False,
+                   commands: dict | None = None) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
@@ -285,7 +287,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
             _, stacks, log = run_jelly(app, spec_file, entry)
         counts = count_by_vulnerability(log)
-    executed = executed_functions(app) if dynamic and combined else {}
+    executed = executed_functions(app, commands) if dynamic and combined else {}
 
     results = []
     for finding, ids, resolved, installed, located in prepared:
@@ -369,13 +371,31 @@ def cli() -> int:
     rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
     rule.add_argument("--rules-out", type=Path, default=Path("rules"),
                       help="Folder for the validated rules (default: rules)")
+    check_fix = commands.add_parser("validate", help="Build, test, scan and check the remediated app, up to three times")
+    check_fix.add_argument("app", type=Path)
+    check_fix.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    check_fix.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
+    check_fix.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    check_fix.add_argument("--out", type=Path, default=Path("validation"),
+                           help="Folder for the result and logs of each attempt (default: validation)")
+    check_fix.add_argument("--revise", help="Shell command run in the app after a failed attempt, such as an agent. "
+                                            "CTPR_ATTEMPT_DIR names the failed attempt's folder")
+    for command in (compat, check_fix):
+        command.add_argument("--build", help="Shell command that builds the app, in place of its npm build script")
+    for command in (check, compat, check_fix):
+        command.add_argument("--test", help="Shell command that runs the app's tests, in place of its npm test script")
     args = parser.parse_args()
+    commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
     succeeded = True
     try:
         if args.command == "rule":
             results, succeeded = rule_command(
                 args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                       for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
+        elif args.command == "validate":
+            results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                     for path in (args.decisions, args.functions)),
+                               args.out, args.entry, args.revise, commands)
         elif args.command == "upgrade":
             results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
         elif args.command == "decide":
@@ -384,10 +404,10 @@ def cli() -> int:
             args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
         elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
-            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic)
+            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands)
         print(json.dumps(results, indent=2))
         return 0 if succeeded else 1
     except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,

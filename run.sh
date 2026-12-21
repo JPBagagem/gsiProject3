@@ -17,12 +17,14 @@ tries one upgrade per package, and chooses an action for each package.
   --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
   --rules-out DIR          Folder for the Semgrep rules of the CVEs to mitigate (default: rules)
   --rules-result-out FILE  ctpr rule results, an empty array when no CVE is to be mitigated (default: rules.json)
-  --apply-upgrades         Also install the compatible upgrades in the checkout, then scan it again
+  --apply-upgrades         Also install the compatible upgrades in the checkout, then validate them
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
-  --rescan-out FILE        Scan after the upgrades, with --apply-upgrades (default: rescan.json)
+  --validation-out DIR     ctpr validate results and logs, with --apply-upgrades (default: validation)
   --verify-code            Also compare the installed functions with the fix and the published release
   --dynamic                Also run the app's tests, and count the functions they execute as reachable
   --entry PATH             Jelly entry file or directory inside checkout (default: dist)
+  --build CMD              Shell command that builds the app (default: its npm build script)
+  --test CMD               Shell command that runs the app's tests (default: its npm test script)
   --llm-command CMD        Model CLI or wrapper that reads the prompt on stdin
   --model NAME             Pass -m NAME to the model CLI (defaults to llm if unset)
   -h, --help               Show this help
@@ -124,11 +126,13 @@ deferred_out=deferred-cves.json
 rules_out=rules
 rules_result_out=rules.json
 upgrades_out=upgrades.json
-rescan_out=rescan.json
+validation_out=validation
 apply=
 entry=dist
 verify=()
 dynamic=()
+build=()
+test=()
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
@@ -136,7 +140,7 @@ while (($#)); do
     --dynamic) dynamic=(--dynamic); shift ;;
     --apply-upgrades) apply=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --rules-out|--rules-result-out|--upgrades-out|--rescan-out|--entry|--llm-command|--model)
+    --rules-out|--rules-result-out|--upgrades-out|--validation-out|--entry|--build|--test|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -152,8 +156,10 @@ while (($#)); do
         --rules-out) rules_out=$2 ;;
         --rules-result-out) rules_result_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
-        --rescan-out) rescan_out=$2 ;;
+        --validation-out) validation_out=$2 ;;
         --entry) entry=$2 ;;
+        --build) build=(--build "$2") ;;
+        --test) test=(--test "$2") ;;
         --llm-command) export VF_EXTRACT_LLM_COMMAND="$2" ;;
         --model) export VF_EXTRACT_LLM_MODEL="$2" ;;
       esac
@@ -168,11 +174,11 @@ if [[ -z "$checkout" || ! -d "$checkout" ]]; then
 fi
 outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$rules_result_out")
 if [[ -n "$apply" ]]; then
-  outputs+=("$upgrades_out" "$rescan_out")
+  outputs+=("$upgrades_out" "$validation_out")
 fi
 checked=()
 for output in "${outputs[@]}"; do
-  if [[ ! -d "$(dirname -- "$output")" || -d "$output" ]]; then
+  if [[ ! -d "$(dirname -- "$output")" || ( -d "$output" && "$output" != "$validation_out" ) ]]; then
     printf 'Expected a file path with an existing parent: %s\n' "$output" >&2
     exit 2
   fi
@@ -231,11 +237,11 @@ done < "$stage/queue.jsonl"
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
 # Each step writes to the stage first, so a failed step does not leave a partial file.
-"${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" > "$stage/reachability.json"
+"${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" "${test[@]}" > "$stage/reachability.json"
 cp -- "$stage/reachability.json" "$reachability_out"
 printf 'Reachability results: %s\n' "$reachability_out"
 
-"${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" > "$stage/compat.json"
+"${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" "${build[@]}" "${test[@]}" > "$stage/compat.json"
 cp -- "$stage/compat.json" "$compat_out"
 printf 'Upgrade results: %s\n' "$compat_out"
 
@@ -261,11 +267,18 @@ fi
 if [[ -n "$apply" ]]; then
   "${run[@]}" ctpr upgrade "$checkout" --decisions "$decisions_out" > "$stage/upgrades.json"
   cp -- "$stage/upgrades.json" "$upgrades_out"
-  "${run[@]}" ctpr-scan "$checkout" > "$stage/rescan.json"
-  cp -- "$stage/rescan.json" "$rescan_out"
-  printf 'Applied upgrades: %s\nScan after the upgrades: %s (%s vulnerabilities)\n' \
-    "$upgrades_out" "$rescan_out" "$(jq length "$stage/rescan.json")"
+  printf 'Applied upgrades: %s\n' "$upgrades_out"
   if jq -e 'any(.status != "upgraded")' "$stage/upgrades.json" >/dev/null; then
+    failed=1
+  fi
+  # Only the attempt folders, so a run never leaves an older attempt behind.
+  mkdir -p -- "$validation_out"
+  rm -rf -- "$validation_out"/attempt-[123]
+  "${run[@]}" ctpr validate "$checkout" --decisions "$decisions_out" --functions "$functions_out" \
+    --entry "$entry" --out "$validation_out" "${build[@]}" "${test[@]}" > "$stage/validation.json"
+  cp -- "$stage/validation.json" "$validation_out/validation.json"
+  printf 'Validation: %s (%s)\n' "$validation_out/validation.json" "$(jq -r .status "$stage/validation.json")"
+  if [[ "$(jq -r .status "$stage/validation.json")" == failed ]]; then
     failed=1
   fi
 fi
