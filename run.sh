@@ -25,6 +25,8 @@ tries one upgrade per package, and chooses an action for each package.
   --publish                With --apply-upgrades: commit, push and open a PR if validation passed,
                            and open manual-review Issues. The checkout must be a git repository root
   --publish-out FILE       ctpr publish results, with --publish (default: published.json)
+  --max-open-prs N         With --publish, open no PR while N ctpr PRs are open
+                           (default: maxOpenPrs in the checkout's ctpr.json, else 5)
   --verify-code            Also compare the installed functions with the fix and the published release
   --dynamic                Also run the app's tests, and count the functions they execute as reachable
   --entry PATH             Jelly entry file or directory inside checkout (default: dist)
@@ -139,6 +141,7 @@ validation_out=validation
 apply=
 publish=
 publish_out=published.json
+max_open=()
 entry=dist
 verify=()
 dynamic=()
@@ -152,7 +155,7 @@ while (($#)); do
     --apply-upgrades) apply=1; shift ;;
     --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--validation-out|--publish-out|--entry|--build|--test|--agent-command|--llm-command|--model)
+    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--validation-out|--publish-out|--max-open-prs|--entry|--build|--test|--agent-command|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -172,6 +175,7 @@ while (($#)); do
         --migrations-out) migrations_out=$2 ;;
         --validation-out) validation_out=$2 ;;
         --publish-out) publish_out=$2 ;;
+        --max-open-prs) max_open=(--max-open-prs "$2") ;;
         --entry) entry=$2 ;;
         --build) build=(--build "$2") ;;
         --test) test=(--test "$2") ;;
@@ -329,11 +333,11 @@ if [[ -n "$apply" ]]; then
   if [[ -n "$publish" ]]; then
     "${run[@]}" ctpr publish "$checkout" --decisions "$decisions_out" \
       --validation "$validation_out/validation.json" --untracked-before "$stage/untracked-before" \
-      --exploitability "$exploit_out" \
+      --reachability "$reachability_out" --compat "$compat_out" --exploitability "$exploit_out" "${max_open[@]}" \
       > "$stage/published.json"
     cp -- "$stage/published.json" "$publish_out"
     printf 'Published: %s\n' "$publish_out"
-    jq -r '.[] | "  \(.kind) \(.status): \(.url // .title)"' "$stage/published.json"
+    jq -r '.[] | "  \(.kind) \(.status): \(.url // .reason // .title)"' "$stage/published.json"
   fi
 fi
 exit "$failed"

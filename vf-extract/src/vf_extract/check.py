@@ -397,6 +397,10 @@ def cli() -> int:
     output.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     output.add_argument("--validation", required=True, type=Path, help="ctpr validate JSON")
     output.add_argument("--dry-run", action="store_true", help="Print what would be opened, and change nothing")
+    output.add_argument("--reachability", type=Path, help="ctpr check JSON, for the call paths in the PR")
+    output.add_argument("--compat", type=Path, help="ctpr compat JSON, for the metrics and tests in the PR")
+    output.add_argument("--max-open-prs", type=int,
+                        help="Open no PR while this many ctpr PRs are open (default: maxOpenPrs in ctpr.json, else 5)")
     output.add_argument("--untracked-before", type=Path,
                         help="Output of git ls-files -z --others --exclude-standard from before the remediation. "
                              "New untracked files are then committed too")
@@ -429,6 +433,9 @@ def cli() -> int:
                                                     for path in (args.decisions, args.validation)), args.dry_run,
                               set(filter(None, args.untracked_before.read_text(encoding="utf-8").split("\0")))
                               if args.untracked_before else None,
+                              *(json.loads(path.read_text(encoding="utf-8")) if path else []
+                                for path in (args.reachability, args.compat)),
+                              args.max_open_prs,
                               json.loads(args.exploitability.read_text(encoding="utf-8"))
                               if args.exploitability else None)
         elif args.command == "validate":
