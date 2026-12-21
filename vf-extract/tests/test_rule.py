@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vf_extract.check import cli
+from vf_extract.check import check_findings, cli
 from vf_extract.llm import run_llm
 
 from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, make_rule, rule_command, rule_groups, safe_example, semgrep_matches
@@ -314,6 +314,26 @@ class RuleCommandTest(unittest.TestCase):
         code, out, err = self.run_cli({"side_effect": SemgrepNotFound("Install semgrep to run ctpr rule")})
         self.assertEqual(code, 1)
         self.assertEqual(err.strip(), "ctpr rule failed: Install semgrep to run ctpr rule")
+
+
+@needs_semgrep
+class EndToEndTest(unittest.TestCase):
+    def test_request_no_fix_rule_hits_the_app_call_and_misses_the_safe_example(self):
+        app = ROOT / "eval/apps/request-no-fix"
+        if not (app / "dist").exists():
+            self.skipTest("build eval/apps/request-no-fix first")
+        findings = json.loads((ROOT / "eval/functions.json").read_text(encoding="utf-8"))["request-no-fix"]
+        result = next(r for r in check_findings(app, findings, Path("dist")) if r["id"] == "CVE-2023-28155")
+        # The vulnerable function is inside request, so the entry call is the app's call into the package.
+        self.assertEqual([c for c in result["entryCalls"] if c["callee"]],
+                         [{"file": "dist/index.js", "line": 4, "callee": "request"}])
+
+        def no_llm(prompt):
+            raise AssertionError("the template rule should pass without the LLM")
+
+        made = make_rule("request", ["CVE-2023-28155"], ["request"], app, Path("dist"), result["entryCalls"], no_llm)
+        self.assertEqual((made["status"], made["source"], made["attempts"]), ("validated", "template", 1))
+        self.assertEqual(made["checks"], PASSED)
 
 
 if __name__ == "__main__":
