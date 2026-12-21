@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.publish import plan, publish
+from vf_extract.publish import GITHUB_REPO, covered, plan, publish, release_notes
 
 # Stands in for git and gh: records each call and answers the queries from environment variables.
 FAKE = f"""#!{sys.executable}
@@ -34,7 +34,7 @@ def group(package, action, status="reachable"):
             "status": status, "action": action, "reason": "breaking-upgrade"}
 
 
-PASSED = {"status": "passed", "attempts": [{"passed": True}]}
+PASSED = {"status": "passed", "attempts": [{"passed": True, "build": "passed", "tests": "passed"}]}
 FAILED = {"status": "failed", "attempts": [{"reason": "The tests failed", "logs": "validation/attempt-3"}] * 3}
 
 
@@ -61,8 +61,54 @@ class PlanTest(unittest.TestCase):
         ])
         self.assertIn("after 3 attempt(s)", items[0]["body"])
 
+    def test_pr_shows_paths_metrics_tests_and_release_notes(self):
+        reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0", "status": "reachable",
+                         "path": ["dist/index.js:2", "node_modules/a/x.js:7 (vulnerable)"]}]
+        compat = [{"package": "a", "installedVersion": "1.0.0", "targetVersion": "2.0.0", "changeType": "major",
+                   "metrics": {"calleeStability": 0.5, "developmentEffort": 1, "missingCallees": ["x.js:old"],
+                               "reachableBodyStability": None},
+                   "compatibility": {"status": "compatible", "build": "passed", "tests": "passed"}}]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability, compat, {("a", "1.0.0"): "Fixed | things"})
+        for text in ("build passed, tests passed",
+                     "| CVE-2099-0001 | reachable | `dist/index.js:2`<br>`node_modules/a/x.js:7 (vulnerable)` |",
+                     "major change", "callee stability 0.5", "development effort 1 (missing: `x.js:old`)",
+                     "reachable body stability not measured", "compatible, build passed, tests passed",
+                     "<summary>Release notes</summary>", "Fixed | things"):
+            self.assertIn(text, pr["body"])
+        self.assertNotIn("Release notes", pr["summary"])
+
+    def test_cve_without_path_or_reason_says_so(self):
+        reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0",
+                         "status": "inconclusive", "reason": None, "path": []}]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability)
+        self.assertIn("| CVE-2099-0001 | inconclusive | No call path found |", pr["body"])
+
+    def test_unchecked_cve_and_missing_evidence_are_said(self):
+        [pr] = plan([group("a", "mitigate")], PASSED)
+        self.assertIn("| CVE-2099-0001 | not checked |  |", pr["body"])
+        self.assertNotIn("Risk metrics", pr["body"])
+
+    def test_covered_reads_the_installed_copies_from_the_title(self):
+        self.assertEqual(covered("ctpr: remediate @s/p@1.0.0 -> 2.0.0, q@3.0.0 -> 3.1.0"), {"@s/p@1.0.0", "q@3.0.0"})
+        self.assertEqual(covered("Bump lodash"), set())
+
+    def test_github_repository_urls(self):
+        for url in ("git://github.com/minimistjs/minimist.git", "git+https://github.com/lodash/lodash.git",
+                    "git+ssh://git@github.com/o/r.js.git", "github:o/r", "https://github.com/o/r/"):
+            with self.subTest(url=url):
+                self.assertIsNotNone(GITHUB_REPO.search(url))
+        self.assertIsNone(GITHUB_REPO.search("https://gitlab.com/o/r.git"))
+
     def test_nothing_to_validate_opens_no_pr(self):
         self.assertEqual(plan([group("c", "defer")], {"status": "nothing-to-validate", "attempts": []}), [])
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    """Reads the npm registry and the GitHub API."""
+
+    def test_github_release_or_a_link(self):
+        self.assertIn("Source: https://github.com/lodash/lodash/releases/tag/", release_notes("lodash", "4.18.0"))
+        self.assertIn("No GitHub release for 9.0.0", release_notes("jsonwebtoken", "9.0.0"))
 
 
 class PublishTest(unittest.TestCase):
@@ -77,13 +123,23 @@ class PublishTest(unittest.TestCase):
             (root / tool).write_text(FAKE)
             (root / tool).chmod(0o755)
         self.env = {"PATH": f"{root}:{os.environ['PATH']}", "FAKE_LOG": str(self.log)}
+        notes = patch("vf_extract.publish.release_notes", return_value="Notes")
+        self.addCleanup(notes.stop)
+        notes.start()
 
-    def publish(self, decisions, validation, before=None, **env):
+    def publish(self, decisions, validation, before=None, max_open=None, **env):
         with patch.dict(os.environ, {**self.env, **env}):
-            return publish(self.app, decisions, validation, untracked_before=before)
+            return publish(self.app, decisions, validation, untracked_before=before, max_open=max_open)
 
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
+
+    def test_commit_message_is_short_and_pr_body_has_the_evidence(self):
+        self.publish([group("a", "upgrade")], PASSED)
+        commit = next(c for c in self.calls() if c[:2] == ["git", "commit"])
+        create = next(c for c in self.calls() if c[:3] == ["gh", "pr", "create"])
+        self.assertNotIn("Notes", commit[commit.index("--message") + 1])
+        self.assertIn("Notes", create[create.index("--body") + 1])
 
     def test_pass_creates_branch_commit_and_labeled_pr(self):
         [result] = self.publish([group("a", "upgrade", "unreachable")], PASSED)
@@ -97,9 +153,72 @@ class PublishTest(unittest.TestCase):
         self.assertIn(["gh", "label", "create", "low-priority"], [c[:4] for c in self.calls()])
 
     def test_open_pr_is_not_duplicated(self):
-        [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS='[{"url": "https://github.com/o/r/pull/9"}]')
+        [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(
+            [{"number": 9, "url": "https://github.com/o/r/pull/9", "title": "other",
+              "headRefName": plan([group("a", "upgrade")], PASSED)[0]["branch"]}]))
         self.assertEqual((result["status"], result["url"]), ("exists", "https://github.com/o/r/pull/9"))
         self.assertNotIn(["git", "commit"], [c[:2] for c in self.calls()])
+
+    def test_open_ctpr_prs_are_limited(self):
+        prs = [{"number": i, "url": f"u{i}", "title": f"ctpr: remediate other{i}@1.0.0 -> 2.0.0",
+                "headRefName": f"ctpr/remediation-{i}"} for i in range(2)]
+        prs.append({"number": 7, "url": "team", "title": "Login page", "headRefName": "feature/login"})
+        cases = ((None, None, "created"), (2, None, "limited"), (None, {"maxOpenPrs": 2}, "limited"),
+                 (3, {"maxOpenPrs": 2}, "created"))
+        for given, config, expected in cases:
+            with self.subTest(flag=given, config=config):
+                (self.app / "ctpr.json").unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
+                if config:
+                    (self.app / "ctpr.json").write_text(json.dumps(config))
+                [result] = self.publish([group("a", "upgrade")], PASSED, max_open=given, FAKE_PRS=json.dumps(prs))
+                self.assertEqual(result["status"], expected)
+                if expected == "limited":
+                    self.assertEqual(result["reason"], "2 ctpr PRs are open, the limit is 2")
+                    self.assertNotIn(["git", "commit"], [c[:2] for c in self.calls()])
+
+    def test_pr_for_the_same_installed_copy_is_overwritten(self):
+        prs = [{"number": 3, "url": "u3", "title": "ctpr: remediate a@1.0.0 -> 1.5.0", "headRefName": "ctpr/remediation-old",
+                "labels": [{"name": "low-priority"}, {"name": "keep-me"}]},
+               {"number": 4, "url": "u4", "title": "ctpr: remediate b@1.0.0 -> 2.0.0, a@1.0.0 -> 1.6.0",
+                "headRefName": "ctpr/remediation-older"},
+               {"number": 5, "url": "u5", "title": "ctpr: remediate c@1.0.0 -> 2.0.0", "headRefName": "ctpr/remediation-c"}]
+        [result] = self.publish([group("a", "upgrade")], PASSED, max_open=1, FAKE_PRS=json.dumps(prs))
+        self.assertEqual((result["status"], result["url"], result["branch"]), ("updated", "u3", "ctpr/remediation-old"))
+        self.assertEqual(result["closed"], ["u4"])
+        calls = self.calls()
+        self.assertIn(["git", "fetch", "origin", "ctpr/remediation-old"], calls)
+        self.assertIn(["git", "push", "--force-with-lease", "--set-upstream", "origin", "ctpr/remediation-old"], calls)
+        edit = next(c for c in calls if c[:5] == ["gh", "api", "-X", "PATCH", "repos/{owner}/{repo}/issues/3"])
+        self.assertIn("title=ctpr: remediate a@1.0.0 -> 2.0.0", edit)
+        self.assertEqual([edit[i + 1] for i, arg in enumerate(edit) if arg == "-f" and edit[i + 1].startswith("labels")],
+                         ["labels[]=high-priority", "labels[]=keep-me"])
+        self.assertIn(["gh", "api", "-X", "POST", "repos/{owner}/{repo}/issues/4/comments", "-f", "body=Replaced by #3."],
+                      calls)
+        self.assertIn(["gh", "api", "-X", "PATCH", "repos/{owner}/{repo}/pulls/4", "-f", "state=closed"], calls)
+        self.assertIn(["git", "push", "origin", "--delete", "ctpr/remediation-older"], calls)
+        self.assertNotIn(["gh", "pr", "create"], [c[:3] for c in calls])
+        self.assertFalse(any("/5" in arg for c in calls for arg in c))
+        self.assertEqual(calls[-1], ["git", "switch", "main"])
+
+    def test_checkout_returns_to_the_base_branch_when_a_step_fails(self):
+        (Path(self.env["PATH"].split(":")[0]) / "gh").write_text(FAKE.replace(
+            'print(answers', 'sys.exit(1) if args[:2] == ["pr", "create"] else None\nprint(answers'))
+        with self.assertRaises(ValueError):
+            self.publish([group("a", "upgrade")], PASSED)
+        self.assertEqual(self.calls()[-1], ["git", "switch", "main"])
+
+    def test_pr_with_the_same_title_is_not_replaced(self):
+        prs = [{"number": 3, "url": "u3", "title": "ctpr: remediate a@1.0.0 -> 2.0.0", "headRefName": "ctpr/remediation-x"}]
+        [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(prs))
+        self.assertEqual((result["status"], result["url"]), ("exists", "u3"))
+        self.assertNotIn(["git", "push"], [c[:2] for c in self.calls()])
+
+    def test_limit_must_be_a_positive_whole_number(self):
+        for value in (0, "5", True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                (self.app / "ctpr.json").write_text(json.dumps({"maxOpenPrs": value}))
+                self.publish([group("a", "upgrade")], PASSED)
 
     def test_open_issue_is_not_duplicated(self):
         title = "ctpr: manual review for b@1.0.0 -> 2.0.0"
