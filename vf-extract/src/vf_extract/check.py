@@ -10,9 +10,11 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from vf_extract.calls import callee_at
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.decide import decide
+from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.publish import publish
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.validate import validate
@@ -114,6 +116,18 @@ def count_by_vulnerability(log: list[str]) -> dict[str, dict[str, Counter]]:
     return counts
 
 
+def entry_call(app: Path, location: dict) -> tuple[str, int, str | None] | None:
+    """The app call that starts a Jelly call stack, or None when it is inside node_modules."""
+    file = os.path.relpath(location["filename"], app)
+    if "node_modules" in Path(file).parts:
+        return None
+    try:
+        callee = callee_at((app / file).read_bytes(), location["start"]["line"], location["start"]["column"])
+    except OSError:
+        callee = None
+    return file, location["start"]["line"], callee
+
+
 def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
     summary = diagnostics["vulnerabilities"]
     levels = {level: summary[counter] for level, counter in COUNTERS.items()}
@@ -122,10 +136,12 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         raise ValueError("Jelly returned invalid vulnerability counts")
 
     paths = []
+    entry_calls = set()
     for entry in stacks:
         for stack in entry["paths"]["stacks"]:
             if stack:
                 locations = [call["sourceLocation"] for call in stack]
+                entry_calls.add(entry_call(app, locations[0]))
                 hops = [
                     f"{os.path.relpath(loc['filename'], app)}:{loc['start']['line']}"
                     for loc in locations
@@ -141,6 +157,8 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "reachable": reachable,
         "vulnerableNodeFound": matches > 0,
         "path": path,
+        "entryCalls": [{"file": f, "line": n, "callee": c} for f, n, c in sorted(
+            (item for item in entry_calls if item), key=lambda item: (item[0], item[1], item[2] or ""))],
         "targetFunction": target,
         "level": level,
         "levels": levels,
@@ -287,7 +305,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
         if not ids:
             results.append({
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
-                "vulnerableNodeFound": False, "path": [],
+                "vulnerableNodeFound": False, "path": [], "entryCalls": [],
                 "targetFunction": None,
                 "reason": finding.get("error") or unchecked_reason(finding) or "No unique installed function matched",
             })
@@ -347,6 +365,13 @@ def cli() -> int:
     upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
     upgrade.add_argument("app", type=Path)
     upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
+    rule.add_argument("app", type=Path)
+    rule.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    rule.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    rule.add_argument("--rules-out", type=Path, default=Path("rules"),
+                      help="Folder for the validated rules (default: rules)")
     check_fix = commands.add_parser("validate", help="Build, test, scan and check the remediated app, up to three times")
     check_fix.add_argument("app", type=Path)
     check_fix.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
@@ -370,8 +395,13 @@ def cli() -> int:
         command.add_argument("--test", help="Shell command that runs the app's tests, in place of its npm test script")
     args = parser.parse_args()
     commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
+    succeeded = True
     try:
-        if args.command == "publish":
+        if args.command == "rule":
+            results, succeeded = rule_command(
+                args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                      for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
+        elif args.command == "publish":
             results = publish(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                     for path in (args.decisions, args.validation)), args.dry_run,
                               set(filter(None, args.untracked_before.read_text(encoding="utf-8").split("\0")))
@@ -393,8 +423,9 @@ def cli() -> int:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
             results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands)
         print(json.dumps(results, indent=2))
-        return 0
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return 0 if succeeded else 1
+    except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,
+            AttributeError) as error:
         print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1
 
