@@ -48,6 +48,28 @@ class PlanTest(unittest.TestCase):
                 [pr] = plan(decisions, PASSED)
                 self.assertEqual((pr["kind"], pr["label"]), ("pr", label))
 
+    def test_exploitability_lowers_only_a_reachable_group_to_medium(self):
+        def verdicts(*pairs):
+            return [{"package": p, "installedVersion": "1.0.0", "id": "CVE-2099-0001", "exploitable": v} for p, v in pairs]
+        for decisions, exploitability, label in (
+                ([group("a", "upgrade")], verdicts(("a", "not-exploitable")), "medium-priority"),
+                ([group("a", "upgrade")], verdicts(("a", "unknown")), "high-priority"),
+                ([group("a", "upgrade")], [], "high-priority"),
+                ([group("a", "upgrade", "inconclusive")], verdicts(("a", "unknown")), "high-priority"),
+                ([group("a", "upgrade", "unreachable")], verdicts(("a", "not-exploitable")), "low-priority"),
+                ([group("a", "upgrade"), group("b", "upgrade")],
+                 verdicts(("a", "not-exploitable"), ("b", "unknown")), "high-priority"),
+                ([group("a", "upgrade"), group("b", "upgrade", "unreachable")],
+                 verdicts(("a", "not-exploitable"), ("b", "not-exploitable")), "medium-priority")):
+            with self.subTest(label=label, statuses=[g["status"] for g in decisions]):
+                [pr] = plan(decisions, PASSED, exploitability)
+                self.assertEqual(pr["label"], label)
+
+    def test_exploitability_never_changes_issues(self):
+        everything = [{"package": "a", "installedVersion": "1.0.0", "id": "CVE-2099-0001", "exploitable": "not-exploitable"}]
+        decisions = [group("a", "upgrade"), group("b", "manual-review")]
+        self.assertEqual(plan(decisions, FAILED, everything), plan(decisions, FAILED))
+
     def test_branch_name_is_the_same_on_every_run_and_ignores_order(self):
         decisions = [group("a", "upgrade"), group("b", "upgrade")]
         self.assertEqual(plan(decisions, PASSED)[0]["branch"], plan(decisions[::-1], PASSED)[0]["branch"])
@@ -138,6 +160,14 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not the root of a git repository"):
             self.publish([group("a", "upgrade")], PASSED, FAKE_TOP="/")
         self.assertNotIn("gh", [c[0] for c in self.calls()])
+
+    def test_exploitability_sets_the_pr_label_and_a_bad_file_is_refused(self):
+        verdict = [{"package": "a", "installedVersion": "1.0.0", "id": "CVE-2099-0001", "exploitable": "not-exploitable"}]
+        with patch.dict(os.environ, self.env):
+            [item] = publish(self.app, [group("a", "upgrade")], PASSED, dry_run=True, exploitability=verdict)
+            self.assertEqual(item["label"], "medium-priority")
+            with self.assertRaises(ValueError):
+                publish(self.app, [group("a", "upgrade")], PASSED, dry_run=True, exploitability={})
 
     def test_dry_run_runs_nothing(self):
         with patch.dict(os.environ, self.env):

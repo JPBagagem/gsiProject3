@@ -362,7 +362,7 @@ class EndToEndTest(unittest.TestCase):
         result = next(r for r in check_findings(app, findings, Path("dist")) if r["id"] == "CVE-2023-28155")
         # The vulnerable function is inside request, so the entry call is the app's call into the package.
         self.assertEqual([c for c in result["entryCalls"] if c["callee"]],
-                         [{"file": "dist/index.js", "line": 4, "callee": "request"}])
+                         [{"file": "dist/index.js", "line": 4, "callee": "request", "literalArgs": False}])
 
         def no_llm(prompt):
             raise AssertionError("the template rule should pass without the LLM")

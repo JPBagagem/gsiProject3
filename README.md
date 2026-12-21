@@ -86,7 +86,7 @@ flowchart TD
 
 A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
-`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
+`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, `medium-priority` if it was `reachable` but `ctpr exploit` found it not exploitable, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
 
 ### Reachability rule
 
@@ -106,7 +106,7 @@ Use `unreachable` only when every relevant change in the fix was checked. The re
 
 Run from this repository's root. Use either evaluation app as the checkout, or clone a target repository and pass its path to `ctpr-scan`.
 
-`run.sh` runs the whole pipeline on a built checkout: scan, extraction, `ctpr check`, `ctpr compat` and `ctpr decide`. With `--apply-upgrades`, it also runs `ctpr upgrade` and `ctpr validate` in the checkout.
+`run.sh` runs the whole pipeline on a built checkout: scan, extraction, `ctpr check`, `ctpr exploit`, `ctpr compat` and `ctpr decide`. With `--apply-upgrades`, it also runs `ctpr upgrade` and `ctpr validate` in the checkout.
 
 ```sh
 ./run.sh --checkout eval/apps/minimist-transitive --apply-upgrades
@@ -242,11 +242,11 @@ Example projection of the result for `CVE-2021-23337`:
   "evidence": "static",
   "targetFunction": "template",
   "path": ["dist/index.js:2"],
-  "entryCalls": [{"file": "dist/index.js", "line": 2, "callee": "_.template"}]
+  "entryCalls": [{"file": "dist/index.js", "line": 2, "callee": "_.template", "literalArgs": true}]
 }
 ```
 
-`entryCalls` lists the app's calls that start a path to the function, one for each distinct call site that Jelly reports, not only the shortest path. `callee` is the called expression, or `null` when the site is not a call, such as an `import` line. It is empty when no path was found, and for dynamic evidence alone. [`ctpr rule`](#generate-a-semgrep-rule-for-a-mitigation) uses it.
+`entryCalls` lists the app's calls that start a path to the function, one for each distinct call site that Jelly reports, not only the shortest path. `callee` is the called expression, or `null` when the site is not a call, such as an `import` line. `literalArgs` is `true` when every argument of the call is a literal, and `null` when the site is not a call. It is empty when no path was found, and for dynamic evidence alone. [`ctpr rule`](#generate-a-semgrep-rule-for-a-mitigation) and [`ctpr exploit`](#judge-whether-a-reachable-cve-can-be-exploited) use it.
 
 Install, build, and check `eval/apps/lodash-unreachable` in the same way to obtain `"reachable": false` and `"status": "unreachable"` for this CVE. Check `status` alongside the boolean. An extraction failure, ambiguous function name, or missing Jelly match can yield `"reachable": false` with `"status": "inconclusive"`.
 
@@ -495,6 +495,28 @@ It tries these steps in order and stops when `package-lock.json` has no copy lef
 
 The override is scoped to the parent, so it does not conflict with a direct dependency on another version of the package. `status` is `failed`, with a `reason`, when copies are left. Install scripts are disabled, as in `ctpr compat`. Then build, test and scan the app again: for `minimist-transitive`, a new `ctpr-scan` reports no vulnerabilities.
 
+### Judge whether a reachable CVE can be exploited
+
+`ctpr exploit` reads the results of `ctpr check` and rates each CVE as `not-exploitable` or `unknown`. It sets the PR priority and nothing else: it does not change a `ctpr decide` action, a defer or a `manual-review` Issue.
+
+```sh
+uv run --locked --project vf-extract ctpr exploit --reachability reachability.json > exploitability.json
+```
+
+```json
+[{"id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20", "status": "reachable",
+  "exploitable": "not-exploitable", "reason": "every app call to template passes only literal arguments"}]
+```
+
+- `unreachable` is `not-exploitable`, because the bug cannot happen through a function that never runs.
+- `reachable` is `not-exploitable` only if every `entryCalls` entry calls the vulnerable function itself (the last part of `callee` is `targetFunction`) and its arguments are all literals: strings, numbers, booleans, `null`, regular expressions, templates without `${}`, and arrays and objects of those. `ctpr check` reports that in `literalArgs`. Anything else, including a call through another function and a call that Jelly did not find, is `unknown`.
+- `inconclusive` is always `unknown`.
+- It never reports `exploitable`, because nothing here can prove that a bug happens. `unknown` means possibly exploitable.
+
+`ctpr publish --exploitability exploitability.json` then labels the PR `high-priority` if any CVE is `unknown`, `medium-priority` if every reachable CVE is `not-exploitable`, and `low-priority` if all are unreachable. Without the file, the label is as before. `run.sh` writes `exploitability.json` (`--exploit-out`) and passes it to `ctpr publish`.
+
+The check is a heuristic. A literal argument proves nothing when the literal itself is the dangerous value, such as an option set to the unsafe setting, and Jelly can miss calls. A wrong `not-exploitable` lowers a PR to `medium-priority`, and never defers a CVE. It does not read the advisory or the fix to find the condition that the bug needs. [The precision evaluation](eval/precision.md#priority-ctpr-exploit) measures it: it lowers 2 of 41 findings, and none that is labeled exploitable.
+
 ### Generate a Semgrep rule for a mitigation
 
 `ctpr rule` is Agent A. For each group that `ctpr decide` marks `mitigate`, it writes one Semgrep rule that flags the app's calls into the package that Jelly says reach the vulnerable function (`entryCalls`). It does not look at the arguments. A call that reaches the function counts as the vulnerable usage, even with a constant input. It needs [Semgrep](https://semgrep.dev/docs/getting-started/) on your `PATH` (`uv tool install semgrep==1.190.0`), and `run.sh` installs it when it is needed.
@@ -559,7 +581,7 @@ uv run --locked --project vf-extract ctpr publish APP \
 
 | Result | Output |
 | --- | --- |
-| Validation `passed` | Branch `ctpr/remediation-<hash>`, one commit of the tracked files, and a PR labeled `high-priority` if any group was `reachable` or `inconclusive`, else `low-priority` |
+| Validation `passed` | Branch `ctpr/remediation-<hash>`, one commit of the tracked files, and a PR labeled `high-priority` if any group was `reachable` or `inconclusive`, else `low-priority`. With `--exploitability`, a group whose CVEs are all `not-exploitable` counts as `medium-priority` |
 | Validation `failed` | Issue labeled `manual-review`, with the last reason and the path of the logs |
 | `action` is `manual-review` | One Issue labeled `manual-review` per group |
 
@@ -630,6 +652,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
 | `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |
 | `ctpr upgrade` | Installs the target version of each compatible upgrade in the app, through the nearest parent or npm `overrides` for transitive dependencies. |
+| `ctpr exploit` | Rates each CVE `not-exploitable` or `unknown` from the app's calls, and lowers the PR priority of a reachable CVE that passes only literal arguments. |
 | `ctpr rule` (Agent A) | Generates a Semgrep rule for the app calls that reach the vulnerable function, and validates it with Jelly and a safe example. A template builds the rule and the LLM repairs it when a check fails. |
 | `ctpr validate` | Builds, tests, scans and checks the remediated app, with at most three attempts, and saves the logs of each one. |
 | `ctpr publish` | Opens a labeled PR for a validated remediation, or a `manual-review` Issue, without duplicates. |
