@@ -585,7 +585,20 @@ uv run --locked --project vf-extract ctpr publish APP \
 | Validation `failed` | Issue labeled `manual-review`, with the last reason and the path of the logs |
 | `action` is `manual-review` | One Issue labeled `manual-review` per group |
 
-The branch name and the titles depend only on the packages, versions and actions, so a second run finds what the first one opened. It skips an open PR for the same branch and an open Issue with the same title, and reports them as `exists`. A closed PR or Issue is opened again. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
+With `--reachability reachability.json --compat compat.json`, the PR shows the evidence for each group:
+
+- Each CVE with its reachability, and the call path from Jelly or the reason
+- The SemVer change and the [risk metrics](#estimate-the-risk-of-each-upgrade), with the number of functions or calls behind each one. When Jelly finds no call from the app to the package and no function that the app can reach, the PR says so instead of showing empty metrics
+- The tests of the upgrade on its own from `ctpr compat`, and the build and tests of the last validation attempt
+- The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They come from the anonymous GitHub API, so they need no login, but they share its limit of 60 requests per hour. Past it, the PR links to the npm page
+
+The commit message keeps only the summary. `run.sh --publish` passes both files.
+
+To avoid notification fatigue, ctpr opens no new PR while 5 of its PRs are open: those whose branch starts with `ctpr/`. Other PRs do not count. The result is then `limited`, with a `reason`. Change the limit with `--max-open-prs N`, or with `maxOpenPrs` in the app's [`ctpr.json`](#build-and-test-commands). The flag takes priority.
+
+The branch name and the titles depend only on the packages, versions and actions, so a second run finds what the first one opened. It skips an open PR with the same title, and an open Issue with the same title, and reports them as `exists`. It still rewrites the body of that PR if the evidence changed. A closed PR or Issue is opened again.
+
+A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
 
 The commit holds the changed tracked files. It holds new untracked files only with `--untracked-before FILE`, the output of `git ls-files -z --others --exclude-standard` saved before the remediation. A file that was untracked before, such as a local `.env`, stays out, and so do files that `.gitignore` excludes. Each result lists the committed new files in `added` and the other untracked files in `leftOut`. `run.sh --apply-upgrades --publish` saves this list before `ctpr upgrade` and runs this step after validation.
 
@@ -596,8 +609,10 @@ The commit holds the changed tracked files. It holds new untracked files only wi
 For an app that builds or tests another way, add a `ctpr.json` file to its root folder. Each key is optional:
 
 ```json
-{"build": "make build", "test": "npm run test:unit"}
+{"build": "make build", "test": "npm run test:unit", "maxOpenPrs": 3}
 ```
+
+`maxOpenPrs` is used by [`ctpr publish`](#open-the-pr-or-issue).
 
 You can also pass the commands as flags, which take priority over the file. The order is: flag, then `ctpr.json`, then the npm script. The commands run with `sh -c` in the app's folder, or in its copy:
 
