@@ -106,22 +106,26 @@ Use `unreachable` only when every relevant change in the fix was checked. The re
 
 Run from this repository's root. Use either evaluation app as the checkout, or clone a target repository and pass its path to `ctpr-scan`.
 
-Use the Bash script to scan the checkout and extract functions for every CVE in order:
+`run.sh` runs the whole pipeline on a built checkout: scan, extraction, `ctpr check`, `ctpr compat` and `ctpr decide`. With `--apply-upgrades`, it also runs `ctpr upgrade` in the checkout and scans it again.
 
 ```sh
-./run-phase1.sh --checkout eval/apps/lodash-reachable \
-  --cves-out /tmp/lodash-cves.json \
-  --functions-out /tmp/lodash-functions.json
+./run.sh --checkout eval/apps/minimist-transitive --apply-upgrades
 ```
 
 ```text
-CVEs: /tmp/lodash-cves.json
-Extraction results: /tmp/lodash-functions.json
+CVEs: cves.json
+Extraction results: functions.json
+Reachability results: reachability.json
+Upgrade results: compat.json
+Decisions: decisions.json
+Deferred CVEs: deferred-cves.json
+Applied upgrades: upgrades.json
+Scan after the upgrades: rescan.json (0 vulnerabilities)
 ```
 
-Both files contain JSON arrays. If an extraction fails, the script records the CVE with `error` and `exitCode`, continues with the rest, and exits with status 1 after writing the results. Use `--help` for all flags. For the LLM fallback, `--llm-command 'llm'` selects the CLI and `--model MODEL_ID` passes `-m MODEL_ID` to it. Use `--llm-command` on its own for a wrapper that selects its own model.
+Each file contains a JSON array and is written in the current directory. Use the `--*-out` flags to change the paths. If an extraction fails, the script records the CVE with `error` and `exitCode`, continues with the rest, and exits with status 1 after writing the results. It also exits with status 1 if an upgrade is not fully applied. Use `--help` for all flags. For the LLM fallback, `--llm-command 'llm'` selects the CLI and `--model MODEL_ID` passes `-m MODEL_ID` to it. Use `--llm-command` on its own for a wrapper that selects its own model.
 
-The script checks and prints the versions of uv, jq, and Trivy. On Linux x86-64 and ARM64, it uses curl to install missing tools under `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr` without sudo. With `--reachability-out`, it also checks Node.js 22 or later, npm, and Jelly. It installs missing repo dependencies for Jelly and runs `npm ci --ignore-scripts` for an npm checkout that has a lockfile and no `node_modules`. Build the app before running reachability analysis. Configure the LLM CLI and credentials separately if you use the fallback.
+The script checks and prints the versions of uv, jq, and Trivy. On Linux x86-64 and ARM64, it uses curl to install missing tools under `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr` without sudo. It also checks Node.js 22 or later, npm, and Jelly. It installs missing repo dependencies for Jelly and runs `npm ci --ignore-scripts` for an npm checkout that has a lockfile and no `node_modules`. Build the app before running reachability analysis. Configure the LLM CLI and credentials separately if you use the fallback.
 
 With Trivy, uv, and jq available on your PATH, run the two steps individually for one CVE:
 
@@ -224,15 +228,7 @@ uv run --locked --project vf-extract ctpr check eval/apps/lodash-reachable \
   --functions /tmp/lodash-functions.json > /tmp/lodash-reachability.json
 ```
 
-`--functions` takes the JSON array from the Phase 1 Bash script. Use `--entry PATH` to select an entry file or directory within the app. It defaults to `dist`. To run both phases with one command after building the app:
-
-```sh
-./run-phase1.sh --checkout eval/apps/lodash-reachable \
-  --cves-out /tmp/lodash-cves.json \
-  --functions-out /tmp/lodash-functions.json \
-  --reachability-out /tmp/lodash-reachability.json \
-  --compat-out /tmp/lodash-compat.json
-```
+`--functions` takes the extraction results that `run.sh` writes. Use `--entry PATH` to select an entry file or directory within the app. It defaults to `dist`. `run.sh` runs this step too.
 
 Example projection of the result for `CVE-2021-23337`:
 
@@ -260,10 +256,7 @@ The check locates named functions in the installed JavaScript to derive the coor
 By default, `ctpr check` trusts the version number and finds functions by name and file. With `--verify-code`, it also compares the code of each installed function it located. Use it when the code may not match the version number, for example after a local patch, or when the linked commit may belong to another fix. Pass the flag to the Bash script, or to both commands if you run them individually:
 
 ```sh
-./run-phase1.sh --verify-code --checkout eval/apps/lodash-reachable \
-  --cves-out /tmp/lodash-cves.json \
-  --functions-out /tmp/lodash-functions.json \
-  --reachability-out /tmp/lodash-reachability.json
+./run.sh --verify-code --checkout eval/apps/lodash-reachable
 ```
 
 `vf-extract --verify-code` adds two fields to each function: `preFix`, a hash of its code before the fix, and `postFix`, the hashes of the functions with that name after it. Comments, and spaces and line breaks between tokens, do not change a hash. `ctpr check --verify-code` compares the installed function with them, following the AST equality criterion of Ponta et al. (2020), section 2.2. If that does not settle it, the command downloads the release of the installed version with `npm pack`, without installing it, and compares the function with the published one. The result is in `installedCode`:
@@ -350,7 +343,6 @@ The lodash apps need no download, so their differences are noise. Jelly does not
 ### Check whether each upgrade is compatible
 
 `ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
-Pass `--compat-out FILE` to the Bash script to save this report, with or without `--reachability-out`.
 
 ```sh
 uv run --locked --project vf-extract ctpr compat eval/apps/jsonwebtoken-breaking \
@@ -455,14 +447,40 @@ uv run --locked --project vf-extract ctpr decide \
 - CVEs that the target version does not fix form a separate group with `targetVersion: null`, decided as having no fixed version.
 - An upgrade with compatibility `no-tests` or `inconclusive` goes to `manual-review`, because nothing shows whether it is breaking.
 
-To run `ctpr check`, `ctpr compat` and `ctpr decide` on the output of `run-phase1.sh` with one command, after building the app:
+
+### Apply the compatible upgrades
+
+`ctpr upgrade` installs each group whose `action` is `upgrade` in the app's own checkout. It changes `package.json`, `package-lock.json` and `node_modules`, so run it on a clean working tree.
 
 ```sh
-./run-phase2.sh --checkout eval/apps/jsonwebtoken-breaking \
-  --cves /tmp/jsonwebtoken-cves.json --functions /tmp/jsonwebtoken-functions.json
+uv run --locked --project vf-extract ctpr upgrade eval/apps/minimist-transitive \
+  --decisions decisions.json
 ```
 
-It writes `reachability.json`, `compat.json`, `decisions.json` and `deferred-cves.json` in the current directory. Use `--help` for the flags that change these paths. It takes `--entry`, `--verify-code` and `--dynamic` like `run-phase1.sh`. It does not install uv or Node.js, so run `run-phase1.sh` first on a new machine.
+```json
+[
+  {
+    "package": "minimist",
+    "installedVersion": "0.0.8",
+    "targetVersion": "0.2.4",
+    "steps": [
+      {"step": "parent", "passed": true},
+      {"step": "override", "passed": true}
+    ],
+    "status": "upgraded"
+  }
+]
+```
+
+It tries these steps in order and stops when `package-lock.json` has no copy left from the installed version up to the target:
+
+| Step | When | Command |
+| --- | --- | --- |
+| `direct` | The app depends on the package | `npm install pkg@targetVersion` |
+| `parent` | A copy is nested under another package | `npm update` for each nearest parent and the package, within their declared ranges |
+| `override` | Copies are still left | Adds `overrides: {"parent": {"pkg": "targetVersion"}}` to `package.json`, then `npm install` |
+
+The override is scoped to the parent, so it does not conflict with a direct dependency on another version of the package. `status` is `failed`, with a `reason`, when copies are left. Install scripts are disabled, as in `ctpr compat`. Then build, test and scan the app again: for `minimist-transitive`, a new `ctpr-scan` reports no vulnerabilities.
 
 ## Evaluation apps
 
@@ -507,6 +525,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr check` | Runs Jelly, and optionally the app's tests, and returns `reachable: true` or `reachable: false` for the vulnerable function. |
 | `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
 | `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |
+| `ctpr upgrade` | Installs the target version of each compatible upgrade in the app, through the nearest parent or npm `overrides` for transitive dependencies. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |

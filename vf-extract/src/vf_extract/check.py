@@ -13,6 +13,7 @@ from pathlib import Path
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.decide import decide
+from vf_extract.upgrade import apply_upgrades
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -340,9 +341,14 @@ def cli() -> int:
     choose.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
     choose.add_argument("--deferred-out", type=Path, default=Path("deferred-cves.json"),
                         help="File for the deferred CVEs, replaced if it exists (default: deferred-cves.json)")
+    upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
+    upgrade.add_argument("app", type=Path)
+    upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     args = parser.parse_args()
     try:
-        if args.command == "decide":
+        if args.command == "upgrade":
+            results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
+        elif args.command == "decide":
             results, deferred = decide(*(json.loads(path.read_text(encoding="utf-8"))
                                          for path in (args.reachability, args.compat)))
             args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
