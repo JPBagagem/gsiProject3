@@ -10,6 +10,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from vf_extract.calls import callee_at
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.decide import decide
@@ -112,6 +113,18 @@ def count_by_vulnerability(log: list[str]) -> dict[str, dict[str, Counter]]:
     return counts
 
 
+def entry_call(app: Path, location: dict) -> tuple[str, int, str | None] | None:
+    """The app call that starts a Jelly call stack, or None when it is inside node_modules."""
+    file = os.path.relpath(location["filename"], app)
+    if "node_modules" in Path(file).parts:
+        return None
+    try:
+        callee = callee_at((app / file).read_bytes(), location["start"]["line"], location["start"]["column"])
+    except OSError:
+        callee = None
+    return file, location["start"]["line"], callee
+
+
 def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
     summary = diagnostics["vulnerabilities"]
     levels = {level: summary[counter] for level, counter in COUNTERS.items()}
@@ -120,10 +133,12 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         raise ValueError("Jelly returned invalid vulnerability counts")
 
     paths = []
+    entry_calls = set()
     for entry in stacks:
         for stack in entry["paths"]["stacks"]:
             if stack:
                 locations = [call["sourceLocation"] for call in stack]
+                entry_calls.add(entry_call(app, locations[0]))
                 hops = [
                     f"{os.path.relpath(loc['filename'], app)}:{loc['start']['line']}"
                     for loc in locations
@@ -139,6 +154,8 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "reachable": reachable,
         "vulnerableNodeFound": matches > 0,
         "path": path,
+        "entryCalls": [{"file": f, "line": n, "callee": c} for f, n, c in sorted(
+            (item for item in entry_calls if item), key=lambda item: (item[0], item[1], item[2] or ""))],
         "targetFunction": target,
         "level": level,
         "levels": levels,
@@ -284,7 +301,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
         if not ids:
             results.append({
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
-                "vulnerableNodeFound": False, "path": [],
+                "vulnerableNodeFound": False, "path": [], "entryCalls": [],
                 "targetFunction": None,
                 "reason": finding.get("error") or unchecked_reason(finding) or "No unique installed function matched",
             })
