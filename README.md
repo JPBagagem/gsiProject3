@@ -4,7 +4,7 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, Jelly reachability analysis, and upgrade compatibility are available through the CLI. Remediation and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, Jelly reachability analysis, upgrade compatibility, and the decision step are available through the CLI. Remediation and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
 ## Pipeline
 
@@ -426,6 +426,44 @@ The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly 
 
 **Good values do not prove that an upgrade is safe.** In `jsonwebtoken-breaking`, every function that the app calls still exists, but version 9.0.0 rejects the app's small RSA key and the tests fail. Only `reachableBodyStability`, at 0.65, shows that much of the code changed. Low values do not prove a problem either: in `json-server`, `compression` has 0 because its only reachable function changed, and the tests pass.
 
+### Choose an action for each group
+
+`ctpr decide` reads the results of `ctpr check` and `ctpr compat`, and applies the [reachability rule](#reachability-rule) to each group. It prints one decision per group and writes the deferred CVEs to `--deferred-out` (default `deferred-cves.json`) in the [deferred CVE format](#deferred-cve-format). An existing file is replaced.
+
+```sh
+uv run --locked --project vf-extract ctpr decide \
+  --reachability reachability.json --compat compat.json
+```
+
+```json
+[
+  {
+    "package": "jsonwebtoken",
+    "installedVersion": "8.5.1",
+    "targetVersion": "9.0.0",
+    "cves": ["CVE-2022-23539", "CVE-2022-23540", "CVE-2022-23541"],
+    "status": "inconclusive",
+    "action": "manual-review",
+    "reason": "breaking-upgrade"
+  }
+]
+```
+
+`action` is `upgrade`, `migrate`, `mitigate`, `defer` or `manual-review`.
+
+- A group is `reachable` if one of its CVEs is, and `unreachable` only if all of them are. Otherwise it is `inconclusive`. A CVE that `ctpr check` did not report counts as `inconclusive`.
+- CVEs that the target version does not fix form a separate group with `targetVersion: null`, decided as having no fixed version.
+- An upgrade with compatibility `no-tests` or `inconclusive` goes to `manual-review`, because nothing shows whether it is breaking.
+
+To run `ctpr check`, `ctpr compat` and `ctpr decide` on the output of `run-phase1.sh` with one command, after building the app:
+
+```sh
+./run-phase2.sh --checkout eval/apps/jsonwebtoken-breaking \
+  --cves /tmp/jsonwebtoken-cves.json --functions /tmp/jsonwebtoken-functions.json
+```
+
+It writes `reachability.json`, `compat.json`, `decisions.json` and `deferred-cves.json` in the current directory. Use `--help` for the flags that change these paths. It takes `--entry`, `--verify-code` and `--dynamic` like `run-phase1.sh`. It does not install uv or Node.js, so run `run-phase1.sh` first on a new machine.
+
 ## Evaluation apps
 
 `eval/expected.json` records the expected result for each case, with the reason.
@@ -468,6 +506,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
 | `ctpr check` | Runs Jelly, and optionally the app's tests, and returns `reachable: true` or `reachable: false` for the vulnerable function. |
 | `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
+| `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
