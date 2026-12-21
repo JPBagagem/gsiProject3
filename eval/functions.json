@@ -51,6 +51,12 @@
             "b78100574d46400e9c23377ae99a0bf442834aba15d8c95b9839d967aa85a672"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-405"
+      ],
+      "incomplete": [
+        "package.json: changes dependencies, entry points or install scripts"
       ]
     },
     {
@@ -81,7 +87,11 @@
             "f563e8e2d0e57c60a27951ef18b154efa4e3378d5e38c09c3544ae0ebce3e0e7"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-248"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-12590",
@@ -144,7 +154,11 @@
             "8c28522069475b4cda32ed891aefbd2e6963c802b73eb9a2a089ac4e9e46fae9"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-770"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-45590",
@@ -197,6 +211,12 @@
             "b78100574d46400e9c23377ae99a0bf442834aba15d8c95b9839d967aa85a672"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-405"
+      ],
+      "incomplete": [
+        "package.json: changes dependencies, entry points or install scripts"
       ]
     },
     {
@@ -227,7 +247,11 @@
             "f563e8e2d0e57c60a27951ef18b154efa4e3378d5e38c09c3544ae0ebce3e0e7"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-248"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-12590",
@@ -290,7 +314,11 @@
             "8c28522069475b4cda32ed891aefbd2e6963c802b73eb9a2a089ac4e9e46fae9"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-770"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-87776",
@@ -321,6 +349,14 @@
             "d1576b91d0f3a355153d709a6ba300b2d43ffd8db93122181bdec890975ddf6c"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-401",
+        "CWE-459"
+      ],
+      "incomplete": [
+        "index.js: changes code outside a named function",
+        "package.json: changes dependencies, entry points or install scripts"
       ]
     },
     {
@@ -340,7 +376,11 @@
             "a60796a7814d9a188fec1c041c1b93f087f94520b644355e71ec0b6fcba7bc57"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-74"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-29041",
@@ -370,6 +410,13 @@
             "2293ec73d3e2f64c814960386c438f67104c26cb7eea9b4341bdccdc6d685d3e"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-601",
+        "CWE-1286"
+      ],
+      "incomplete": [
+        "lib/response.js: changes code outside a named function"
       ]
     },
     {
@@ -389,7 +436,11 @@
             "016165002dff708437dbc5791081e73ecdf592265512d70672759ac8ace90d7d"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-79"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-4800",
@@ -408,7 +459,11 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-94"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
@@ -438,7 +493,11 @@
             "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-15603",
@@ -479,7 +538,11 @@
             "131a06a090d3441aaaa935f3e18189758a9c3a9f6ce6d225b4318693db3f7437"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-117"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-5078",
@@ -505,7 +568,11 @@
             "9db60ef5b07783fdf4a3b0cc554beddbdea8123615e1010ee68da80782f491dc"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-117"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-67213",
@@ -623,7 +690,11 @@
             "262ad4c00392a92668af9c81cdc2b330933875ef69a487d6df9524c8428c5b53"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-835"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-67214",
@@ -675,7 +746,11 @@
             "cac2061377f0bb6e7fddeb02b0b6323102e3449c98630f442f4f51b602f88142"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-835"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-73086",
@@ -716,7 +791,11 @@
             "db8556397a2b8ee62c77d41af07a9782aab0648914052382575ae240286b0c85"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-190"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-55565",
@@ -742,7 +821,11 @@
             "09636beebb70def58d73e3b5a7b6f43cdca04d83028c40fe00bdce890a90c92d"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-241"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-45296",
@@ -781,7 +864,11 @@
             "da87189081378914e0ad2317dfef65986134a78dccdb0d8adadb66e743869709"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1333"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-52798",
@@ -800,7 +887,11 @@
             "bc98621eb97261bff804683ca448ddf1964356615ad76dd2fdc797891d68fe24"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1333"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-4867",
@@ -846,7 +937,11 @@
             "da87189081378914e0ad2317dfef65986134a78dccdb0d8adadb66e743869709"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1333"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-90711",
@@ -878,7 +973,13 @@
             "ff116a56da8e904fd610a0a6daf6428aefdaa3358254e64568e66a83de96fe7d"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-290",
+        "CWE-348",
+        "CWE-697"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2025-15284",
@@ -1106,6 +1207,12 @@
             "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-20"
+      ],
+      "incomplete": [
+        "lib/utils.js: changes code outside a named function"
       ]
     },
     {
@@ -1268,7 +1375,12 @@
             "7d7c41e25ceaad8bf02f1191516cb8944eacc63394959065a04ff212d51e0661"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-248",
+        "CWE-704"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-82417",
@@ -1441,7 +1553,12 @@
             "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-248",
+        "CWE-703"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-2391",
@@ -1504,7 +1621,11 @@
             "846f826bf5f9d50d498a08c60f08b96034464680946c824845f7616f8eb4a259"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-20"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-43799",
@@ -1523,7 +1644,11 @@
             "ce606478b5546a2b4a76376a704351a3f7338d6abe41f5eac5a1b583ac77ea14"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-79"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2024-43800",
@@ -1553,7 +1678,11 @@
             "c1add54358556dde9887144379e7f0c13828c5219884ed038fddd93b6287bd3e"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-79"
+      ],
+      "incomplete": []
     }
   ],
   "jsonwebtoken-breaking": [
@@ -1562,94 +1691,16 @@
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
       "source": "commit-diff",
-      "functions": [
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "sign",
-          "file": "test/schema.tests.js",
-          "startLine": 13,
-          "endLine": 16,
-          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
-          "postFix": [
-            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
-            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 117,
-          "endLine": 121,
-          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 131,
-          "endLine": 133,
-          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 143,
-          "endLine": 145,
-          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 156,
-          "endLine": 160,
-          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 170,
-          "endLine": 174,
-          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        }
+      "functions": [],
+      "cweIds": [
+        "CWE-327"
+      ],
+      "incomplete": [
+        "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/rsaPssKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/validateAsymmetricKey.js: adds a JavaScript file",
+        "sign.js: changes code outside a named function",
+        "verify.js: changes code outside a named function"
       ]
     },
     {
@@ -1657,94 +1708,17 @@
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
       "source": "commit-diff",
-      "functions": [
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "sign",
-          "file": "test/schema.tests.js",
-          "startLine": 13,
-          "endLine": 16,
-          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
-          "postFix": [
-            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
-            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 117,
-          "endLine": 121,
-          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 131,
-          "endLine": 133,
-          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 143,
-          "endLine": 145,
-          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 156,
-          "endLine": 160,
-          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 170,
-          "endLine": 174,
-          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        }
+      "functions": [],
+      "cweIds": [
+        "CWE-287",
+        "CWE-347"
+      ],
+      "incomplete": [
+        "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/rsaPssKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/validateAsymmetricKey.js: adds a JavaScript file",
+        "sign.js: changes code outside a named function",
+        "verify.js: changes code outside a named function"
       ]
     },
     {
@@ -1752,94 +1726,17 @@
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
       "source": "commit-diff",
-      "functions": [
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "sign",
-          "file": "test/schema.tests.js",
-          "startLine": 13,
-          "endLine": 16,
-          "preFix": "a5a7c8e4e277e30f14a09d0cf1bf1150d8de85d14ec8026d08ccd45fcc685ede",
-          "postFix": [
-            "2ac7ef8f2d1aa0e5d709725f920e728c22f615e7157cc08175156560e72f1c69",
-            "bcef2727d026f474e328c591c17ee62d4a6dde1d1a9bbb221f44caefca439b48"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 117,
-          "endLine": 121,
-          "preFix": "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 131,
-          "endLine": 133,
-          "preFix": "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 143,
-          "endLine": 145,
-          "preFix": "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 156,
-          "endLine": 160,
-          "preFix": "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        },
-        {
-          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
-          "name": "keyFunc",
-          "file": "test/verify.tests.js",
-          "startLine": 170,
-          "endLine": 174,
-          "preFix": "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-          "postFix": [
-            "1bdd2ae94581a5ef317b6e78f9d97d160c35b3b1fa559ca8cbb0059c116823db",
-            "4b000af6da384f7e62f1b9d3361858878c0e39924754bff0b3fdc2f8eaa96dc7",
-            "7340d808366ec63c4dc85640e81b256407f887b2c16672dc068d46fb774decfd",
-            "7b030a8e091e0e6398c6d78043c58170c2bdf7ba4bce3f16033b60c878d6ef3e",
-            "c4637f5cf94f66e2ab7dcd1c0dd19a7b25d58168f81b07a1acc9ae0e3d0c3a26"
-          ]
-        }
+      "functions": [],
+      "cweIds": [
+        "CWE-287",
+        "CWE-1259"
+      ],
+      "incomplete": [
+        "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/rsaPssKeyDetailsSupported.js: adds a JavaScript file",
+        "lib/validateAsymmetricKey.js: adds a JavaScript file",
+        "sign.js: changes code outside a named function",
+        "verify.js: changes code outside a named function"
       ]
     }
   ],
@@ -1861,7 +1758,11 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-94"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-4800",
@@ -1880,7 +1781,11 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-94"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2020-28500",
@@ -1921,7 +1826,9 @@
             "543437fbb89e8178d3bf10b02e0b621a14e22506dc96e1cc16a0d1adbc8ad6e1"
           ]
         }
-      ]
+      ],
+      "cweIds": [],
+      "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
@@ -1951,7 +1858,11 @@
             "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     }
   ],
   "lodash-unreachable": [
@@ -1972,7 +1883,11 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-94"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-4800",
@@ -1991,7 +1906,11 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-94"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2020-28500",
@@ -2032,7 +1951,9 @@
             "543437fbb89e8178d3bf10b02e0b621a14e22506dc96e1cc16a0d1adbc8ad6e1"
           ]
         }
-      ]
+      ],
+      "cweIds": [],
+      "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
@@ -2062,7 +1983,11 @@
             "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     }
   ],
   "minimist-transitive": [
@@ -2116,7 +2041,11 @@
             "31d16b10d672e114760bec5b5c06b96e18e7ffdf9dd9ee4aaa5d9165b26fb42c"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2020-7598",
@@ -2157,7 +2086,11 @@
             "2c7d0a012a3fabdc1aed19d8a220facbe0a5325ac88f35bed5d24c11a411240e"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     }
   ],
   "request-no-fix": [
@@ -2166,14 +2099,24 @@
       "package": "form-data",
       "installedVersion": "2.3.3",
       "source": "commit-diff",
-      "functions": []
+      "functions": [],
+      "cweIds": [
+        "CWE-330"
+      ],
+      "incomplete": [
+        "lib/form_data.js: changes code outside a named function"
+      ]
     },
     {
       "id": "CVE-2026-12143",
       "package": "form-data",
       "installedVersion": "2.3.3",
       "source": "commit-diff",
-      "functions": []
+      "functions": [],
+      "cweIds": [
+        "CWE-93"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2025-15284",
@@ -2401,6 +2344,12 @@
             "d53d097615cbc8395f0d7fb25d7cd0c6f259678d78883cb16f5f3861a8a465be"
           ]
         }
+      ],
+      "cweIds": [
+        "CWE-20"
+      ],
+      "incomplete": [
+        "lib/utils.js: changes code outside a named function"
       ]
     },
     {
@@ -2574,7 +2523,12 @@
             "c8a9b1918eb069dad07f3f4a7112d2c17f39b15ae990d464312f86d77a33e9e2"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-248",
+        "CWE-703"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2023-28155",
@@ -2603,40 +2557,13 @@
           "postFix": [
             "ef6833d83b514e682a5010f50210b188e7bc64e9a30eedc8f25d47b3d89da75a"
           ]
-        },
-        {
-          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
-          "name": "runTests",
-          "file": "tests/test-httpModule.js",
-          "startLine": 69,
-          "endLine": 98,
-          "preFix": "c3b9911fb40fb05b71406d3f2dd2f4af9604f4142ef75c95222a3b1c2fb0195f",
-          "postFix": [
-            "1a05fd83ed1532784982c48bbd5816b6eb8fba9c483a6a857a6a8ebb6183c412"
-          ]
-        },
-        {
-          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
-          "name": "doRedirect",
-          "file": "tests/test-redirect-complex.js",
-          "startLine": 65,
-          "endLine": 80,
-          "preFix": "fd7b9385b000da874b9aa14a6cc74b6a05bdbdd76823d2d69d03698e6c6abed5",
-          "postFix": [
-            "3a1bbdec7b24a80c39c4adb2e27e9535de83878d382c8c3a5c7876bf1212da07"
-          ]
-        },
-        {
-          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
-          "name": "addTests",
-          "file": "tests/test-tunnel.js",
-          "startLine": 129,
-          "endLine": 450,
-          "preFix": "8916d09c4e93d0908466460acc548613794f8755aee1de967d6c4eaa8ef817df",
-          "postFix": [
-            "3b0bb1b931496fbe3c9529d52732f97f051db352018a4cb957cd93515e35bff7"
-          ]
         }
+      ],
+      "cweIds": [
+        "CWE-918"
+      ],
+      "incomplete": [
+        "lib/redirect.js: changes code outside a named function"
       ]
     },
     {
@@ -2711,14 +2638,23 @@
             "c1c4eb4e318dcad1173d5f9b2261eef07f26072622c5d1fe11058bf9e5fdcfa2"
           ]
         }
-      ]
+      ],
+      "cweIds": [
+        "CWE-1321"
+      ],
+      "incomplete": []
     },
     {
       "id": "CVE-2026-41907",
       "package": "uuid",
       "installedVersion": "3.4.0",
       "source": "commit-diff",
-      "functions": []
+      "functions": [],
+      "cweIds": [
+        "CWE-787",
+        "CWE-823"
+      ],
+      "incomplete": []
     }
   ]
 }

@@ -100,7 +100,7 @@ Always read `status`. The `reachable` boolean is `false` for both `unreachable` 
 
 Use `unreachable` only when every relevant change in the fix was checked. The result is `inconclusive` if the fix changes code that cannot be checked, or if the vulnerability can have an effect without a function call. Examples are a malicious install script and an insecure default setting. Remove or replace malicious packages urgently.
 
-`ctpr check` does not detect all of these cases yet, so it can still report `unreachable` for them. See [issue #29](https://github.com/STojal/gsiProject3/issues/29).
+`ctpr check` applies this rule when Jelly finds no path. The result is `inconclusive`, with a `reason`, if `vf-extract` lists changes in `incomplete`, or if Trivy reports CWE-506 (malicious code) or CWE-1188 (insecure defaults). CWE data can be missing or wrong, so it only adds to the check of the fix. A path found by Jelly, or a function that the tests ran, still makes the result `reachable`.
 
 ## Phase 1 — Scan and extract vulnerable functions
 
@@ -143,6 +143,7 @@ Example entry from `ctpr-scan` (description shortened):
   "fixedVersions": ["4.17.21"],
   "description": "The lodash template function is affected.",
   "patchLinks": ["https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"],
+  "cweIds": ["CWE-94"],
   "installations": [
     {"path": "node_modules/lodash", "direct": true, "via": ["lodash"]}
   ]
@@ -158,6 +159,7 @@ Example output from `vf-extract`:
   "id": "CVE-2021-23337",
   "package": "lodash",
   "installedVersion": "4.17.20",
+  "cweIds": ["CWE-94"],
   "source": "commit-diff",
   "functions": [
     {
@@ -167,11 +169,14 @@ Example output from `vf-extract`:
       "startLine": 14796,
       "endLine": 14905
     }
-  ]
+  ],
+  "incomplete": []
 }
 ```
 
 The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. `fixedVersions` keeps every version listed by Trivy, and is empty when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
+
+`incomplete` lists the changes in the fix that a check of the functions would miss: JavaScript outside a named function, an added JavaScript file, or a `package.json` change to dependencies, entry points such as `main`, or install scripts. Some changes are not listed because they run no code: comments, a version number, and declarations or exports that only read values. Examples are the strings and regular expressions that the lodash fix adds, `var join = Array.prototype.join`, and `module.exports = {merge: merge}`. Test files are skipped, found by folders such as `test` and by names such as `test.js` and `*.test.js`. `incomplete` is only present when the functions come from a commit diff. `cweIds` repeats the CWE IDs from `ctpr-scan`.
 
 To load these settings from a file, copy `.env.example` to `.env`, edit it, and run `set -a; source ./.env; set +a` in Bash before running the pipeline.
 

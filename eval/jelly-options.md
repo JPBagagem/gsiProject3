@@ -21,7 +21,7 @@ uv run --locked --project vf-extract python eval/bench_jelly_options.py
 
 It took about 10 minutes and prints one table row per configuration. To test only some options, pass each set as one argument, for example `"--proto" "--max-indirections 2"`. `--approx` runs code from the app's dependencies, so do not use it on packages you do not trust.
 
-`eval/functions.json` holds the functions that `vf-extract` found for each app on 2026-12-19. The hashes for `--verify-code` were added on 2026-12-20, and this test does not use them. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
+`eval/functions.json` holds the functions that `vf-extract` found for each app on 2026-12-19. The hashes for `--verify-code` were added on 2026-12-20, and this test does not use them. On 2026-12-21 the extraction ran again, which added `cweIds` and `incomplete` and dropped the functions of test files. This test does not use them either. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
 
 ## Results
 

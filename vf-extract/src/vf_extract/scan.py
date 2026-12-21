@@ -27,6 +27,7 @@ def normalize(report: dict) -> list[dict]:
                 "fixedVersions": [],
                 "description": "",
                 "patchLinks": [],
+                "cweIds": [],
             })
             for fixed in (finding.get("FixedVersion") or "").split(","):
                 # Some advisories list the first fixed version as a range, such as ">=4.17.11".
@@ -34,6 +35,9 @@ def normalize(report: dict) -> list[dict]:
                 if fixed and fixed not in cve["fixedVersions"]:
                     cve["fixedVersions"].append(fixed)
             cve["description"] = cve["description"] or finding.get("Description") or ""
+            for cwe in finding.get("CweIDs") or []:
+                if cwe not in cve["cweIds"]:
+                    cve["cweIds"].append(cwe)
             refs = finding.get("References") or []
             # shortcut: recognize GitHub commit references, extend when other patch hosts are needed
             for link in refs:
