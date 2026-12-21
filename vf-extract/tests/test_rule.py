@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -8,9 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from vf_extract.check import cli
 from vf_extract.llm import run_llm
 
-from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, make_rule, safe_example, semgrep_matches
+from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, make_rule, rule_command, rule_groups, safe_example, semgrep_matches
 
 ROOT = Path(__file__).resolve().parents[2]
 LODASH = ROOT / "eval/apps/lodash-reachable"
@@ -224,6 +227,93 @@ class RunLlmTest(unittest.TestCase):
         with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "", "VF_EXTRACT_LLM_MODEL": ""}):
             with self.assertRaisesRegex(ValueError, "VF_EXTRACT_LLM_COMMAND"):
                 run_llm("hello")
+
+
+def decision(action, cves, package="pkg", version="1.0.0"):
+    return {"package": package, "installedVersion": version, "targetVersion": None, "cves": cves,
+            "status": "reachable", "action": action, "reason": "no-fixed-version"}
+
+
+def reach(cve, status, calls, package="pkg", version="1.0.0"):
+    return {"id": cve, "package": package, "installedVersion": version, "status": status, "entryCalls": calls}
+
+
+CALL = {"file": "dist/index.js", "line": 4, "callee": "request"}
+VALIDATED = {"rule": '{"rules": []}\n', "source": "template", "attempts": 1, "checks": PASSED,
+             "status": "validated", "reason": None}
+
+
+class RuleCommandTest(unittest.TestCase):
+    def test_groups_only_mitigate_and_reachable_cves(self):
+        other = {"file": "dist/other.js", "line": 9, "callee": "other"}
+        decisions = [decision("mitigate", ["A", "B"]), decision("upgrade", ["C"], package="up")]
+        reachability = [reach("A", "reachable", [CALL, {"file": "dist/index.js", "line": 1, "callee": None}]),
+                        reach("B", "inconclusive", [other]), reach("C", "reachable", [other], package="up")]
+        group, = rule_groups(decisions, reachability)
+        self.assertEqual((group["package"], group["installedVersion"], group["cves"]), ("pkg", "1.0.0", ["A"]))
+        self.assertEqual(group["callees"], ["request"])
+        self.assertIn(CALL, group["entryCalls"])
+        self.assertNotIn(other, group["entryCalls"])
+
+    def test_no_entry_call_fails_without_the_llm_or_a_file(self):
+        decisions = [decision("mitigate", ["A"])]
+        reachability = [reach("A", "reachable", [{"file": "dist/index.js", "line": 1, "callee": None}])]
+        with tempfile.TemporaryDirectory() as out, patch("vf_extract.rule.make_rule", side_effect=AssertionError):
+            results, ok = rule_command(LODASH, decisions, reachability, Path("dist"), Path(out) / "rules")
+            self.assertFalse((Path(out) / "rules").exists())
+        result, = results
+        self.assertFalse(ok)
+        self.assertEqual((result["status"], result["reason"], result["rule"], result["cves"]),
+                         ("failed", "no entry call", None, ["A"]))
+
+    def test_validated_rule_is_written_and_a_failed_one_is_not(self):
+        decisions = [decision("mitigate", ["A"]), decision("mitigate", ["B"], package="@scope/pkg")]
+        reachability = [reach("A", "reachable", [CALL]), reach("B", "reachable", [CALL], package="@scope/pkg")]
+        answers = iter([VALIDATED, {**VALIDATED, "status": "failed", "reason": "no luck"}])
+        with tempfile.TemporaryDirectory() as out, patch("vf_extract.rule.make_rule", side_effect=lambda *a, **k: next(answers)):
+            results, ok = rule_command(LODASH, decisions, reachability, Path("dist"), Path(out) / "rules")
+            self.assertEqual(sorted(p.name for p in (Path(out) / "rules").iterdir()), ["pkg-1.0.0.yml"])
+            self.assertEqual((Path(out) / "rules/pkg-1.0.0.yml").read_text(), VALIDATED["rule"])
+        self.assertFalse(ok)
+        self.assertEqual([r["status"] for r in results], ["validated", "failed"])
+        self.assertTrue(results[0]["rule"].endswith("pkg-1.0.0.yml"))
+        self.assertIsNone(results[1]["rule"])
+
+    def test_scoped_package_file_name_has_no_separator(self):
+        decisions = [decision("mitigate", ["A"], package="@scope/pkg")]
+        reachability = [reach("A", "reachable", [CALL], package="@scope/pkg")]
+        with tempfile.TemporaryDirectory() as out, patch("vf_extract.rule.make_rule", return_value=VALIDATED):
+            results, ok = rule_command(LODASH, decisions, reachability, Path("dist"), Path(out) / "rules")
+            self.assertEqual([p.name for p in (Path(out) / "rules").iterdir()], ["_scope_pkg-1.0.0.yml"])
+        self.assertTrue(ok)
+
+    def run_cli(self, make_rule_effect):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "decisions.json").write_text(json.dumps([decision("mitigate", ["A"])]))
+            (root / "reachability.json").write_text(json.dumps([reach("A", "reachable", [CALL])]))
+            argv = ["ctpr", "rule", str(LODASH), "--decisions", str(root / "decisions.json"),
+                    "--reachability", str(root / "reachability.json"), "--rules-out", str(root / "rules")]
+            out, err = io.StringIO(), io.StringIO()
+            with patch("sys.argv", argv), patch("vf_extract.rule.make_rule", **make_rule_effect), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = cli()
+        return code, out.getvalue(), err.getvalue()
+
+    def test_cli_prints_the_results_and_exits_0_when_all_validated(self):
+        code, out, err = self.run_cli({"return_value": VALIDATED})
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)[0]["status"], "validated")
+
+    def test_cli_exits_1_when_a_group_failed(self):
+        code, out, err = self.run_cli({"return_value": {**VALIDATED, "status": "failed", "reason": "no luck"}})
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(out)[0]["reason"], "no luck")
+
+    def test_cli_reports_missing_semgrep_in_one_line(self):
+        code, out, err = self.run_cli({"side_effect": SemgrepNotFound("Install semgrep to run ctpr rule")})
+        self.assertEqual(code, 1)
+        self.assertEqual(err.strip(), "ctpr rule failed: Install semgrep to run ctpr rule")
 
 
 if __name__ == "__main__":

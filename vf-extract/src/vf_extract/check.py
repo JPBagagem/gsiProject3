@@ -14,6 +14,7 @@ from vf_extract.calls import callee_at
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.decide import decide
+from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.dynamic import executed_functions, v8_range
 
@@ -361,9 +362,21 @@ def cli() -> int:
     upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
     upgrade.add_argument("app", type=Path)
     upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
+    rule.add_argument("app", type=Path)
+    rule.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    rule.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    rule.add_argument("--rules-out", type=Path, default=Path("rules"),
+                      help="Folder for the validated rules (default: rules)")
     args = parser.parse_args()
+    succeeded = True
     try:
-        if args.command == "upgrade":
+        if args.command == "rule":
+            results, succeeded = rule_command(
+                args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                      for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
+        elif args.command == "upgrade":
             results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
         elif args.command == "decide":
             results, deferred = decide(*(json.loads(path.read_text(encoding="utf-8"))
@@ -376,8 +389,9 @@ def cli() -> int:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
             results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic)
         print(json.dumps(results, indent=2))
-        return 0
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return 0 if succeeded else 1
+    except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,
+            AttributeError) as error:
         print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1
 

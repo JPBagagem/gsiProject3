@@ -195,3 +195,44 @@ def make_rule(package: str, cve_ids: list[str], callees: list, app: Path, entry:
         reason = checks["reason"] or "The rule failed a check"
     return {"rule": rule, "source": source, "attempts": MAX_ATTEMPTS, "checks": checks,
             "status": "failed", "reason": reason}
+
+
+def rule_groups(decisions: list, reachability: list) -> list[dict]:
+    """The groups that ctpr decide chose to mitigate, with the entry calls of their reachable CVEs."""
+    found = {(r["id"], r["package"], r["installedVersion"]): r for r in reachability}
+    groups = []
+    for decision in decisions:
+        if decision["action"] != "mitigate":
+            continue
+        key = (decision["package"], decision["installedVersion"])
+        rows = [found[(cve, *key)] for cve in decision["cves"]
+                if found.get((cve, *key), {}).get("status") == "reachable"]
+        calls = [call for row in rows for call in row.get("entryCalls", [])]
+        groups.append({
+            "package": key[0], "installedVersion": key[1], "cves": [row["id"] for row in rows],
+            "callees": sorted({call["callee"] for call in calls if call.get("callee")}),
+            "entryCalls": [dict(call) for call in {tuple(sorted(call.items())) for call in calls}],
+        })
+    return groups
+
+
+def rule_command(app: Path, decisions: list, reachability: list, entry: Path, rules_out: Path) -> tuple[list[dict], bool]:
+    """Make a rule for each group to mitigate. Returns the results and whether every rule was validated."""
+    if not isinstance(decisions, list) or not isinstance(reachability, list):
+        raise ValueError("Expected the JSON arrays of ctpr decide and ctpr check")
+    results = []
+    for group in rule_groups(decisions, reachability):
+        result = {"package": group["package"], "installedVersion": group["installedVersion"],
+                  "cves": group["cves"], "rule": None, "source": None, "attempts": 0, "checks": None}
+        if not group["callees"]:
+            results.append({**result, "status": "failed", "reason": "no entry call"})
+            continue
+        made = make_rule(group["package"], group["cves"], group["callees"], app, entry, group["entryCalls"])
+        if made["status"] == "validated":
+            # A rule that failed a check is not written, so Agent C cannot pick it up by mistake.
+            rules_out.mkdir(parents=True, exist_ok=True)
+            file = rules_out / (re.sub(r"[^A-Za-z0-9._-]", "_", f"{group['package']}-{group['installedVersion']}") + ".yml")
+            file.write_text(made["rule"], encoding="utf-8")
+            result["rule"] = str(file)
+        results.append({**result, **{k: made[k] for k in ("source", "attempts", "checks", "status", "reason")}})
+    return results, all(result["status"] == "validated" for result in results)
