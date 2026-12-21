@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from vf_extract.compat import run, usable_script
+from vf_extract.compat import run, step_command
 
 # Jest runs each file as `({"Object.<anonymous>":function(...){` + code + this, which moves every offset.
 JEST_SUFFIX = len("\n}});")
@@ -54,9 +54,9 @@ def read_coverage(app: Path, directory: Path) -> dict[str, set[tuple[int, int]]]
     return executed
 
 
-def executed_functions(app: Path) -> dict[str, set[tuple[int, int]]]:
+def executed_functions(app: Path, commands: dict | None = None) -> dict[str, set[tuple[int, int]]]:
     """Run the app's tests in a temporary copy and record the functions that they execute."""
-    if not usable_script(app, "test"):
+    if not (command := step_command(app, "tests", commands)):
         print("No dynamic evidence: the app has no test script", file=sys.stderr)
         return {}
     with tempfile.TemporaryDirectory(prefix="ctpr-dynamic-") as directory:
@@ -65,7 +65,7 @@ def executed_functions(app: Path) -> dict[str, set[tuple[int, int]]]:
         coverage = Path(directory).resolve() / "coverage"
         coverage.mkdir()
         shutil.copytree(app, copy, symlinks=True)
-        passed, output = run(["npm", "run", "test"], copy, {"NODE_V8_COVERAGE": str(coverage)})
+        passed, output = run(command, copy, {"NODE_V8_COVERAGE": str(coverage)})
         if not passed:
             # What ran before the failure did run, so it still counts.
             print(f"The tests failed, so dynamic evidence can be incomplete:\n{output}", file=sys.stderr)

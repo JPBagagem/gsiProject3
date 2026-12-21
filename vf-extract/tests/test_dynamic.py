@@ -28,7 +28,7 @@ exports.other = () => demo.untested()
 
 
 class DynamicTest(unittest.TestCase):
-    def check(self, test_script, *names):
+    def check(self, test_script, *names, commands=None):
         with TemporaryDirectory() as directory:
             app = Path(directory).resolve()
             package = app / "node_modules/demo"
@@ -48,7 +48,7 @@ class DynamicTest(unittest.TestCase):
                 "functions": [{"name": name, "file": "index.js"}],
             } for name in names]
             with redirect_stderr(StringIO()) as log:
-                results = check_findings(app, findings, Path("dist"), dynamic=True)
+                results = check_findings(app, findings, Path("dist"), dynamic=True, commands=commands)
             self.assertFalse((app / "written").exists(), "The tests must run in a copy")
             return {result["id"]: result for result in results}, log.getvalue()
 
@@ -79,6 +79,10 @@ class DynamicTest(unittest.TestCase):
         results, log = self.check(None, "both", "hidden")
         self.assertIn("no test script", log)
         self.assertEqual((results["both"]["evidence"], results["hidden"]["evidence"]), ("static", None))
+
+    def test_given_test_command_replaces_the_npm_script(self):
+        results, _ = self.check(None, "hidden", commands={"tests": "node test.js 0"})
+        self.assertEqual(results["hidden"]["evidence"], "dynamic")
 
     def test_functions_run_by_jest(self):
         # Jest wraps each file, and Jelly misses both functions. See issue #14.

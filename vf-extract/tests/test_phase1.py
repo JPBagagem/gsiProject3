@@ -4,10 +4,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
 from vf_extract.changed_fns import fingerprint, function_nodes
+from vf_extract.check import check_findings
 from vf_extract.extract import extract, parse_names
 from vf_extract.scan import add_installations, normalize
 
@@ -28,7 +31,7 @@ class PhaseOneTest(unittest.TestCase):
                 "lock = json.loads(Path('package-lock.json').read_text())\n"
                 "finding = {'VulnerabilityID': 'CVE-2021-23337', 'PkgName': 'lodash',\n"
                 "           'InstalledVersion': lock['packages']['node_modules/lodash']['version'],\n"
-                f"           'FixedVersion': '4.17.21', 'References': [{COMMIT!r}]}}\n"
+                f"           'FixedVersion': '4.17.21', 'CweIDs': ['CWE-94'], 'References': [{COMMIT!r}]}}\n"
                 "print(json.dumps({'SchemaVersion': 2, 'Results': [{'Vulnerabilities': [finding]}]}))\n"
             )
             trivy.chmod(0o755)
@@ -46,6 +49,7 @@ class PhaseOneTest(unittest.TestCase):
                         "fixedVersions": ["4.17.21"],
                         "description": "",
                         "patchLinks": [COMMIT],
+                        "cweIds": ["CWE-94"],
                         "installations": [
                             {"path": "node_modules/lodash", "direct": True, "via": ["lodash"]},
                         ],
@@ -97,6 +101,11 @@ class PhaseOneTest(unittest.TestCase):
         cve, = normalize(report)
         self.assertEqual(cve["fixedVersions"], [])
         self.assertEqual(cve["patchLinks"], [])
+        self.assertEqual(cve["cweIds"], [])
+        cve, = normalize({**report, "Results": [{"Vulnerabilities": [
+            {**item, "CweIDs": ["CWE-94"]}, {**item, "CweIDs": ["CWE-94", "CWE-506"]},
+        ]}]})
+        self.assertEqual(cve["cweIds"], ["CWE-94", "CWE-506"])
 
     def test_findings_without_a_cve_id_are_kept(self):
         item = {"VulnerabilityID": "GHSA-5p4m-2wfm-xmqj", "PkgName": "js-yaml", "InstalledVersion": "4.1.0"}
@@ -123,8 +132,10 @@ class PhaseOneTest(unittest.TestCase):
         }
         source = b"function template() {\noldCall();\n}\nfunction chunk() {}\n"
         fixed = source.replace(b"oldCall", b"newCall")
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read:
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read, \
+                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}) as release:
             report = extract({**cve, "patchLinks": [COMMIT]}, verify=True)
+        release.assert_called_once_with(Path.cwd(), "lodash", "4.17.20")
         self.assertIn("1" * 40, read.call_args.args[0])
         (_, _, before), = [item for item in function_nodes(source) if item[0] == "template"]
         (_, _, after), = [item for item in function_nodes(fixed) if item[0] == "template"]
@@ -132,8 +143,9 @@ class PhaseOneTest(unittest.TestCase):
             {"name": "template", "file": "lodash.js", "startLine": 1, "endLine": 3,
              "commit": COMMIT, "preFix": fingerprint(before), "postFix": [fingerprint(after)]}
         ])
-        # Without the flag, the fixed version is not downloaded.
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source]):
+        # Without the flag, the functions have no hashes.
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]), \
+                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}):
             function, = extract({**cve, "patchLinks": [COMMIT]})["functions"]
         self.assertEqual(function.keys(), {"commit", "name", "file", "startLine", "endLine"})
         with tempfile.TemporaryDirectory() as directory:
@@ -150,6 +162,122 @@ class PhaseOneTest(unittest.TestCase):
                 report = extract({**cve, "description": "The template function is affected."})
         self.assertEqual(report["source"], "llm")
         self.assertEqual(report["functions"], [{"name": "template"}])
+
+    def test_no_patch_link_and_no_llm_is_inconclusive(self):
+        cve = {"id": "CVE-2099-0001", "package": "lodash", "installedVersion": "4.17.20",
+               "description": "The template function is affected."}
+        with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "", "VF_EXTRACT_LLM_MODEL": ""}):
+            report = extract(cve)
+        self.assertEqual((report["source"], report["functions"]), (None, []))
+        self.assertIn("VF_EXTRACT_LLM_COMMAND", report["error"])
+        result, = check_findings(ROOT / "eval/apps/lodash-reachable", [report], Path("dist"))
+        self.assertEqual((result["status"], result["reason"]), ("inconclusive", report["error"]))
+        # A configured LLM that fails is still an error.
+        with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "false", "VF_EXTRACT_LLM_MODEL": ""}):
+            with self.assertRaises(subprocess.CalledProcessError):
+                extract(cve)
+
+    def test_changes_outside_named_functions_are_incomplete(self):
+        cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
+
+        def run(files, sources, published=None):
+            commit = {"parents": [{"sha": "2" * 40}], "files": files}
+            with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), *sources]), \
+                    patch("vf_extract.extract.release_files", return_value=published), redirect_stderr(StringIO()):
+                return extract(cve)
+
+        def apply(source, diff):
+            # Rebuild the fixed file from the old one and a diff that lists every changed hunk.
+            old, new, line = source.decode().splitlines(keepends=True), [], 0
+            for row in diff.splitlines():
+                if row.startswith("@@"):
+                    start = int(row.split()[1].split(",")[0][1:])
+                    new += old[line:start - 1]
+                    line = start - 1
+                elif row.startswith("+"):
+                    new.append(row[1:] + "\n")
+                elif row.startswith("-"):
+                    line += 1
+                elif row.startswith(" "):
+                    new.append(old[line])
+                    line += 1
+            return "".join(new + old[line:]).encode()
+
+        # The lodash fix for CVE-2021-23337 also adds constants and a test, which run no vulnerable code.
+        commit = json.loads((Path(__file__).parent / "fixtures/lodash-3469357.json").read_text(encoding="utf-8"))
+        package = ROOT / "eval/apps/lodash-reachable/node_modules/lodash"
+        source = (package / "lodash.js").read_bytes()
+        release = {path.relative_to(package).as_posix(): b"" for path in package.rglob("*.js")}
+        report = run(commit["files"], [source, apply(source, commit["files"][0]["patch"])], release)
+        self.assertEqual([function["name"] for function in report["functions"]], ["template"])
+        self.assertEqual(report["incomplete"], [])
+
+        old = b"var A = 'a';\nfunction f() {\nold();\n}\n"
+        cases = {
+            "top-level call": ("@@ -4,0 +5 @@\n+f();", old + b"f();\n", ["lib.js: changes code outside a named function"]),
+            "removed top-level code": ("@@ -1 +0,0 @@\n-var A = 'a';", old[13:], []),
+            "changed constant": ("@@ -1 +1 @@\n-var A = 'a';\n+var A = `b`;", old.replace(b"'a'", b"`b`"), []),
+            "computed value": ("@@ -1 +1 @@\n-var A = 'a';\n+var A = g();", old.replace(b"'a'", b"g()"),
+                               ["lib.js: changes code outside a named function"]),
+            "comment": ("@@ -4,0 +5 @@\n+// note", old + b"// note\n", []),
+            "alias and export": ("@@ -4,0 +5,2 @@\n+var join = Array.prototype.join;\n+module.exports = {f: f, join};",
+                                 old + b"var join = Array.prototype.join;\nmodule.exports = {f: f, join};\n", []),
+            "exported call": ("@@ -4,0 +5 @@\n+module.exports = f();", old + b"module.exports = f();\n",
+                              ["lib.js: changes code outside a named function"]),
+        }
+        for name, (diff, fixed, incomplete) in cases.items():
+            with self.subTest(case=name):
+                files = [{"filename": "lib.js", "status": "modified", "changes": 1, "patch": diff}]
+                self.assertEqual(run(files, [old, fixed], {"lib.js": b""})["incomplete"], incomplete)
+        files = [
+            {"filename": "lib/new.js", "status": "added", "changes": 1, "patch": "@@ -0,0 +1 @@\n+run();"},
+            {"filename": "package.json", "status": "modified", "changes": 1, "patch": "@@ -1 +1 @@\n-{}\n+{}"},
+            {"filename": "test/new.js", "status": "added", "changes": 1, "patch": "@@ -0,0 +1 @@\n+run();"},
+            {"filename": "lib.test.js", "status": "modified", "changes": 1, "patch": "@@ -1 +1 @@\n-a();\n+b();"},
+            {"filename": "test.js", "status": "modified", "changes": 1, "patch": "@@ -1 +1 @@\n-a();\n+b();"},
+        ]
+        manifest = {"version": "1.0.0", "scripts": {"test": "a"}, "dependencies": {"x": "1"}}
+        for changed, incomplete in (
+            ({"version": "1.0.1", "scripts": {"test": "b"}}, []),
+            ({"dependencies": {"x": "2"}}, ["package.json: changes dependencies, entry points or install scripts"]),
+            ({"scripts": {"test": "a", "postinstall": "node x"}},
+             ["package.json: changes dependencies, entry points or install scripts"]),
+        ):
+            with self.subTest(manifest=changed):
+                sources = [json.dumps(manifest).encode(), json.dumps({**manifest, **changed}).encode()]
+                self.assertEqual(run(files, sources)["incomplete"], ["lib/new.js: adds a JavaScript file", *incomplete])
+        # The LLM fallback has no diff to check, so it does not report the field.
+        with patch("vf_extract.extract.ask_llm", return_value="[]"):
+            self.assertNotIn("incomplete", extract({**cve, "patchLinks": [], "description": "x"}))
+
+    def test_the_published_package_tells_which_files_are_installed(self):
+        cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
+        old = b"var A = 'a';\nfunction f() {\nold();\n}\n"
+        constant = "@@ -1 +0,0 @@\n-var A = 'a';"
+        files = [
+            # Not published and not named like a test: perhaps built into another file.
+            {"filename": "qa/check.js", "status": "modified", "changes": 1, "patch": constant},
+            # Published, so the folder name does not make it a test.
+            {"filename": "test/helper.js", "status": "modified", "changes": 1, "patch": "@@ -5 +4,0 @@\n-f();"},
+            {"filename": "test/other.js", "status": "modified", "changes": 1, "patch": "@@ -5 +4,0 @@\n-f();"},
+            # A monorepo publishes this file as lib.js.
+            {"filename": "packages/pkg/lib.js", "status": "modified", "changes": 1, "patch": constant},
+        ]
+        commit = json.dumps({"parents": [{"sha": "2" * 40}], "files": files})
+        for published, sources, incomplete, message in (
+            ({"lib.js": b"", "test/helper.js": b""}, [old, old + b"f();\n", old], [
+                "qa/check.js: is not in the published package, so it may be built into another file",
+                "test/helper.js: changes code outside a named function",
+            ], ""),
+            # Without the release, only the names tell the tests apart.
+            (None, [old, old], [], "Telling test files apart by their names only\n"),
+        ):
+            with self.subTest(published=published), \
+                    patch("vf_extract.extract.read_url", side_effect=[commit, *sources]), \
+                    patch("vf_extract.extract.release_files", return_value=published), \
+                    redirect_stderr(StringIO()) as stderr:
+                self.assertEqual(extract(cve)["incomplete"], incomplete)
+            self.assertEqual(stderr.getvalue(), message)
 
     def test_model_answers_are_read_as_declared_names(self):
         for answer, names in (
