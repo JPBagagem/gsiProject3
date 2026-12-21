@@ -66,13 +66,14 @@ class PlanTest(unittest.TestCase):
                          "path": ["dist/index.js:2", "node_modules/a/x.js:7 (vulnerable)"]}]
         compat = [{"package": "a", "installedVersion": "1.0.0", "targetVersion": "2.0.0", "changeType": "major",
                    "metrics": {"calleeStability": 0.5, "developmentEffort": 1, "missingCallees": ["x.js:old"],
-                               "reachableBodyStability": None},
+                               "reachableBodyStability": None, "callees": 2, "appCalls": 3, "reachableFunctions": 0},
                    "compatibility": {"status": "compatible", "build": "passed", "tests": "passed"}}]
         [pr] = plan([group("a", "upgrade")], PASSED, reachability, compat, {("a", "1.0.0"): "Fixed | things"})
         for text in ("build passed, tests passed",
                      "| CVE-2099-0001 | reachable | `dist/index.js:2`<br>`node_modules/a/x.js:7 (vulnerable)` |",
-                     "major change", "callee stability 0.5", "development effort 1 (missing: `x.js:old`)",
-                     "reachable body stability not measured", "compatible, build passed, tests passed",
+                     "major change", "callee stability 0.5 over 2 called functions",
+                     "development effort 1 of 3 calls (missing: `x.js:old`)",
+                     "reachable body stability none, no reachable function", "compatible, build passed, tests passed",
                      "<summary>Release notes</summary>", "Fixed | things"):
             self.assertIn(text, pr["body"])
         self.assertNotIn("Release notes", pr["summary"])
@@ -82,6 +83,20 @@ class PlanTest(unittest.TestCase):
                          "status": "inconclusive", "reason": None, "path": []}]
         [pr] = plan([group("a", "upgrade")], PASSED, reachability)
         self.assertIn("| CVE-2099-0001 | inconclusive | No call path found |", pr["body"])
+
+    def test_metrics_say_why_they_are_missing(self):
+        def risk(metrics):
+            compat = [{"package": "a", "installedVersion": "1.0.0", "targetVersion": "2.0.0", "changeType": "minor",
+                       "metrics": metrics, "compatibility": {}}]
+            return next(line for line in plan([group("a", "upgrade")], PASSED, [], compat)[0]["body"].splitlines()
+                        if "Risk metrics" in line)
+        unused = {"calleeStability": None, "developmentEffort": None, "reachableBodyStability": None,
+                  "callees": 0, "missingCallees": [], "appCalls": 0, "reachableFunctions": 0}
+        self.assertIn("none, because Jelly found no call from the app", risk(unused))
+        self.assertIn("not measured", risk(None))
+        indirect = {**unused, "reachableBodyStability": 0.9, "reachableFunctions": 10}
+        self.assertEqual(risk(indirect), "**Risk metrics** (1 is best for stability): callee stability and development"
+                         " effort: none, no direct call from the app, reachable body stability 0.9 over 10 reachable functions.")
 
     def test_unchecked_cve_and_missing_evidence_are_said(self):
         [pr] = plan([group("a", "mitigate")], PASSED)
@@ -154,10 +169,12 @@ class PublishTest(unittest.TestCase):
 
     def test_open_pr_is_not_duplicated(self):
         [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(
-            [{"number": 9, "url": "https://github.com/o/r/pull/9", "title": "other",
-              "headRefName": plan([group("a", "upgrade")], PASSED)[0]["branch"]}]))
+            [{"number": 9, "url": "https://github.com/o/r/pull/9", "title": "ctpr: remediate a@1.0.0 -> 2.0.0",
+              "headRefName": "ctpr/remediation-any"}]))
         self.assertEqual((result["status"], result["url"]), ("exists", "https://github.com/o/r/pull/9"))
         self.assertNotIn(["git", "commit"], [c[:2] for c in self.calls()])
+        self.assertIn(["gh", "api", "-X", "PATCH", "repos/{owner}/{repo}/issues/9", "-f", f"body={result['body']}"],
+                      self.calls())
 
     def test_open_ctpr_prs_are_limited(self):
         prs = [{"number": i, "url": f"u{i}", "title": f"ctpr: remediate other{i}@1.0.0 -> 2.0.0",
@@ -208,11 +225,23 @@ class PublishTest(unittest.TestCase):
             self.publish([group("a", "upgrade")], PASSED)
         self.assertEqual(self.calls()[-1], ["git", "switch", "main"])
 
+    def test_same_branch_with_another_title_is_replaced(self):
+        branch = plan([group("a", "upgrade")], PASSED)[0]["branch"]
+        prs = [{"number": 1, "url": "u1", "title": "ctpr: remediate a@1.0.0 -> 3.0.0", "headRefName": branch}]
+        [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(prs))
+        self.assertEqual((result["status"], result["branch"]), ("updated", branch))
+
     def test_pr_with_the_same_title_is_not_replaced(self):
         prs = [{"number": 3, "url": "u3", "title": "ctpr: remediate a@1.0.0 -> 2.0.0", "headRefName": "ctpr/remediation-x"}]
         [result] = self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(prs))
         self.assertEqual((result["status"], result["url"]), ("exists", "u3"))
         self.assertNotIn(["git", "push"], [c[:2] for c in self.calls()])
+
+    def test_unchanged_body_is_not_rewritten(self):
+        body = plan([group("a", "upgrade")], PASSED, notes={("a", "1.0.0"): "Notes"})[0]["body"]
+        prs = [{"number": 3, "url": "u3", "title": "ctpr: remediate a@1.0.0 -> 2.0.0", "headRefName": "ctpr/x", "body": body}]
+        self.publish([group("a", "upgrade")], PASSED, FAKE_PRS=json.dumps(prs))
+        self.assertNotIn(["gh", "api"], [c[:2] for c in self.calls()])
 
     def test_limit_must_be_a_positive_whole_number(self):
         for value in (0, "5", True):

@@ -59,20 +59,28 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
     text = [f"### `{describe(group)}`: {group['action']}", "", *rows]
     upgrade = next((c for c in compat if (c["package"], c["installedVersion"]) == key), None)
     if upgrade and upgrade.get("targetVersion"):
-        metrics = upgrade.get("metrics") or {}
-
-        def measured(name: str):
-            return "not measured" if metrics.get(name) is None else metrics[name]
-
-        missing = ", ".join(f"`{m}`" for m in metrics.get("missingCallees") or [])
+        metrics = upgrade.get("metrics")
+        if not metrics:
+            risk = ("**Risk metrics:** not measured, because the upgrade was not installed, the app failed before it,"
+                    " or Jelly could not analyze the app.")
+        elif not metrics["callees"] and not metrics["reachableFunctions"]:
+            risk = ("**Risk metrics:** none, because Jelly found no call from the app to this copy of the package"
+                    " and no function of it that the app can reach.")
+        else:
+            missing = ", ".join(f"`{m}`" for m in metrics["missingCallees"])
+            callers, reached = metrics["callees"], metrics["reachableFunctions"]
+            risk = ("**Risk metrics** (1 is best for stability): callee stability "
+                    + (f"{metrics['calleeStability']} over {callers} called functions, development effort "
+                       f"{metrics['developmentEffort']} of {metrics['appCalls']} calls"
+                       + (f" (missing: {missing})" if missing else "")
+                       if callers else "and development effort: none, no direct call from the app")
+                    + ", reachable body stability "
+                    + (f"{metrics['reachableBodyStability']} over {reached} reachable functions" if reached
+                       else "none, no reachable function") + ".")
         tested = upgrade.get("compatibility") or {}
         text += [
             "", f"**Upgrade:** {upgrade['changeType']} change.",
-            "**Risk metrics** (1 is best for stability):"
-            f" callee stability {measured('calleeStability')},"
-            f" development effort {measured('developmentEffort')}"
-            + (f" (missing: {missing})" if missing else "")
-            + f", reachable body stability {measured('reachableBodyStability')}.",
+            risk,
             f"**Tests of this upgrade alone:** {tested.get('status')}, build {tested.get('build')},"
             f" tests {tested.get('tests')}.",
         ]
@@ -215,10 +223,15 @@ def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
             results.append({**item, "status": "created", "url": url})
             continue
         prs = [pr for pr in json.loads(run("gh", "pr", "list", "--state", "open", "--limit", "1000",
-                                           "--json", "number,url,title,headRefName,labels") or "[]")
+                                           "--json", "number,url,title,headRefName,labels,body") or "[]")
                if pr["headRefName"].startswith("ctpr/")]
-        existing = [pr for pr in prs if item["branch"] == pr["headRefName"] or item["title"] == pr["title"]]
+        # Only the title names every target. A replaced PR keeps its old branch name, so the branch says nothing.
+        existing = [pr for pr in prs if item["title"] == pr["title"]]
         if existing:
+            if existing[0].get("body") != item["body"]:
+                # Same change, newer evidence, such as other metrics or release notes.
+                run("gh", "api", "-X", "PATCH", f"repos/{{owner}}/{{repo}}/issues/{existing[0]['number']}",
+                    "-f", f"body={item['body']}")
             results.append({**item, "status": "exists", "url": existing[0]["url"]})
             continue
         # A PR that fixes the same installed copy is out of date, so this remediation replaces it.
