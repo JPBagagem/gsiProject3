@@ -27,6 +27,10 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install Jelly
         run: npm ci
+      - name: Install Semgrep
+        run: |
+          uv tool install semgrep==1.190.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install, build and test the evaluation apps
         run: |
           for app in eval/apps/*/; do
