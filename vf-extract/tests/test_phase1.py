@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from vf_extract.changed_fns import fingerprint, function_nodes
+from vf_extract.check import check_findings
 from vf_extract.extract import extract, parse_names
 from vf_extract.scan import add_installations, normalize
 
@@ -161,6 +162,20 @@ class PhaseOneTest(unittest.TestCase):
                 report = extract({**cve, "description": "The template function is affected."})
         self.assertEqual(report["source"], "llm")
         self.assertEqual(report["functions"], [{"name": "template"}])
+
+    def test_no_patch_link_and_no_llm_is_inconclusive(self):
+        cve = {"id": "CVE-2099-0001", "package": "lodash", "installedVersion": "4.17.20",
+               "description": "The template function is affected."}
+        with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "", "VF_EXTRACT_LLM_MODEL": ""}):
+            report = extract(cve)
+        self.assertEqual((report["source"], report["functions"]), (None, []))
+        self.assertIn("VF_EXTRACT_LLM_COMMAND", report["error"])
+        result, = check_findings(ROOT / "eval/apps/lodash-reachable", [report], Path("dist"))
+        self.assertEqual((result["status"], result["reason"]), ("inconclusive", report["error"]))
+        # A configured LLM that fails is still an error.
+        with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "false", "VF_EXTRACT_LLM_MODEL": ""}):
+            with self.assertRaises(subprocess.CalledProcessError):
+                extract(cve)
 
     def test_changes_outside_named_functions_are_incomplete(self):
         cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
