@@ -12,8 +12,14 @@ from vf_extract.llm import run_llm
 CALLEE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*")
 
 
+# Compiled code calls an imported function as (0, x_1.default)(...), so that `this` is not x_1.
+SEQUENCE = re.compile(r"\(\s*0\s*,\s*(.+?)\s*\)")
+
+
 def usable(callees: list) -> list[str]:
-    return sorted({c for c in callees if isinstance(c, str) and CALLEE.fullmatch(c)})
+    """The callees a template can match, as plain names: `request`, `_.template` or `a.b.c`."""
+    names = {SEQUENCE.fullmatch(c)[1] if isinstance(c, str) and SEQUENCE.fullmatch(c) else c for c in callees}
+    return sorted(c for c in names if isinstance(c, str) and CALLEE.fullmatch(c))
 
 
 def imports_of(binding: str, package: str) -> list[dict]:
@@ -29,6 +35,9 @@ def imports_of(binding: str, package: str) -> list[dict]:
         f"let {binding} = require({quoted})",
         f"const {{..., {binding}, ...}} = require({quoted})",
     ]
+    # The code that tsc and Babel emit for default and namespace imports in CommonJS.
+    for helper in ("__importDefault", "__importStar", "_interopRequireDefault", "_interopRequireWildcard"):
+        forms += [f"const {binding} = {helper}(require({quoted}))", f"var {binding} = {helper}(require({quoted}))"]
     return [{"pattern-inside": f"{form}\n...\n"} for form in forms]
 
 
@@ -38,7 +47,11 @@ def build_template(package: str, callees: list) -> str:
     if not names:
         raise ValueError("no entry call that a template rule can match")
     patterns = [
-        {"patterns": [{"pattern": f"{name}(...)"}, {"pattern-either": imports_of(name.split(".")[0], package)}]}
+        {"patterns": [
+            {"pattern-either": [{"pattern": f"{name}(...)"}, {"pattern": f"new {name}(...)"},
+                                {"pattern": f"(0, {name})(...)"}]},
+            {"pattern-either": imports_of(name.split(".")[0], package)},
+        ]}
         for name in names
     ]
     rule = {
@@ -86,17 +99,25 @@ class SemgrepNotFound(SemgrepError):
     """Semgrep is not installed."""
 
 
-def semgrep_matches(rule: Path, target: Path) -> list[tuple[str, int]]:
-    """Run the rule on target and return (path relative to target, line) for each match."""
-    # Semgrep skips a folder named dist by default, so name every file. Named files are always scanned.
-    suffixes = {".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx"}
-    files = [target] if target.is_file() else sorted(
-        file for file in target.rglob("*")
-        if file.suffix in suffixes and file.is_file() and "node_modules" not in file.relative_to(target).parts)
+SOURCE_SUFFIXES = {".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx"}
+
+
+def source_files(target: Path) -> list[Path]:
+    """The JavaScript and TypeScript files of a file or folder, without node_modules."""
+    if target.is_file():
+        return [target]
+    return sorted(file for file in target.rglob("*") if file.suffix in SOURCE_SUFFIXES and file.is_file()
+                  and "node_modules" not in file.relative_to(target).parts)
+
+
+def scan(rule: Path, files: list[Path], root: Path) -> list[tuple[str, int]]:
+    """Run the rule on the files and return (path relative to root, line) for each match."""
     if not files:
         return []
+    # Semgrep skips a folder named dist by default, so name every file. Named files are always scanned.
+    # It also skips files over 1 MB without a word, which a bundle can be.
     command = ["semgrep", "--config", str(rule), "--json", "--metrics=off", "--quiet", "--disable-version-check",
-               "--no-git-ignore", *map(str, files)]
+               "--no-git-ignore", "--max-target-bytes=0", *map(str, files)]
     try:
         run = subprocess.run(command, capture_output=True, text=True, timeout=120)
     except FileNotFoundError:
@@ -109,32 +130,38 @@ def semgrep_matches(rule: Path, target: Path) -> list[tuple[str, int]]:
         except (ValueError, KeyError, TypeError):
             errors = []
         raise SemgrepError(" ".join(errors).strip() or run.stderr.strip() or f"semgrep exited with {run.returncode}")
-    root = target.resolve()
-    found = []
-    for result in json.loads(run.stdout)["results"]:
-        path = Path(result["path"]).resolve()
-        found.append((path.name if root.is_file() else path.relative_to(root).as_posix(), result["start"]["line"]))
-    return sorted(found)
+    base = root.resolve()
+    return sorted((Path(result["path"]).resolve().relative_to(base).as_posix(), result["start"]["line"])
+                  for result in json.loads(run.stdout)["results"])
+
+
+def semgrep_matches(rule: Path, target: Path) -> list[tuple[str, int]]:
+    """Run the rule on target and return (path relative to target, line) for each match."""
+    return scan(rule, source_files(target), target if target.is_dir() else target.parent)
 
 
 def check_rule(rule_text: str, app: Path, entry: Path, entry_calls: list[dict], package: str, callees: list) -> dict:
     """Check a rule: Semgrep accepts it, it hits every entry call that Jelly reported, it misses the safe example."""
     checks = {"valid": False, "jelly": "failed", "safeExample": "failed", "reason": None}
+    wanted = {(call["file"], call["line"]) for call in entry_calls if call.get("callee")}
     with tempfile.TemporaryDirectory(prefix="ctpr-rule-") as directory:
         rule = Path(directory) / "rule.yml"
         rule.write_text(rule_text, encoding="utf-8")
-        target = app / entry
+        # An entry call can be in any app file that Jelly reached, not only under the entry.
+        files = source_files(app / entry)
+        for file, _ in wanted:
+            path = (app / file).resolve()
+            if path.is_relative_to(app.resolve()) and path.is_file() and path not in files:
+                files.append(path)
         try:
-            found = semgrep_matches(rule, target)
+            found = set(scan(rule, files, app))
         except SemgrepNotFound:
             raise
         except SemgrepError as error:
-            checks["reason"] = f"Semgrep rejected the rule: {error}"
+            checks["reason"] = f"Semgrep failed on the rule: {error}"
             return checks
         checks["valid"] = True
-        hit = {(entry.as_posix() if target.is_file() else (entry / path).as_posix(), line) for path, line in found}
-        wanted = {(call["file"], call["line"]) for call in entry_calls if call.get("callee")}
-        missed = sorted(wanted - hit)
+        missed = sorted(wanted - found)
         if wanted and not missed:
             checks["jelly"] = "passed"
         else:
@@ -143,7 +170,13 @@ def check_rule(rule_text: str, app: Path, entry: Path, entry_calls: list[dict], 
         safe = Path(directory) / "safe"
         safe.mkdir()
         (safe / "safe.js").write_text(safe_example(package, callees), encoding="utf-8")
-        wrong = semgrep_matches(rule, safe)
+        try:
+            wrong = scan(rule, [safe / "safe.js"], safe)
+        except SemgrepNotFound:
+            raise
+        except SemgrepError as error:
+            checks["reason"] = checks["reason"] or f"Semgrep failed on the safe example: {error}"
+            return checks
         if wrong:
             checks["reason"] = checks["reason"] or "The rule matches the safe example at line " + ", ".join(
                 str(line) for _, line in wrong)
@@ -178,7 +211,7 @@ def repair_prompt(package: str, cve_ids: list[str], entry_calls: list[dict], rul
 def make_rule(package: str, cve_ids: list[str], callees: list, app: Path, entry: Path,
               entry_calls: list[dict], ask=run_llm) -> dict:
     """Build the template rule, and let the LLM repair it, at most MAX_ATTEMPTS times in all."""
-    rule, reason, checks, source = "", "", {}, "template"
+    rule, reason, checks, source, first = "", "", {}, "template", ""
     for attempt in range(1, MAX_ATTEMPTS + 1):
         source = "template" if attempt == 1 else "llm"
         try:
@@ -193,8 +226,10 @@ def make_rule(package: str, cve_ids: list[str], callees: list, app: Path, entry:
                 return {"rule": rule, "source": source, "attempts": attempt, "checks": checks,
                         "status": "validated", "reason": None}
         reason = checks["reason"] or "The rule failed a check"
-    return {"rule": rule, "source": source, "attempts": MAX_ATTEMPTS, "checks": checks,
-            "status": "failed", "reason": reason}
+        first = first or reason
+    # Without a working LLM the last reason is about the LLM, so keep the reason the template failed.
+    return {"rule": rule, "source": source, "attempts": MAX_ATTEMPTS, "checks": checks, "status": "failed",
+            "reason": reason if reason == first else f"{first}; {reason}"}
 
 
 def rule_groups(decisions: list, reachability: list) -> list[dict]:
@@ -224,15 +259,19 @@ def rule_command(app: Path, decisions: list, reachability: list, entry: Path, ru
     for group in rule_groups(decisions, reachability):
         result = {"package": group["package"], "installedVersion": group["installedVersion"],
                   "cves": group["cves"], "rule": None, "source": None, "attempts": 0, "checks": None}
+        file = rules_out / (re.sub(r"[^A-Za-z0-9._-]", "_", f"{group['package']}-{group['installedVersion']}") + ".yml")
         if not group["callees"]:
+            file.unlink(missing_ok=True)
             results.append({**result, "status": "failed", "reason": "no entry call"})
             continue
         made = make_rule(group["package"], group["cves"], group["callees"], app, entry, group["entryCalls"])
         if made["status"] == "validated":
             # A rule that failed a check is not written, so Agent C cannot pick it up by mistake.
             rules_out.mkdir(parents=True, exist_ok=True)
-            file = rules_out / (re.sub(r"[^A-Za-z0-9._-]", "_", f"{group['package']}-{group['installedVersion']}") + ".yml")
             file.write_text(made["rule"], encoding="utf-8")
             result["rule"] = str(file)
+        else:
+            # A rule that an earlier run validated for this group is stale now.
+            file.unlink(missing_ok=True)
         results.append({**result, **{k: made[k] for k in ("source", "attempts", "checks", "status", "reason")}})
     return results, all(result["status"] == "validated" for result in results)

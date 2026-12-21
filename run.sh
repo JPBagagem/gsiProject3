@@ -16,7 +16,7 @@ tries one upgrade per package, and chooses an action for each package.
   --decisions-out FILE     One action per package and installed version (default: decisions.json)
   --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
   --rules-out DIR          Folder for the Semgrep rules of the CVEs to mitigate (default: rules)
-  --rules-result-out FILE  ctpr rule results, written when a CVE is to be mitigated (default: rules.json)
+  --rules-result-out FILE  ctpr rule results, an empty array when no CVE is to be mitigated (default: rules.json)
   --apply-upgrades         Also install the compatible upgrades in the checkout, then scan it again
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
   --rescan-out FILE        Scan after the upgrades, with --apply-upgrades (default: rescan.json)
@@ -253,6 +253,9 @@ if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
     cp -- "$stage/rules.json" "$rules_result_out"
     printf 'Semgrep rules: %s (results: %s)\n' "$rules_out" "$rules_result_out"
   fi
+else
+  # An empty result, so that a file from an earlier run does not sit next to these decisions.
+  printf '[]\n' > "$rules_result_out"
 fi
 
 if [[ -n "$apply" ]]; then

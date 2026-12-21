@@ -79,6 +79,22 @@ class TemplateTest(unittest.TestCase):
         source = 'import _ from "lodash";\n_.template("x");\n_.merge({}, {});\n_.chunk([], 2);\n'
         self.assertEqual(matches(rule, {"a.js": source}), [("a.js", 2), ("a.js", 3)])
 
+    def test_new_expression(self):
+        rule = build_template("p", ["Foo"])
+        self.assertEqual(matches(rule, {"a.js": 'import Foo from "p";\nnew Foo(1);\n'}), [("a.js", 2)])
+
+    def test_compiled_commonjs_interop_and_sequence_callee(self):
+        rule = build_template("request", ["(0, request_1.default)"])
+        source = 'const request_1 = __importDefault(require("request"));\n(0, request_1.default)(url, cb);\n'
+        self.assertEqual(matches(rule, {"a.js": source}), [("a.js", 2)])
+        babel = 'var _request = _interopRequireDefault(require("request"));\n(0, _request.default)(url);\n'
+        self.assertEqual(matches(build_template("request", ["(0, _request.default)"]), {"b.js": babel}), [("b.js", 2)])
+
+    def test_sequence_callee_does_not_match_another_package(self):
+        rule = build_template("request", ["(0, request_1.default)"])
+        source = 'const request_1 = __importDefault(require("other"));\n(0, request_1.default)(url);\n'
+        self.assertEqual(matches(rule, {"a.js": source}), [])
+
     def test_ignores_local_function_without_import(self):
         rule = build_template("request", ["request"])
         self.assertEqual(matches(rule, {"a.js": "function request() {}\nrequest(u);\n"}), [])
@@ -139,6 +155,33 @@ class CheckRuleTest(unittest.TestCase):
         result = self.check("rules: [not a rule")
         self.assertEqual((result["valid"], result["jelly"], result["safeExample"]), (False, "failed", "failed"))
         self.assertTrue(result["reason"])
+
+    def test_file_over_one_megabyte_is_scanned(self):
+        rule = build_template("lodash", ["_.template"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "bundle.js").write_text('import _ from "lodash";\n_.template("x");\n/*' + " " * 1_300_000 + "*/\n")
+            (root / "rule.yml").write_text(rule)
+            self.assertEqual(semgrep_matches(root / "rule.yml", root), [("bundle.js", 2)])
+
+    def test_entry_call_in_a_file_outside_a_file_entry_is_checked(self):
+        rule = build_template("lodash", ["_.template"])
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory)
+            (app / "dist").mkdir()
+            (app / "dist/index.js").write_text('import "./lib.js";\n')
+            (app / "dist/lib.js").write_text('import _ from "lodash";\n_.template("x");\n')
+            call = {"file": "dist/lib.js", "line": 2, "callee": "_.template"}
+            result = check_rule(rule, app, Path("dist/index.js"), [call], "lodash", ["_.template"])
+        self.assertEqual((result["jelly"], result["safeExample"]), ("passed", "passed"))
+
+    def test_semgrep_failure_on_the_safe_example_fails_that_check_only(self):
+        rule = build_template("lodash", ["_.template"])
+        ok = [("dist/index.js", 2)]
+        with patch("vf_extract.rule.scan", side_effect=[ok, SemgrepError("timed out")]):
+            result = check_rule(rule, LODASH, Path("dist"), [LODASH_CALL], "lodash", ["_.template"])
+        self.assertEqual((result["valid"], result["jelly"], result["safeExample"]), (True, "passed", "failed"))
+        self.assertIn("timed out", result["reason"])
 
 
 class SemgrepMissingTest(unittest.TestCase):
@@ -207,6 +250,11 @@ class MakeRuleTest(unittest.TestCase):
         result, _, _ = self.make([MISSED], errors)
         self.assertEqual((result["attempts"], result["status"]), (3, "failed"))
         self.assertIn("timed out", result["reason"])
+
+    def test_final_reason_keeps_why_the_template_failed(self):
+        result, _, _ = self.make([MISSED], [ValueError("set VF_EXTRACT_LLM_COMMAND to repair a Semgrep rule")] * 2)
+        self.assertIn(MISSED["reason"], result["reason"])
+        self.assertIn("set VF_EXTRACT_LLM_COMMAND", result["reason"])
 
     def test_no_usable_callee_goes_straight_to_the_llm(self):
         result, prompts, _ = self.make([PASSED], ["rules: from llm\n"], callees=(None,))
@@ -278,6 +326,19 @@ class RuleCommandTest(unittest.TestCase):
         self.assertEqual([r["status"] for r in results], ["validated", "failed"])
         self.assertTrue(results[0]["rule"].endswith("pkg-1.0.0.yml"))
         self.assertIsNone(results[1]["rule"])
+
+    def test_failed_group_removes_its_stale_rule_file(self):
+        decisions = [decision("mitigate", ["A"])]
+        reachability = [reach("A", "reachable", [CALL])]
+        with tempfile.TemporaryDirectory() as out:
+            rules = Path(out) / "rules"
+            rules.mkdir()
+            (rules / "pkg-1.0.0.yml").write_text("old rule")
+            (rules / "keep.yml").write_text("not ours")
+            failed = {**VALIDATED, "status": "failed", "reason": "no luck"}
+            with patch("vf_extract.rule.make_rule", return_value=failed):
+                rule_command(LODASH, decisions, reachability, Path("dist"), rules)
+            self.assertEqual(sorted(p.name for p in rules.iterdir()), ["keep.yml"])
 
     def test_scoped_package_file_name_has_no_separator(self):
         decisions = [decision("mitigate", ["A"], package="@scope/pkg")]
