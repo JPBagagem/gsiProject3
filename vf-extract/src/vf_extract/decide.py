@@ -1,5 +1,7 @@
 """Choose one action per upgrade group from the ctpr check and ctpr compat results."""
 
+from vf_extract.halted import estimate, release_dates
+
 # The README's reachability rule, for a group whose upgrade is breaking or that has no fixed version.
 NOT_COMPATIBLE = {
     "breaking-upgrade": {"reachable": "migrate", "unreachable": "defer", "inconclusive": "manual-review"},
@@ -14,8 +16,11 @@ def group_status(statuses: list[str]) -> str:
     return "unreachable" if statuses and all(s == "unreachable" for s in statuses) else "inconclusive"
 
 
-def decide(reachability: list, compat: list) -> tuple[list[dict], list[dict]]:
-    """Return the decision for each group and the deferred-cves.json entries."""
+def decide(reachability: list, compat: list, releases=release_dates) -> tuple[list[dict], list[dict]]:
+    """Return the decision for each group and the deferred-cves.json entries.
+
+    releases(package) gives the package's release dates, for the halted estimate of groups with no fix.
+    """
     if not isinstance(reachability, list) or not isinstance(compat, list):
         raise ValueError("Expected the JSON arrays of ctpr check and ctpr compat")
     found = {(r["id"], r["package"], r["installedVersion"]): r["status"] for r in reachability}
@@ -38,9 +43,12 @@ def decide(reachability: list, compat: list) -> tuple[list[dict], list[dict]]:
             else:
                 kind = "breaking-upgrade" if version else "no-fixed-version"
                 action, reason = NOT_COMPATIBLE[kind][status], kind
+            # With no fix, a halted package will likely never get one, so it needs mitigation or replacement.
+            release = None if version else estimate(releases(package))
             decisions.append({
                 "package": package, "installedVersion": installed, "targetVersion": version,
                 "cves": ids, "status": status, "action": action, "reason": reason,
+                "release": release, "halted": bool(release and release["halted"]),
             })
             if action == "defer":
                 deferred += [{
