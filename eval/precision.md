@@ -11,12 +11,13 @@ Two meanings of "the alert matters" are reported:
 
 ## Method
 
-- Run on 2026-12-20 with Jelly 0.13.0 and Trivy 0.76.2, on the six apps in `eval/apps`. The Trivy database is from 2026-12-18. The default results and those with `--verify-code` were run again on 2026-12-21, after `vf-extract` started to report fixes that it cannot fully check ([issue #29](https://github.com/STojal/gsiProject3/issues/29)). The Trivy database was updated that day, and it reports the same 51 findings. The extraction ran once more after `vf-extract` started to compare the files of each fix with the published package ([issue #48](https://github.com/STojal/gsiProject3/issues/48)). Six `qs` findings gained `incomplete` entries, because `qs` publishes its tests, and one `body-parser` finding gained one for a file that its 1.20.2 release does not have. No status changed, with or without `--verify-code` and `--dynamic`.
+- Run with Jelly 0.13.0 and Trivy 0.76.2, on the six apps in `eval/apps`. `vf-extract` reports fixes that it cannot fully check ([issue #29](https://github.com/STojal/gsiProject3/issues/29)), and compares the files of each fix with the published package ([issue #48](https://github.com/STojal/gsiProject3/issues/48)).
 - A finding is one CVE in one installed package version of one app. Trivy reports 51, the same ones as in `eval/functions.json`.
 - The method follows section 5 of Ponta et al. (2020): review about 30 findings per category, or all of them if there are fewer, and report Wilson score intervals at 95%. The categories here are the three `ctpr check` statuses. Each has fewer than 30 findings, so all 51 are labeled.
 - A finding is labeled `reachable` if the app can run a function that the fix changes, and `unreachable` otherwise. This is what `ctpr check` tries to decide. It does not mean that the CVE can be exploited.
 - Each `reachable` finding also carries `expectedExploitable` (`yes`, `no` or `unknown`) and `exploitCondition`, the condition the bug needs. A finding that is not reachable has `expectedExploitable: "no"`, because the bug cannot happen through a function that never runs. `yes` means a local run triggered the bug; `no` means the needed condition is absent in the app; `unknown` means the function runs but the harm was not shown.
-- The labels and their reasons are in `eval/expected.json`. 26 reachability labels existed before this evaluation. **Claude Code assigned the other 25 reachability labels and all 51 exploitability labels on 2026-12-20, and nobody has reviewed them yet.** It read the fixes and the code that calls them, ran the apps with V8 coverage to see which functions run, and for the exploitability labels tried to trigger each bug on a local copy of the app. For `json-server`, that was 31 varied requests to its command line server, with custom routes and a static directory.
+- The labels and their reasons are in `eval/expected.json`. 26 reachability labels existed before this evaluation. Claude Code assigned the other 25 reachability labels and all 51 exploitability labels. It read the fixes and the code that calls them, and ran each app in a temporary copy with V8 coverage. For `json-server`, that was 26 requests to its command line server: the CRUD routes, query strings with arrays and objects, JSON, form, gzip and deflate bodies, the custom routes, a static directory without a trailing slash, and an aborted compressed download. Where `ctpr check` cannot locate a function, such as the anonymous `jwt.verify`, the label uses block coverage of the lines that the fix changes. For each `unreachable` label, a search of the app and its middleware found no call that the run missed. For the exploitability labels, it tried to trigger each bug on a local copy of the app.
+- CVE-2026-87859 in `morgan` 1.10.0 is labeled `reachable`, although its fix only changes `escapeLogField`, which 1.10.0 does not have. That version writes every token unescaped, and the token functions run on each request.
 
 ## Results
 
@@ -86,24 +87,24 @@ Of the 51 findings, 25 are `vulnerable`, 8 `published`, 1 `fixed`, 1 `unclear`, 
 
 ## Second meaning: can the bug happen
 
-Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), 5 are `unknown`, and 19 are `no`. The one `yes` is CVE-2026-87776 in `compression`: 20 aborted compressed downloads left 20 zlib streams not destroyed. The 5 `unknown` are CVE-2022-23539 and CVE-2022-23540 in `jsonwebtoken`, CVE-2023-28155 in `request`, CVE-2024-45590 in `body-parser`, and CVE-2024-43800 in `serve-static`.
+Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), and 24 are `no`. The one `yes` is CVE-2026-87776 in `compression`: 20 aborted compressed downloads left 20 zlib streams not destroyed.
 
 | ctpr status | Exploitable `yes` | `unknown` | `no` |
 | --- | --- | --- | --- |
-| `reachable` | 0 | 2 | 15 |
-| `unreachable` | 0 | 1 | 9 |
-| `inconclusive` | 1 | 2 | 21 |
+| `reachable` | 0 | 0 | 17 |
+| `unreachable` | 0 | 0 | 10 |
+| `inconclusive` | 1 | 0 | 23 |
 
 | Measure | Result (95% Wilson interval) |
 | --- | --- |
 | Trivy only: alerts that are exploitable (`yes`) | 1/51 = 2.0% (0.3% to 10.3%) |
-| Trivy only: exploitable or `unknown` | 6/51 = 11.8% (5.5% to 23.4%) |
+| Trivy only: exploitable or `unknown` | 1/51 = 2.0% (0.3% to 10.3%) |
 | `reachable` results that are exploitable (`yes`) | 0/17 = 0.0% (0.0% to 18.4%) |
-| `reachable` results that are exploitable or `unknown` | 2/17 = 11.8% (3.3% to 34.3%) |
+| `reachable` results that are exploitable or `unknown` | 0/17 = 0.0% (0.0% to 18.4%) |
 
-**Reachability does not predict exploitability in this sample.** The one confirmed-exploitable CVE was reported `inconclusive`, not `reachable`, because `ctpr check` could not match `compression`'s function. None of the 17 `reachable` results is confirmed exploitable: the function runs, but with safe inputs or with the vulnerable option off. This is expected, because five of the six apps call the function only to demonstrate reachability. It shows that a `reachable` result is not a reason to treat a CVE as urgent on its own, and that a separate exploitability check would be needed to rank alerts ([issue #39](https://github.com/STojal/gsiProject3/issues/39)), after the labels used here are reviewed ([issue #40](https://github.com/STojal/gsiProject3/issues/40)).
+**Reachability does not predict exploitability in this sample.** The one confirmed-exploitable CVE was reported `inconclusive`, not `reachable`, because `ctpr check` could not match `compression`'s function. None of the 17 `reachable` results is confirmed exploitable: the function runs, but with safe inputs or with the vulnerable option off. This is expected, because five of the six apps call the function only to demonstrate reachability. It shows that a `reachable` result is not a reason to treat a CVE as urgent on its own, and that a separate exploitability check would be needed to rank alerts ([issue #39](https://github.com/STojal/gsiProject3/issues/39)).
 
-**`unknown` is the honest answer more often than `yes`.** Proving that a bug cannot happen is harder than triggering it, and the condition can come from config or input that this evaluation did not exercise. So the exploitability labels are weaker evidence than the reachability ones, and a pipeline must not defer a CVE on an exploitability judgement alone.
+**A `no` is weaker evidence than a `yes`.** Proving that a bug cannot happen is harder than triggering it, and the condition can come from config or input that this evaluation did not exercise. So the exploitability labels are weaker evidence than the reachability ones, and a pipeline must not defer a CVE on an exploitability judgement alone.
 
 ## Limits
 

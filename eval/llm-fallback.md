@@ -6,7 +6,7 @@
 
 ## Method
 
-- **Model:** `claude-haiku-5-5`, through Claude Code 2.1.353, on 2026-12-20.
+- **Model:** `claude-haiku-5-5`, through Claude Code 2.1.353.
 - **Command:** it runs without tools, settings, hooks or project files, so the model only sees the prompt of `vf-extract`.
 
   ```sh
