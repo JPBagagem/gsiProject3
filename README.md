@@ -208,7 +208,7 @@ export VF_EXTRACT_LLM_COMMAND="claude -p --model claude-haiku-5-5 --safe-mode --
 
 **Advisories without a CVE ID are kept.** Trivy uses another ID, such as `GHSA-5p4m-2wfm-xmqj`, when an advisory has no CVE. The `id` field then holds that ID, and the later steps treat the finding like any other. Where this document says CVE, it includes these findings.
 
-**Development dependencies are left out.** Trivy skips npm packages that only `devDependencies` bring in, unless it runs with `--include-dev-deps`, and `ctpr-scan` does not pass that flag. Vulnerabilities in build and test tools are therefore not reported. Checked on 2026-12-20 with Trivy 0.76.2 on `json-server`: 31 findings by default and 102 with the flag. The other evaluation apps give the same findings either way.
+**Development dependencies are left out.** Trivy skips npm packages that only `devDependencies` bring in, unless it runs with `--include-dev-deps`, and `ctpr-scan` does not pass that flag. Vulnerabilities in build and test tools are therefore not reported. Checked with Trivy 0.76.2 on `json-server`: 31 findings by default and 102 with the flag. The other evaluation apps give the same findings either way.
 
 To see what is left out, run `trivy fs --include-dev-deps .` in the checkout.
 
@@ -322,11 +322,11 @@ Example projection of one result, which is `unreachable` without the flag:
 - Some executions are missed: in a process that a signal stops, in code that a bundler or another tool rewrites, and in functions that could not be located by a unique name.
 - With `--verify-code`, a result that the code comparison makes `inconclusive` stays so, and keeps its `evidence` and `executedFunctions`.
 
-The functions are recorded with the coverage built into Node.js (`NODE_V8_COVERAGE`), so the app needs no extra package. It was checked with the Node.js test runner and Jest. On 2026-12-20, one check of `json-server` took 29.0 s with the flag and 7.7 s without it (one run each).
+The functions are recorded with the coverage built into Node.js (`NODE_V8_COVERAGE`), so the app needs no extra package. It was checked with the Node.js test runner and Jest. One check of `json-server` took 29.0 s with the flag and 7.7 s without it (one run each).
 
 ### Time for one check
 
-One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine on 2026-12-19, with identical JSON output before and after:
+One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Time for the whole command, from one run each on the same machine, with identical JSON output before and after:
 
 | App | CVEs | One Jelly run per CVE | One Jelly run |
 | --- | --- | --- | --- |
@@ -334,7 +334,7 @@ One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Ti
 | `lodash-unreachable` | 4 | 9.6 s | 2.8 s |
 | `json-server` | 31 | 139.7 s | 7.6 s |
 
-`--verify-code` adds the download of some releases, once per package version. Median of three runs of `ctpr check` on 2026-12-20:
+`--verify-code` adds the download of some releases, once per package version. Median of three runs of `ctpr check`:
 
 | App | CVEs | Default | `--verify-code`, empty npm cache | `--verify-code`, releases in npm cache |
 | --- | --- | --- | --- | --- |
@@ -422,7 +422,7 @@ SemVer and the app's tests do not always reveal a breaking change. `metrics` add
 - A function is identified by its file and name. If the file is gone, the same name in any other file counts, except for `module.exports`. Functions without a name are left out of the first two metrics. For the third, one is unchanged if the same file has a nameless function with the same code. Comments and formatting do not count as changes.
 - Jelly can report calls that never happen, so `developmentEffort` can be too high. It can also miss calls. The metrics do not cover changed parameters, options or return values, or a removed file that the app loads by its path.
 
-The metrics add one Jelly run per app, and a comparison for each upgrade. On 2026-12-20, Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took about 4.5 minutes for the 15 upgrades of `json-server`, mostly to install and test them.
+The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took about 4.5 minutes for the 15 upgrades of `json-server`, mostly to install and test them.
 
 **Good values do not prove that an upgrade is safe.** In `jsonwebtoken-breaking`, every function that the app calls still exists, but version 9.0.0 rejects the app's small RSA key and the tests fail. Only `reachableBodyStability`, at 0.65, shows that much of the code changed. Low values do not prove a problem either: in `json-server`, `compression` has 0 because its only reachable function changed, and the tests pass.
 
@@ -438,7 +438,7 @@ The metrics add one Jelly run per app, and a comparison for each upgrade. On 202
 | `request-no-fix` | Direct dependency with no fixed version, and its vulnerable dependencies |
 | `json-server` | Real application: unmodified [json-server](https://github.com/typicode/json-server/tree/v0.17.4) v0.17.4 (MIT), with its own tests. Use `--entry lib` |
 
-`expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned on 2026-12-20. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
+`expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
 [The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, two of 9 are.
 

@@ -31,7 +31,7 @@ Without `--out`, it overwrites the files in `specs/auto`. Those four files are i
 
 ## Problems
 
-All examples come from running it on the apps in `eval/apps` on 2026-12-19.
+All examples come from running it on the apps in `eval/apps`.
 
 ### Wrong results
 
@@ -52,7 +52,7 @@ All examples come from running it on the apps in `eval/apps` on 2026-12-19.
 
 ## Bottlenecks
 
-Time per step on 2026-12-19, from one run each. The steps run one after the other.
+Time per step, from one run each. The steps run one after the other.
 
 `bench_audit.py` measures these times. With the apps' dependencies installed, run it from the repository's root:
 

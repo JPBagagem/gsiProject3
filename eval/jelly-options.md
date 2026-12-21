@@ -6,9 +6,9 @@
 
 ## Method
 
-- Tested on 2026-12-19 with Jelly 0.13.0 and Node.js 22.13.1, on an 8-thread Intel i7-1165G7 with 11 GB of memory.
+- Tested with Jelly 0.13.0 and Node.js 22.13.1, on an 8-thread Intel i7-1165G7 with 11 GB of memory.
 - Each configuration adds its options to the ones `ctpr check` already uses, and runs on the six apps in `eval/apps`.
-- Results are compared with `expectedStatus` in `eval/expected.json`: 19 CVEs were `reachable` and 7 were `unreachable`. The other 25 had no label and are not counted. They were labeled on 2026-12-20 for the [precision evaluation](precision.md), so a new run gives different counts.
+- Results are compared with `expectedStatus` in `eval/expected.json`: 19 CVEs were `reachable` and 7 were `unreachable`. The other 25 had no label and are not counted. They were labeled later for the [precision evaluation](precision.md), so a new run gives different counts.
 - Times cover the check only, without the scan or function extraction. Each is from one run, one app at a time, so small differences mean nothing. A second full run gave the same counts and similar times.
 
 ## Run it again
@@ -21,7 +21,7 @@ uv run --locked --project vf-extract python eval/bench_jelly_options.py
 
 It took about 10 minutes and prints one table row per configuration. To test only some options, pass each set as one argument, for example `"--proto" "--max-indirections 2"`. `--approx` runs code from the app's dependencies, so do not use it on packages you do not trust.
 
-`eval/functions.json` holds the functions that `vf-extract` found for each app on 2026-12-19. The hashes for `--verify-code` were added on 2026-12-20, and this test does not use them. On 2026-12-21 the extraction ran again, which added `cweIds` and `incomplete` and dropped the functions of test files. This test does not use them either. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
+`eval/functions.json` holds the functions that `vf-extract` found for each app. This test does not use their `--verify-code` hashes, `cweIds` or `incomplete`. They are saved because extraction for `json-server` exceeds GitHub's anonymous rate limit. Three of its CVEs have no patch link and stay `inconclusive`.
 
 ## Results
 
