@@ -627,7 +627,7 @@ uv run --locked --project vf-extract ctpr validate APP --decisions decisions.jso
 
 ## Run the pipeline daily
 
-The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. The test app is [`JPBagagem/ctpr-test`](https://github.com/JPBagagem/ctpr-test), with the workflow in `.github/workflows/daily.yml`. It checks out this repository's default branch and runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the app's default branch, and can start them late. To start a run by hand, run `gh workflow run daily.yml` in the app's repository.
+The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. The test app is [`JPBagagem/ctpr-test`](https://github.com/JPBagagem/ctpr-test), with the workflow in `.github/workflows/daily.yml`. It checks out this repository's `dev` branch and runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the app's default branch, and can start them late. To start a run by hand, run `gh workflow run daily.yml` in the app's repository.
 
 Set it up once:
 
