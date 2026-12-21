@@ -48,6 +48,11 @@ UNCONFIRMED = {
     "unclear": "The installed code does not clearly match the version before or after the fix",
     "modified": "The installed code differs from the published release of this version",
 }
+# The vulnerability can act without a call to any function, so an unreachable function proves nothing.
+NO_CALL_CWES = {
+    "CWE-506": "The package can contain malicious code (CWE-506), which can run without a call to the function",
+    "CWE-1188": "The vulnerability is an insecure default (CWE-1188), which can apply without a call to the function",
+}
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
     r"\s|Loading vulnerability|Analyzing module|Analyzed packages|Detected vulnerable|Call edges|Calls with"
@@ -250,6 +255,13 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
+def unchecked_reason(finding: dict) -> str | None:
+    """Say why no path to the functions does not make the finding unreachable, if a reason applies."""
+    if finding.get("incomplete"):
+        return "The fix also changes code that the function check does not cover: " + "; ".join(finding["incomplete"])
+    return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
+
+
 def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
@@ -298,7 +310,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
                 "vulnerableNodeFound": False, "path": [],
                 "targetFunction": None,
-                "reason": finding.get("error", "No unique installed function matched"),
+                "reason": finding.get("error") or unchecked_reason(finding) or "No unique installed function matched",
             })
             continue
         totals = {}
@@ -323,6 +335,8 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
         result.update(report, status=status, evidence=evidence)
+        if status != "reachable" and (reason := unchecked_reason(finding)):
+            result.update(status="inconclusive", reason=reason)
         if installed in UNCONFIRMED:
             # The path and the executed functions stay in the result as evidence for the manual review.
             result.update(reachable=False, status="inconclusive", reason=UNCONFIRMED[installed])

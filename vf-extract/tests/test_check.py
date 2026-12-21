@@ -32,6 +32,33 @@ class CheckTest(unittest.TestCase):
                 self.assertFalse(unresolved["reachable"])
                 self.assertEqual(unresolved["status"], "inconclusive")
 
+    def test_unchecked_changes_make_no_path_inconclusive(self):
+        template = {"id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20",
+                    "functions": [{"name": "template", "file": "lodash.js"}]}
+        cases = {
+            "complete": ({"incomplete": [], "cweIds": ["CWE-94"]}, None),
+            "incomplete": ({"incomplete": ["lodash.js: changes code outside a named function"]}, "lodash.js: changes"),
+            "malicious": ({"cweIds": ["CWE-506"]}, "CWE-506"),
+            "insecure default": ({"cweIds": ["CWE-1188"]}, "CWE-1188"),
+        }
+        findings = [{**template, "id": name, **fields} for name, (fields, _) in cases.items()]
+        for app, path_found in (("lodash-reachable", True), ("lodash-unreachable", False)):
+            for result in check_findings(ROOT / "eval/apps" / app, findings, Path("dist")):
+                with self.subTest(app=app, case=result["id"]):
+                    reason = cases[result["id"]][1]
+                    if path_found or reason is None:
+                        # A path found by Jelly, and a complete check, keep their status.
+                        self.assertEqual(result["status"], "reachable" if path_found else "unreachable")
+                        self.assertNotIn("reason", result)
+                    else:
+                        self.assertEqual(result["status"], "inconclusive")
+                        self.assertIn(reason, result["reason"])
+        # Without a located function, the reason is the gap in the check, not the missing match.
+        result, = check_findings(ROOT / "eval/apps/lodash-unreachable",
+                                 [{**template, "functions": [], "cweIds": ["CWE-506"]}], Path("dist"))
+        self.assertEqual(result["status"], "inconclusive")
+        self.assertIn("CWE-506", result["reason"])
+
     def test_one_run_keeps_cves_apart(self):
         def finding(cve, *names):
             return {
