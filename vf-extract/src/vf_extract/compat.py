@@ -7,7 +7,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
+from functools import cache
 from pathlib import Path
 
 from vf_extract.metrics import upgrade_metrics
@@ -32,6 +34,30 @@ def version_key(version: str) -> tuple:
         for part in (match[4] or "").split(".") if part
     ]
     return *release, not prerelease, prerelease
+
+
+@cache
+def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
+    """Download the JavaScript files that the package published for a version, without installing it."""
+    try:
+        version_key(version)  # npm would also accept a URL or a folder here.
+        with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
+            # Run in the app, so that npm uses its registry settings.
+            subprocess.run(
+                ["npm", "pack", "--loglevel", "error", "--ignore-scripts", "--pack-destination", directory,
+                 "--", f"{package}@{version}"],
+                cwd=app, stdout=subprocess.DEVNULL, check=True, timeout=120,
+            )
+            archive, = Path(directory).iterdir()
+            with tarfile.open(archive) as tar:
+                return {
+                    # npm ignores the name of the top folder.
+                    member.name.partition("/")[2]: tar.extractfile(member).read()
+                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
+                }
+    except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
+        print(f"Cannot read the published {package}@{version}: {error}", file=sys.stderr)
+        return None
 
 
 def covers(version: str, fixes: list[str]) -> bool:

@@ -6,14 +6,12 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 from collections import Counter
-from functools import cache
 from pathlib import Path
 
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
-from vf_extract.compat import ROOT, check_upgrades, group_upgrades, version_key
+from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -143,30 +141,6 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "level": level,
         "levels": levels,
     }
-
-
-@cache
-def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
-    """Download the JavaScript files that the package published for a version, without installing it."""
-    try:
-        version_key(version)  # npm would also accept a URL or a folder here.
-        with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
-            # Run in the app, so that npm uses its registry settings.
-            subprocess.run(
-                ["npm", "pack", "--loglevel", "error", "--ignore-scripts", "--pack-destination", directory,
-                 "--", f"{package}@{version}"],
-                cwd=app, stdout=subprocess.DEVNULL, check=True, timeout=120,
-            )
-            archive, = Path(directory).iterdir()
-            with tarfile.open(archive) as tar:
-                return {
-                    # npm ignores the name of the top folder.
-                    member.name.partition("/")[2]: tar.extractfile(member).read()
-                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
-                }
-    except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
-        print(f"Cannot compare with the published {package}@{version}: {error}", file=sys.stderr)
-        return None
 
 
 def compare_versions(app: Path, package: str, version: str, matches: list[tuple[str, str, dict]]) -> str:
