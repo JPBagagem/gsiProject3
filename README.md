@@ -436,7 +436,9 @@ uv run --locked --project vf-extract ctpr decide \
     "cves": ["CVE-2022-23539", "CVE-2022-23540", "CVE-2022-23541"],
     "status": "inconclusive",
     "action": "manual-review",
-    "reason": "breaking-upgrade"
+    "reason": "breaking-upgrade",
+    "release": null,
+    "halted": false
   }
 ]
 ```
@@ -446,6 +448,14 @@ uv run --locked --project vf-extract ctpr decide \
 - A group is `reachable` if one of its CVEs is, and `unreachable` only if all of them are. Otherwise it is `inconclusive`. A CVE that `ctpr check` did not report counts as `inconclusive`.
 - CVEs that the target version does not fix form a separate group with `targetVersion: null`, decided as having no fixed version.
 - An upgrade with compatibility `no-tests` or `inconclusive` goes to `manual-review`, because nothing shows whether it is breaking.
+
+For a group with no fixed version, `release` estimates when the package will next be released, from its npm release dates (`npm view PKG time`). The method comes from Pashchenko et al. (2018), section 4.2. The expected date is the last release plus a weighted mean of the gaps between releases, where recent gaps count more (smoothing factor 0.6). With fewer than 3 releases, the gap is 3 months. `halted` is `true` when that date has passed. A halted package will probably never get a fix, so plan to mitigate or replace it, whatever its `action`. For `request`, the last release was on 2020-02-11 and the next was expected by 2021-01-30.
+
+```json
+"release": {"lastRelease": "2020-02-11", "expectedRelease": "2021-01-30", "halted": true}
+```
+
+`release` is `null` for groups that have a fix, or when the registry cannot be read. The estimate leans toward `halted`: a package with frequent releases is flagged after a short pause. Check the project before you replace it.
 
 
 ### Apply the compatible upgrades
