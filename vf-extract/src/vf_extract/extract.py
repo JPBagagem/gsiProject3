@@ -7,11 +7,14 @@ import re
 import shlex
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 from urllib.request import urlopen
 
-from vf_extract.changed_fns import fingerprint, function_nodes, old_hunk_lines, source_functions
+from vf_extract.changed_fns import (
+    changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
+)
+from vf_extract.compat import release_files
 from vf_extract.scan import GITHUB_COMMIT
 
 
@@ -20,7 +23,42 @@ def read_url(url: str) -> bytes:
         return response.read()
 
 
-def patch_functions(link: str, verify: bool = False) -> list[dict]:
+def is_test(path: str) -> bool:
+    """Guess from common folder and file names, for files that the published package cannot settle."""
+    file = PurePosixPath(path)
+    return bool({"test", "tests", "__tests__", "spec", "specs"} & {*file.parts[:-1], file.stem}) or re.search(
+        r"\.(test|spec)\.[cm]?js$", path
+    ) is not None
+
+
+# Changes to other fields, such as the version or the test script, do not change the installed code.
+RUNTIME_FIELDS = ("dependencies", "optionalDependencies", "peerDependencies", "bundleDependencies",
+                  "bundledDependencies", "main", "exports", "module", "browser", "bin", "type")
+INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
+
+
+def runtime_fields(manifest: bytes) -> object:
+    """Keep the package.json fields that change what is installed or what runs, without any call."""
+    try:
+        data = json.loads(manifest)
+        scripts = data.get("scripts") or {}
+        return {key: data.get(key) for key in RUNTIME_FIELDS} | {key: scripts.get(key) for key in INSTALL_SCRIPTS}
+    except (ValueError, AttributeError):
+        return manifest  # A file that is not valid JSON counts as changed.
+
+
+def is_published(path: str, published: dict[str, bytes]) -> bool:
+    """Tell whether a file of the repository is in the package, whose files can sit in a subfolder, as in a monorepo."""
+    # shortcut: a suffix can match the wrong file, which then gets checked rather than skipped
+    return any(path == file or path.endswith(f"/{file}") for file in published)
+
+
+def patch_functions(link: str, verify: bool = False, published: dict[str, bytes] | None = None
+                    ) -> tuple[list[dict], list[str]]:
+    """Return the changed named functions, and the changes that a check of those functions would miss.
+
+    `published` holds the JavaScript files of the installed release, or None if it could not be read.
+    """
     match = GITHUB_COMMIT.fullmatch(link)
     if match is None:
         raise ValueError(f"expected a GitHub commit URL: {link}")
@@ -32,18 +70,43 @@ def patch_functions(link: str, verify: bool = False) -> list[dict]:
         raise ValueError("expected a single-parent commit with fewer than 300 changed files")
     parent = commit["parents"][0]["sha"]
     functions = []
+    unchecked = []
     for file in commit["files"]:
         path = file.get("previous_filename", file["filename"])
-        if file["status"] == "added" or not path.endswith((".js", ".cjs", ".mjs")):
+        javascript = path.endswith((".js", ".cjs", ".mjs")) and not path.endswith(".min.js")
+        # A file added by the fix cannot be in the release from before it, so only its name can tell.
+        installed = javascript and published is not None and file["status"] != "added" and is_published(path, published)
+        if not installed and is_test(file["filename"]):
             continue
-        if path.endswith(".min.js"):
+        if PurePosixPath(file["filename"]).name == "package.json":
+            before = after = b"{}"
+            if file["status"] != "added":
+                before = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{parent}/{quote(path)}")
+            if file["status"] != "removed":
+                after = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{quote(file['filename'])}")
+            if runtime_fields(before) != runtime_fields(after):
+                unchecked.append(f"{file['filename']}: changes dependencies, entry points or install scripts")
             continue
+        if not javascript:
+            continue
+        if file["status"] == "added":
+            unchecked.append(f"{file['filename']}: adds a JavaScript file")
+            continue
+        if published is not None and not installed:
+            # Many packages publish built files, so the code of this one can still be installed elsewhere.
+            unchecked.append(f"{path}: is not in the published package, so it may be built into another file")
         if not file.get("patch") and not file.get("changes"):
             continue
         if not file.get("patch"):
             raise ValueError(f"GitHub did not return the diff for {path}")
         lines = old_hunk_lines(file["patch"])
+        removed, added = changed_lines(file["patch"])
         source = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{parent}/{quote(path)}")
+        fixed = None
+        if file["status"] != "removed" and (added or verify):
+            fixed = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{quote(file['filename'])}")
+        if lines_outside_functions(source, removed) or fixed and lines_outside_functions(fixed, added):
+            unchecked.append(f"{path}: changes code outside a named function")
         ranges = source_functions(source)
         candidates = set()
         for line in lines:
@@ -59,14 +122,11 @@ def patch_functions(link: str, verify: bool = False) -> list[dict]:
             (name, declaration.start_point.row + 1, declaration.end_point.row + 1): node
             for name, declaration, node in function_nodes(source)
         }
-        after = []
-        if file["status"] != "removed":
-            fixed = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{quote(file['filename'])}")
-            after = list(function_nodes(fixed))
+        after = list(function_nodes(fixed)) if fixed else []
         for function, key in zip(found, ordered):
             function["preFix"] = fingerprint(before[key])
             function["postFix"] = sorted({fingerprint(node) for name, _, node in after if name == key[0]})
-    return functions
+    return functions, unchecked
 
 
 def ask_llm(description: str) -> str:
@@ -115,18 +175,31 @@ def extract(cve: dict, verify: bool = False) -> dict:
     ):
         raise ValueError("expected a string description and a patchLinks array of strings")
 
-    functions = (
-        [{"commit": link, **function} for link in dict.fromkeys(links)
-         for function in patch_functions(link, verify)]
-        if links else [{"name": name} for name in parse_names(ask_llm(description))]
-    )
-    return {
+    cwes = cve.get("cweIds", [])
+    if not isinstance(cwes, list) or any(not isinstance(cwe, str) for cwe in cwes):
+        raise ValueError("expected a cweIds array of strings")
+
+    result = {
         "id": cve["id"],
         "package": cve["package"],
         "installedVersion": cve["installedVersion"],
+        "cweIds": cwes,
         "source": "commit-diff" if links else "llm",
-        "functions": functions,
+        "functions": [],
     }
+    if not links:
+        result["functions"] = [{"name": name} for name in parse_names(ask_llm(description))]
+        return result
+    result["incomplete"] = []
+    published = release_files(Path.cwd(), cve["package"], cve["installedVersion"])
+    if published is None:
+        print("Telling test files apart by their names only", file=sys.stderr)
+    for link in dict.fromkeys(links):
+        functions, unchecked = patch_functions(link, verify, published)
+        result["functions"] += [{"commit": link, **function} for function in functions]
+        result["incomplete"] += unchecked
+    result["incomplete"] = list(dict.fromkeys(result["incomplete"]))
+    return result
 
 
 def main() -> None:

@@ -3,22 +3,31 @@ set -euo pipefail
 
 usage() {
   cat <<'HELP'
-Usage: ./run-phase1.sh --checkout DIR [options]
+Usage: ./run.sh --checkout DIR [options]
 
-  --checkout DIR        Local checkout to scan
-  --cves-out FILE       Normalized vulnerabilities (default: cves.json)
-  --functions-out FILE  Function extraction results (default: functions.json)
-  --reachability-out FILE  Also run ctpr check and save its JSON results
-  --compat-out FILE     Also try one upgrade per package and save the results as JSON
-  --verify-code         Also compare the installed functions with the fix and the published release
-  --dynamic             Also run the app's tests, and count the functions they execute as reachable
-  --entry PATH          Jelly entry file or directory inside checkout (default: dist)
-  --llm-command CMD     Model CLI or wrapper that reads the prompt on stdin
-  --model NAME          Pass -m NAME to the model CLI (defaults to llm if unset)
-  -h, --help            Show this help
+Scans the checkout, extracts the vulnerable functions, checks their reachability,
+tries one upgrade per package, and chooses an action for each package.
+
+  --checkout DIR           Local checkout to scan, already built
+  --cves-out FILE          Normalized vulnerabilities (default: cves.json)
+  --functions-out FILE     Function extraction results (default: functions.json)
+  --reachability-out FILE  ctpr check results (default: reachability.json)
+  --compat-out FILE        ctpr compat results (default: compat.json)
+  --decisions-out FILE     One action per package and installed version (default: decisions.json)
+  --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
+  --apply-upgrades         Also install the compatible upgrades in the checkout, then scan it again
+  --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
+  --rescan-out FILE        Scan after the upgrades, with --apply-upgrades (default: rescan.json)
+  --verify-code            Also compare the installed functions with the fix and the published release
+  --dynamic                Also run the app's tests, and count the functions they execute as reachable
+  --entry PATH             Jelly entry file or directory inside checkout (default: dist)
+  --llm-command CMD        Model CLI or wrapper that reads the prompt on stdin
+  --model NAME             Pass -m NAME to the model CLI (defaults to llm if unset)
+  -h, --help               Show this help
 
 Output paths are relative to the current directory. Existing files are replaced.
 Missing tools are installed locally on Linux when needed.
+--apply-upgrades changes package.json, package-lock.json and node_modules in the checkout.
 HELP
 }
 
@@ -103,8 +112,13 @@ check_tool() {
 checkout=
 cves_out=cves.json
 functions_out=functions.json
-reachability_out=
-compat_out=
+reachability_out=reachability.json
+compat_out=compat.json
+decisions_out=decisions.json
+deferred_out=deferred-cves.json
+upgrades_out=upgrades.json
+rescan_out=rescan.json
+apply=
 entry=dist
 verify=()
 dynamic=()
@@ -113,7 +127,9 @@ while (($#)); do
     -h|--help) usage; exit 0 ;;
     --verify-code) verify=(--verify-code); shift ;;
     --dynamic) dynamic=(--dynamic); shift ;;
-    --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--entry|--llm-command|--model)
+    --apply-upgrades) apply=1; shift ;;
+    --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
+    --upgrades-out|--rescan-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -124,6 +140,10 @@ while (($#)); do
         --functions-out) functions_out=$2 ;;
         --reachability-out) reachability_out=$2 ;;
         --compat-out) compat_out=$2 ;;
+        --decisions-out) decisions_out=$2 ;;
+        --deferred-out) deferred_out=$2 ;;
+        --upgrades-out) upgrades_out=$2 ;;
+        --rescan-out) rescan_out=$2 ;;
         --entry) entry=$2 ;;
         --llm-command) export VF_EXTRACT_LLM_COMMAND="$2" ;;
         --model) export VF_EXTRACT_LLM_MODEL="$2" ;;
@@ -137,12 +157,9 @@ if [[ -z "$checkout" || ! -d "$checkout" ]]; then
   printf 'Pass an existing directory with --checkout.\n' >&2
   exit 2
 fi
-outputs=("$cves_out" "$functions_out")
-if [[ -n "$reachability_out" ]]; then
-  outputs+=("$reachability_out")
-fi
-if [[ -n "$compat_out" ]]; then
-  outputs+=("$compat_out")
+outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out")
+if [[ -n "$apply" ]]; then
+  outputs+=("$upgrades_out" "$rescan_out")
 fi
 checked=()
 for output in "${outputs[@]}"; do
@@ -168,23 +185,19 @@ export PATH="$tools_dir/bin:$tools_dir/node/bin:$HOME/.local/bin:$PATH"
 check_tool uv
 check_tool jq
 check_tool trivy
-if [[ -n "$reachability_out" || -n "$compat_out" ]]; then
-  if ! node -e 'process.exit(process.versions.node.split(".")[0] < 22 ? 1 : 0)' 2>/dev/null ||
-     ! npm --version >/dev/null 2>&1; then
-    install_tool node
-  fi
-  node --version >&2
-  npm --version >&2
-  jelly="$repo_dir/node_modules/.bin/jelly"
-  if ! "$jelly" --version >/dev/null 2>&1; then
-    npm ci --include=dev --prefix "$repo_dir"
-  fi
-  "$jelly" --version >&2
+if ! node -e 'process.exit(process.versions.node.split(".")[0] < 22 ? 1 : 0)' 2>/dev/null ||
+   ! npm --version >/dev/null 2>&1; then
+  install_tool node
 fi
-if [[ -n "$reachability_out" ]]; then
-  if [[ -f "$checkout/package-lock.json" && ! -d "$checkout/node_modules" ]]; then
-    npm ci --ignore-scripts --prefix "$checkout"
-  fi
+node --version >&2
+npm --version >&2
+jelly="$repo_dir/node_modules/.bin/jelly"
+if ! "$jelly" --version >/dev/null 2>&1; then
+  npm ci --include=dev --prefix "$repo_dir"
+fi
+"$jelly" --version >&2
+if [[ -f "$checkout/package-lock.json" && ! -d "$checkout/node_modules" ]]; then
+  npm ci --ignore-scripts --prefix "$checkout"
 fi
 run=(uv run --locked --project "$repo_dir/vf-extract")
 
@@ -208,14 +221,30 @@ done < "$stage/queue.jsonl"
 
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
-if [[ -n "$reachability_out" ]]; then
-  "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" > "$stage/reachability.json"
-  cp -- "$stage/reachability.json" "$reachability_out"
-  printf 'Reachability results: %s\n' "$reachability_out"
-fi
-if [[ -n "$compat_out" ]]; then
-  "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" > "$stage/compat.json"
-  cp -- "$stage/compat.json" "$compat_out"
-  printf 'Upgrade results: %s\n' "$compat_out"
+# Each step writes to the stage first, so a failed step does not leave a partial file.
+"${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" > "$stage/reachability.json"
+cp -- "$stage/reachability.json" "$reachability_out"
+printf 'Reachability results: %s\n' "$reachability_out"
+
+"${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" > "$stage/compat.json"
+cp -- "$stage/compat.json" "$compat_out"
+printf 'Upgrade results: %s\n' "$compat_out"
+
+"${run[@]}" ctpr decide --reachability "$reachability_out" --compat "$compat_out" \
+  --deferred-out "$stage/deferred.json" > "$stage/decisions.json"
+cp -- "$stage/decisions.json" "$decisions_out"
+cp -- "$stage/deferred.json" "$deferred_out"
+printf 'Decisions: %s\nDeferred CVEs: %s\n' "$decisions_out" "$deferred_out"
+
+if [[ -n "$apply" ]]; then
+  "${run[@]}" ctpr upgrade "$checkout" --decisions "$decisions_out" > "$stage/upgrades.json"
+  cp -- "$stage/upgrades.json" "$upgrades_out"
+  "${run[@]}" ctpr-scan "$checkout" > "$stage/rescan.json"
+  cp -- "$stage/rescan.json" "$rescan_out"
+  printf 'Applied upgrades: %s\nScan after the upgrades: %s (%s vulnerabilities)\n' \
+    "$upgrades_out" "$rescan_out" "$(jq length "$stage/rescan.json")"
+  if jq -e 'any(.status != "upgraded")' "$stage/upgrades.json" >/dev/null; then
+    failed=1
+  fi
 fi
 exit "$failed"

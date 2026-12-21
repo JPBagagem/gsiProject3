@@ -153,8 +153,8 @@
         ],
         "expectedStatus": "reachable",
         "ctprStatus": "inconclusive",
-        "expectedExploitable": "unknown",
-        "exploitCondition": "verify runs. The app signs with a 1024-bit RSA key, which is weak, but whether that counts as the insecure key type this CVE describes was not confirmed."
+        "expectedExploitable": "no",
+        "exploitCondition": "The bug needs a legacy key type, such as DSA, used with an RS algorithm. The app verifies with an RSA key and RS256, which the check added by the fix accepts. Its 1024-bit length is a separate check that version 9 adds when signing."
       },
       {
         "id": "CVE-2022-23540",
@@ -163,8 +163,8 @@
         ],
         "expectedStatus": "reachable",
         "ctprStatus": "inconclusive",
-        "expectedExploitable": "unknown",
-        "exploitCondition": "The app calls jwt.verify without an algorithms option, the condition this CVE needs, but the public-key-as-HMAC-secret confusion was not triggered here."
+        "expectedExploitable": "no",
+        "exploitCondition": "The app passes no algorithms option, but its key is a PEM public key, so 8.5.1 only allows RS, ES and PS algorithms. A local run rejected an unsigned alg none token (jwt signature is required) and an HS256 token signed with the public key (invalid algorithm)."
       },
       {
         "id": "CVE-2022-23541",
@@ -193,8 +193,8 @@
         "fixedVersions": [],
         "expectedStatus": "reachable",
         "ctprStatus": "reachable",
-        "expectedExploitable": "unknown",
-        "exploitCondition": "The Redirect path runs and the app follows redirects to any server, but this CVE is a bypass of SSRF mitigations and the app has no such mitigation to bypass."
+        "expectedExploitable": "no",
+        "exploitCondition": "The CVE lets a cross-protocol redirect bypass an SSRF mitigation, such as a restricted agent. The app has no such mitigation to bypass: it already fetches any URL it is given."
       }
     ],
     "reason": "Every request creates a Redirect object, and the app test follows a redirect. The package is deprecated and has no fixed version. Its vulnerable dependencies are listed separately."
@@ -373,8 +373,8 @@
         ],
         "expectedStatus": "reachable",
         "ctprStatus": "reachable",
-        "expectedExploitable": "unknown",
-        "exploitCondition": "The urlencoded parser runs, but the specific crafted payload was not tested against this app."
+        "expectedExploitable": "no",
+        "exploitCondition": "The vulnerable depth: Infinity is only in the extended parser, which uses qs. The app sets urlencoded({ extended: false }), which parses with querystring."
       },
       {
         "id": "CVE-2026-111181",
@@ -816,8 +816,8 @@
         ],
         "expectedStatus": "reachable",
         "ctprStatus": "unreachable",
-        "expectedExploitable": "unknown",
-        "exploitCondition": "A local run reached redirect for a directory without a trailing slash, but the redirect target is percent-encoded in the output and no code execution was shown."
+        "expectedExploitable": "no",
+        "exploitCondition": "The redirect link is built from the request path with a single leading slash, percent-encoded and HTML-escaped. A local run with paths such as /javascript:alert(1)//../docs and query strings with markup produced only relative, escaped links."
       }
     ],
     "reason": "A request for a static directory without a trailing slash runs redirect and the line that the fix changes, so the unreachable result from ctpr is wrong."

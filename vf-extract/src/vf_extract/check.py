@@ -6,14 +6,14 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 from collections import Counter
-from functools import cache
 from pathlib import Path
 
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
-from vf_extract.compat import ROOT, check_upgrades, group_upgrades, version_key
+from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
+from vf_extract.decide import decide
+from vf_extract.upgrade import apply_upgrades
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -47,6 +47,11 @@ UNCONFIRMED = {
     "fixed": "The installed code matches the version after the fix",
     "unclear": "The installed code does not clearly match the version before or after the fix",
     "modified": "The installed code differs from the published release of this version",
+}
+# The vulnerability can act without a call to any function, so an unreachable function proves nothing.
+NO_CALL_CWES = {
+    "CWE-506": "The package can contain malicious code (CWE-506), which can run without a call to the function",
+    "CWE-1188": "The vulnerability is an insecure default (CWE-1188), which can apply without a call to the function",
 }
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
@@ -140,30 +145,6 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
     }
 
 
-@cache
-def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
-    """Download the JavaScript files that the package published for a version, without installing it."""
-    try:
-        version_key(version)  # npm would also accept a URL or a folder here.
-        with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
-            # Run in the app, so that npm uses its registry settings.
-            subprocess.run(
-                ["npm", "pack", "--loglevel", "error", "--ignore-scripts", "--pack-destination", directory,
-                 "--", f"{package}@{version}"],
-                cwd=app, stdout=subprocess.DEVNULL, check=True, timeout=120,
-            )
-            archive, = Path(directory).iterdir()
-            with tarfile.open(archive) as tar:
-                return {
-                    # npm ignores the name of the top folder.
-                    member.name.partition("/")[2]: tar.extractfile(member).read()
-                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
-                }
-    except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
-        print(f"Cannot compare with the published {package}@{version}: {error}", file=sys.stderr)
-        return None
-
-
 def compare_versions(app: Path, package: str, version: str, matches: list[tuple[str, str, dict]]) -> str:
     """Compare installed functions with the fix, as in Ponta et al. (2020), section 2.2, then with the release."""
     if not matches:
@@ -250,6 +231,13 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
+def unchecked_reason(finding: dict) -> str | None:
+    """Say why no path to the functions does not make the finding unreachable, if a reason applies."""
+    if finding.get("incomplete"):
+        return "The fix also changes code that the function check does not cover: " + "; ".join(finding["incomplete"])
+    return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
+
+
 def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
@@ -298,7 +286,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
                 "vulnerableNodeFound": False, "path": [],
                 "targetFunction": None,
-                "reason": finding.get("error", "No unique installed function matched"),
+                "reason": finding.get("error") or unchecked_reason(finding) or "No unique installed function matched",
             })
             continue
         totals = {}
@@ -323,6 +311,8 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
         result.update(report, status=status, evidence=evidence)
+        if status != "reachable" and (reason := unchecked_reason(finding)):
+            result.update(status="inconclusive", reason=reason)
         if installed in UNCONFIRMED:
             # The path and the executed functions stay in the result as evidence for the manual review.
             result.update(reachable=False, status="inconclusive", reason=UNCONFIRMED[installed])
@@ -346,9 +336,23 @@ def cli() -> int:
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
     compat.add_argument("--entry", type=Path, default=Path("dist"),
                         help="App entry file or directory, for the risk metrics (default: dist)")
+    choose = commands.add_parser("decide", help="Choose one action per upgrade group and write deferred-cves.json")
+    choose.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    choose.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
+    choose.add_argument("--deferred-out", type=Path, default=Path("deferred-cves.json"),
+                        help="File for the deferred CVEs, replaced if it exists (default: deferred-cves.json)")
+    upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
+    upgrade.add_argument("app", type=Path)
+    upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     args = parser.parse_args()
     try:
-        if args.command == "compat":
+        if args.command == "upgrade":
+            results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
+        elif args.command == "decide":
+            results, deferred = decide(*(json.loads(path.read_text(encoding="utf-8"))
+                                         for path in (args.reachability, args.compat)))
+            args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
+        elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
             results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
         else:
