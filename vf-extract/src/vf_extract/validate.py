@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from vf_extract.compat import check_upgrades, group_upgrades, run, step_command
+from vf_extract.rule import rule_file, semgrep_matches
 from vf_extract.scan import scan
 
 ATTEMPTS = 3
@@ -30,7 +31,8 @@ def build_and_test(app: Path, folder: Path, commands: dict | None) -> dict:
     return result
 
 
-def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder: Path, commands: dict | None) -> dict:
+def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder: Path, commands: dict | None,
+            rules: Path) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     result = build_and_test(app, folder, commands)
     if result["build"] == "failed" or result["tests"] != "passed":
@@ -62,18 +64,24 @@ def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder:
         remaining = [c for c in left if c["package"] == group["package"] and c["id"] in group["cves"]]
         status = {c["id"]: statuses.get((c["id"], c["package"], c["installedVersion"]), "inconclusive")
                   for c in remaining}
-        checked.append({
-            "package": group["package"], "installedVersion": group["installedVersion"],
-            "action": group["action"], "cves": group["cves"],
-            "remaining": status, "passed": all(s == "unreachable" for s in status.values()),
-        })
+        passed = all(s == "unreachable" for s in status.values())
+        entry_result = {"package": group["package"], "installedVersion": group["installedVersion"],
+                        "action": group["action"], "cves": group["cves"], "remaining": status}
+        if group["action"] == "mitigate":
+            # The mitigated usage must be gone, whatever Jelly says. None: Agent A's rule is missing.
+            rule = rule_file(rules, group["package"], group["installedVersion"])
+            hits = [f"{file}:{line}" for file, line in semgrep_matches(rule, app)] if rule.is_file() else None
+            entry_result["semgrep"] = hits
+            passed = passed and hits == []
+        checked.append({**entry_result, "passed": passed})
     passed = all(g["passed"] for g in checked)
     reason = "Every CVE is fixed or unreachable" if passed else "Some CVEs are still reachable or not checked"
     return {**result, "passed": passed, "reason": reason, "groups": checked}
 
 
 def validate(app: Path, decisions: list, functions: list, out: Path,
-             entry: Path = Path("dist"), revise: str | None = None, commands: dict | None = None) -> dict:
+             entry: Path = Path("dist"), revise: str | None = None, commands: dict | None = None,
+             rules: Path = Path("rules")) -> dict:
     if not isinstance(decisions, list) or not isinstance(functions, list):
         raise ValueError("Expected the JSON arrays of ctpr decide and the extraction results")
     groups = [g for g in decisions if g["action"] in REMEDIATED]
@@ -82,7 +90,7 @@ def validate(app: Path, decisions: list, functions: list, out: Path,
     attempts = []
     for number in range(1, ATTEMPTS + 1):
         folder = out / f"attempt-{number}"
-        result = {"attempt": number, **attempt(app, groups, functions, entry, folder, commands), "logs": str(folder)}
+        result = {"attempt": number, **attempt(app, groups, functions, entry, folder, commands, rules), "logs": str(folder)}
         save(folder, "result.json", result)
         attempts.append(result)
         if result["passed"]:

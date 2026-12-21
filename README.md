@@ -86,7 +86,7 @@ flowchart TD
 
 A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
-`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). Also run `semgrep` when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, `medium-priority` if it was `reachable` but `ctpr exploit` found it not exploitable, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
+`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). `ctpr validate` also runs the Semgrep rule when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, `medium-priority` if it was `reachable` but `ctpr exploit` found it not exploitable, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
 
 ### Reachability rule
 
@@ -572,6 +572,17 @@ Each result has `status` `migrated` or `failed` (the install left a vulnerable c
 
 `affectedCalls` is empty when the break is not a removed function. In `jsonwebtoken-breaking`, version 9 rejects the app's 1024-bit key, so the agent only has `entryCalls` and the failing test output. In practice `ctpr check` reports that app as `inconclusive`, because the fix adds files and changes code outside named functions, so `ctpr decide` sends it to `manual-review`. The tests for Agent B force the `reachable` status, and a fake agent that raises the key size to 2048 bits passes `ctpr validate`.
 
+### Mitigate a CVE that has no fix
+
+`ctpr mitigate` is Agent C. For each group that `ctpr decide` marks `mitigate`, it runs the same kind of agent as Agent B (`VF_EXTRACT_AGENT_COMMAND`) on the app's source. The prompt holds the validated Semgrep rule of [`ctpr rule`](#generate-a-semgrep-rule-for-a-mitigation), the call paths and `entryCalls` of the reachable CVEs, and the failed attempt on a retry. The agent must stop using the package where the rule flags it, with Node.js built-ins or another installed package, or by removing the call. Guarding the arguments is not enough, because the rule flags the call and not its arguments. It must not edit `node_modules`, the lockfile, `package.json`, the compiled output or the tests.
+
+```sh
+uv run --locked --project vf-extract ctpr mitigate APP \
+  --decisions decisions.json --reachability reachability.json --rules rules
+```
+
+Each result has `status` `mitigated` or `failed`. A group with no validated rule in `--rules` fails without running the agent. The command exits with status 1 if a group failed. It does not build or test: `ctpr validate` does, and it runs the rule on the app (see below). `--retry` gives the agent the logs of the failed attempt in `CTPR_ATTEMPT_DIR`, so it works as `ctpr validate --revise`. `run.sh --apply-upgrades` runs it when a decision is `mitigate`, writes `mitigations.json` (`--mitigations-out`), and, like Agent B, needs an agent command. **The agent can write to the checkout and to anything your account can reach**, so run it on a checkout you can discard.
+
 ### Validate the remediations
 
 `ctpr validate` checks the groups whose `action` is `upgrade`, `migrate` or `mitigate`, after they were applied in the checkout. Each attempt:
@@ -580,8 +591,9 @@ Each result has `status` `migrated` or `failed` (the install left a vulnerable c
 2. Scans the checkout again with Trivy.
 3. Runs `ctpr check` on the group's CVEs that the scan still reports. Each one must now be `unreachable`. A CVE with no extraction result counts as `inconclusive`.
 4. Runs `ctpr compat` on the CVEs that are left and saves the result as evidence. It does not decide the result.
+5. For a `mitigate` group, runs the Semgrep rule of `ctpr rule` (from `--rules`, default `rules`) on the app's JavaScript and TypeScript files, without `node_modules`. It must report nothing. The group's `semgrep` lists the matches as `file:line`, and is `null` when the rule file is missing, which fails the group.
 
-An attempt passes when the build and tests pass and every CVE is fixed or `unreachable`. After a failed attempt, `--revise CMD` runs a shell command in the app, such as an agent that changes the code. `CTPR_ATTEMPT_DIR` gives it the failed attempt's folder. With no `--revise`, there is nothing to change, so the first failure ends the loop. There are at most three attempts, including the first.
+An attempt passes when the build and tests pass, every CVE is fixed or `unreachable`, and the rule of each `mitigate` group has no match. After a failed attempt, `--revise CMD` runs a shell command in the app, such as an agent that changes the code. `CTPR_ATTEMPT_DIR` gives it the failed attempt's folder. With no `--revise`, there is nothing to change, so the first failure ends the loop. There are at most three attempts, including the first.
 
 ```sh
 uv run --locked --project vf-extract ctpr validate eval/apps/minimist-transitive \
@@ -712,7 +724,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr validate` | Builds, tests, scans and checks the remediated app, with at most three attempts, and saves the logs of each one. |
 | `ctpr publish` | Opens a labeled PR for a validated remediation, or a `manual-review` Issue, without duplicates. |
 | `ctpr migrate` (Agent B) | Installs the fixed version of a breaking upgrade, then runs an agent that migrates the application code, given the call paths and the affected calls. |
-| Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
+| `ctpr mitigate` (Agent C) | Runs an agent that removes the vulnerable usage that Agent A's rule flags, when the CVE has no fix. |
 | Semgrep | Validates the generated rule, and runs it to check for vulnerable usage during validation. |
 | `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
 

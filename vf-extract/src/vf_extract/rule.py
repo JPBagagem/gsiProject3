@@ -237,6 +237,11 @@ def rule_groups(decisions: list, reachability: list) -> list[dict]:
     return groups
 
 
+def rule_file(rules: Path, package: str, version: str) -> Path:
+    """Where `ctpr rule` writes the validated rule of a group."""
+    return rules / (re.sub(r"[^A-Za-z0-9._-]", "_", f"{package}-{version}") + ".yml")
+
+
 def rule_command(app: Path, decisions: list, reachability: list, entry: Path, rules_out: Path) -> tuple[list[dict], bool]:
     """Make a rule for each group to mitigate. Returns the results and whether every rule was validated."""
     if not isinstance(decisions, list) or not isinstance(reachability, list):
@@ -245,7 +250,7 @@ def rule_command(app: Path, decisions: list, reachability: list, entry: Path, ru
     for group in rule_groups(decisions, reachability):
         result = {"package": group["package"], "installedVersion": group["installedVersion"],
                   "cves": group["cves"], "rule": None, "source": None, "attempts": 0, "checks": None}
-        file = rules_out / (re.sub(r"[^A-Za-z0-9._-]", "_", f"{group['package']}-{group['installedVersion']}") + ".yml")
+        file = rule_file(rules_out, group["package"], group["installedVersion"])
         if not group["callees"]:
             file.unlink(missing_ok=True)
             results.append({**result, "status": "failed", "reason": "no entry call"})

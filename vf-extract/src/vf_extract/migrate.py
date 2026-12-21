@@ -58,6 +58,18 @@ def read_logs(folder: Path) -> dict:
             for name in LOGS if (folder / name).is_file()}
 
 
+def run_agent(command: list[str], prompt: str, app: Path) -> str | None:
+    """Run the agent in the app. Returns why it failed, or None."""
+    try:
+        run = subprocess.run(command, input=prompt, cwd=app, text=True, errors="replace", timeout=TIMEOUT,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    except (OSError, subprocess.SubprocessError) as error:
+        return f"The agent failed: {error}"
+    if run.returncode:
+        return f"The agent exited with {run.returncode}: " + "\n".join(run.stdout.strip().splitlines()[-20:])
+    return None
+
+
 def migrate(app: Path, decisions: list, compat: list, reachability: list, attempt: Path | None = None) -> list[dict]:
     """Install each target for the groups to migrate and run the agent. With `attempt`, only run it again on that failure."""
     if not all(isinstance(x, list) for x in (decisions, compat, reachability)):
@@ -74,14 +86,7 @@ def migrate(app: Path, decisions: list, compat: list, reachability: list, attemp
                 results.append({**result, "status": "failed", "reason": installed["reason"]})
                 continue
         prompt = migrate_prompt(group, compat, reachability, logs)
-        try:
-            run = subprocess.run(command, input=prompt, cwd=app, text=True, errors="replace", timeout=TIMEOUT,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        except (OSError, subprocess.SubprocessError) as error:
-            results.append({**result, "status": "failed", "reason": f"The agent failed: {error}"})
-            continue
-        if run.returncode:
-            reason = f"The agent exited with {run.returncode}: " + "\n".join(run.stdout.strip().splitlines()[-20:])
+        if reason := run_agent(command, prompt, app):
             results.append({**result, "status": "failed", "reason": reason})
         else:
             results.append({**result, "status": "migrated", "reason": None})
