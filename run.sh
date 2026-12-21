@@ -15,6 +15,7 @@ tries one upgrade per package, and chooses an action for each package.
   --compat-out FILE        ctpr compat results (default: compat.json)
   --decisions-out FILE     One action per package and installed version (default: decisions.json)
   --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
+  --exploit-out FILE       ctpr exploit results, which set the PR priority (default: exploitability.json)
   --rules-out DIR          Folder for the Semgrep rules of the CVEs to mitigate (default: rules)
   --rules-result-out FILE  ctpr rule results, an empty array when no CVE is to be mitigated (default: rules.json)
   --apply-upgrades         Also install the compatible upgrades in the checkout, then validate them
@@ -126,6 +127,7 @@ reachability_out=reachability.json
 compat_out=compat.json
 decisions_out=decisions.json
 deferred_out=deferred-cves.json
+exploit_out=exploitability.json
 rules_out=rules
 rules_result_out=rules.json
 upgrades_out=upgrades.json
@@ -146,7 +148,7 @@ while (($#)); do
     --apply-upgrades) apply=1; shift ;;
     --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --rules-out|--rules-result-out|--upgrades-out|--validation-out|--publish-out|--entry|--build|--test|--llm-command|--model)
+    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--validation-out|--publish-out|--entry|--build|--test|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -159,6 +161,7 @@ while (($#)); do
         --compat-out) compat_out=$2 ;;
         --decisions-out) decisions_out=$2 ;;
         --deferred-out) deferred_out=$2 ;;
+        --exploit-out) exploit_out=$2 ;;
         --rules-out) rules_out=$2 ;;
         --rules-result-out) rules_result_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
@@ -183,7 +186,7 @@ if [[ -n "$publish" && -z "$apply" ]]; then
   printf -- '--publish needs --apply-upgrades, so that there is a validation to publish.\n' >&2
   exit 2
 fi
-outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$rules_result_out")
+outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$exploit_out" "$rules_result_out")
 if [[ -n "$apply" ]]; then
   outputs+=("$upgrades_out" "$validation_out")
 fi
@@ -255,6 +258,10 @@ printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
 cp -- "$stage/reachability.json" "$reachability_out"
 printf 'Reachability results: %s\n' "$reachability_out"
 
+"${run[@]}" ctpr exploit --reachability "$reachability_out" > "$stage/exploitability.json"
+cp -- "$stage/exploitability.json" "$exploit_out"
+printf 'Exploitability: %s\n' "$exploit_out"
+
 "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" "${build[@]}" "${test[@]}" > "$stage/compat.json"
 cp -- "$stage/compat.json" "$compat_out"
 printf 'Upgrade results: %s\n' "$compat_out"
@@ -302,6 +309,7 @@ if [[ -n "$apply" ]]; then
   if [[ -n "$publish" ]]; then
     "${run[@]}" ctpr publish "$checkout" --decisions "$decisions_out" \
       --validation "$validation_out/validation.json" --untracked-before "$stage/untracked-before" \
+      --exploitability "$exploit_out" \
       > "$stage/published.json"
     cp -- "$stage/published.json" "$publish_out"
     printf 'Published: %s\n' "$publish_out"

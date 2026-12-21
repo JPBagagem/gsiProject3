@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 LABELS = {
+    "medium-priority": ("ff9f1c", "ctpr: the vulnerable code was reachable, but its call passes only literal arguments"),
     "high-priority": ("b60205", "ctpr: the vulnerable code was reachable or not proven unreachable"),
     "low-priority": ("0e8a16", "ctpr: the vulnerable code was unreachable"),
     "manual-review": ("fbca04", "ctpr: a person must decide how to remediate"),
@@ -23,18 +24,29 @@ def lines(groups: list[dict]) -> str:
     )
 
 
-def plan(decisions: list, validation: dict) -> list[dict]:
+PRIORITIES = ["low-priority", "medium-priority", "high-priority"]
+
+
+def priority(group: dict, verdicts: dict) -> int:
+    """0 unreachable, 1 reachable but not exploitable, 2 anything else. Without a verdict a CVE counts as exploitable."""
+    if group["status"] == "unreachable":
+        return 0
+    key = (group["package"], group["installedVersion"])
+    return 1 if all(verdicts.get((*key, cve)) == "not-exploitable" for cve in group["cves"]) else 2
+
+
+def plan(decisions: list, validation: dict, exploitability: list | None = None) -> list[dict]:
     """What to open, with titles that stay the same between runs so that a rerun finds what it opened."""
     fixed = [g for g in decisions if g["action"] in ("upgrade", "migrate", "mitigate")]
     items = []
     if fixed and validation["status"] == "passed":
         key = json.dumps(sorted(describe(g) + g["action"] for g in fixed))
-        high = any(g["status"] != "unreachable" for g in fixed)
+        verdicts = {(r["package"], r["installedVersion"], r["id"]): r["exploitable"] for r in exploitability or []}
         items.append({
             "kind": "pr",
             "branch": "ctpr/remediation-" + hashlib.sha256(key.encode()).hexdigest()[:10],
             "title": "ctpr: remediate " + ", ".join(describe(g) for g in fixed),
-            "label": "high-priority" if high else "low-priority",
+            "label": PRIORITIES[max(priority(g, verdicts) for g in fixed)],
             "body": f"Remediations validated by ctpr in {len(validation['attempts'])} attempt(s): "
                     "the build and tests pass, and every CVE is fixed or unreachable.\n\n" + lines(fixed),
         })
@@ -59,12 +71,14 @@ def plan(decisions: list, validation: dict) -> list[dict]:
 
 
 def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
-            untracked_before: set[str] | None = None) -> list[dict]:
+            untracked_before: set[str] | None = None, exploitability: list | None = None) -> list[dict]:
     """untracked_before lists the untracked files from before the remediation, as git ls-files -z --others gives
     them. Untracked files that are not in it are new, so they are committed. Without it, none are."""
     if not isinstance(decisions, list) or not isinstance(validation, dict):
         raise ValueError("Expected the JSON of ctpr decide and ctpr validate")
-    items = plan(decisions, validation)
+    if exploitability is not None and not isinstance(exploitability, list):
+        raise ValueError("Expected the JSON of ctpr exploit")
+    items = plan(decisions, validation, exploitability)
     if dry_run:
         return [{**item, "status": "planned"} for item in items]
 

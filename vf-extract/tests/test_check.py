@@ -38,7 +38,7 @@ class CheckTest(unittest.TestCase):
             "functions": [{"name": "template", "file": "lodash.js"}],
         }
         for app, expected in (
-            ("lodash-reachable", [{"file": "dist/index.js", "line": 2, "callee": "_.template"}]),
+            ("lodash-reachable", [{"file": "dist/index.js", "line": 2, "callee": "_.template", "literalArgs": True}]),
             ("lodash-unreachable", []),
         ):
             with self.subTest(app=app):
