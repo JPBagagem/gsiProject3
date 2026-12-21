@@ -510,6 +510,25 @@ uv run --locked --project vf-extract ctpr validate eval/apps/minimist-transitive
 
 `status` is `passed`, `failed` or `nothing-to-validate`. Each attempt saves its files in `validation/attempt-N/`: `result.json`, `build.log`, `tests.log`, `scan.json`, `reachability.json`, `compat.json` and, after a revision, `revise.log`. The logs keep the last 40 lines of each command.
 
+### Open the PR or Issue
+
+`ctpr publish` turns the results into GitHub output. It needs `git` and an authenticated `gh` CLI, and the app must be the root of its own git repository with a GitHub remote. It refuses an app inside a bigger repository, such as the evaluation apps here, so it never opens PRs on that repository.
+
+```sh
+uv run --locked --project vf-extract ctpr publish APP \
+  --decisions decisions.json --validation validation/validation.json --dry-run
+```
+
+| Result | Output |
+| --- | --- |
+| Validation `passed` | Branch `ctpr/remediation-<hash>`, one commit of the tracked files, and a PR labeled `high-priority` if any group was `reachable` or `inconclusive`, else `low-priority` |
+| Validation `failed` | Issue labeled `manual-review`, with the last reason and the path of the logs |
+| `action` is `manual-review` | One Issue labeled `manual-review` per group |
+
+The branch name and the titles depend only on the packages, versions and actions, so a second run finds what the first one opened. It skips an open PR for the same branch and an open Issue with the same title, and reports them as `exists`. A closed PR or Issue is opened again. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
+
+The commit holds the changed tracked files. It holds new untracked files only with `--untracked-before FILE`, the output of `git ls-files -z --others --exclude-standard` saved before the remediation. A file that was untracked before, such as a local `.env`, stays out, and so do files that `.gitignore` excludes. Each result lists the committed new files in `added` and the other untracked files in `leftOut`. `run.sh --apply-upgrades --publish` saves this list before `ctpr upgrade` and runs this step after validation.
+
 ### Build and test commands
 
 `ctpr compat`, `ctpr validate` and `ctpr check --dynamic` run the app's npm `build` and `test` scripts. A build script is optional. A test script that only prints `no test specified`, as written by `npm init`, counts as missing. A command passes when it exits with status 0.
@@ -574,6 +593,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |
 | `ctpr upgrade` | Installs the target version of each compatible upgrade in the app, through the nearest parent or npm `overrides` for transitive dependencies. |
 | `ctpr validate` | Builds, tests, scans and checks the remediated app, with at most three attempts, and saves the logs of each one. |
+| `ctpr publish` | Opens a labeled PR for a validated remediation, or a `manual-review` Issue, without duplicates. |
 | Agent A | Generates a Semgrep rule for the vulnerable usage and validates the rule with Jelly. |
 | Agent B | Migrates application code to a breaking fixed version. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |

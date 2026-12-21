@@ -18,6 +18,9 @@ tries one upgrade per package, and chooses an action for each package.
   --apply-upgrades         Also install the compatible upgrades in the checkout, then validate them
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
   --validation-out DIR     ctpr validate results and logs, with --apply-upgrades (default: validation)
+  --publish                With --apply-upgrades: commit, push and open a PR if validation passed,
+                           and open manual-review Issues. The checkout must be a git repository root
+  --publish-out FILE       ctpr publish results, with --publish (default: published.json)
   --verify-code            Also compare the installed functions with the fix and the published release
   --dynamic                Also run the app's tests, and count the functions they execute as reachable
   --entry PATH             Jelly entry file or directory inside checkout (default: dist)
@@ -121,6 +124,8 @@ deferred_out=deferred-cves.json
 upgrades_out=upgrades.json
 validation_out=validation
 apply=
+publish=
+publish_out=published.json
 entry=dist
 verify=()
 dynamic=()
@@ -132,8 +137,9 @@ while (($#)); do
     --verify-code) verify=(--verify-code); shift ;;
     --dynamic) dynamic=(--dynamic); shift ;;
     --apply-upgrades) apply=1; shift ;;
+    --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --upgrades-out|--validation-out|--entry|--build|--test|--llm-command|--model)
+    --upgrades-out|--validation-out|--publish-out|--entry|--build|--test|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -148,6 +154,7 @@ while (($#)); do
         --deferred-out) deferred_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
         --validation-out) validation_out=$2 ;;
+        --publish-out) publish_out=$2 ;;
         --entry) entry=$2 ;;
         --build) build=(--build "$2") ;;
         --test) test=(--test "$2") ;;
@@ -163,9 +170,16 @@ if [[ -z "$checkout" || ! -d "$checkout" ]]; then
   printf 'Pass an existing directory with --checkout.\n' >&2
   exit 2
 fi
+if [[ -n "$publish" && -z "$apply" ]]; then
+  printf -- '--publish needs --apply-upgrades, so that there is a validation to publish.\n' >&2
+  exit 2
+fi
 outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out")
 if [[ -n "$apply" ]]; then
   outputs+=("$upgrades_out" "$validation_out")
+fi
+if [[ -n "$publish" ]]; then
+  outputs+=("$publish_out")
 fi
 checked=()
 for output in "${outputs[@]}"; do
@@ -243,6 +257,10 @@ cp -- "$stage/deferred.json" "$deferred_out"
 printf 'Decisions: %s\nDeferred CVEs: %s\n' "$decisions_out" "$deferred_out"
 
 if [[ -n "$apply" ]]; then
+  if [[ -n "$publish" ]]; then
+    # Before any change, so that publish commits only the files that the remediation adds.
+    git -C "$checkout" ls-files -z --others --exclude-standard > "$stage/untracked-before"
+  fi
   "${run[@]}" ctpr upgrade "$checkout" --decisions "$decisions_out" > "$stage/upgrades.json"
   cp -- "$stage/upgrades.json" "$upgrades_out"
   printf 'Applied upgrades: %s\n' "$upgrades_out"
@@ -258,6 +276,14 @@ if [[ -n "$apply" ]]; then
   printf 'Validation: %s (%s)\n' "$validation_out/validation.json" "$(jq -r .status "$stage/validation.json")"
   if [[ "$(jq -r .status "$stage/validation.json")" == failed ]]; then
     failed=1
+  fi
+  if [[ -n "$publish" ]]; then
+    "${run[@]}" ctpr publish "$checkout" --decisions "$decisions_out" \
+      --validation "$validation_out/validation.json" --untracked-before "$stage/untracked-before" \
+      > "$stage/published.json"
+    cp -- "$stage/published.json" "$publish_out"
+    printf 'Published: %s\n' "$publish_out"
+    jq -r '.[] | "  \(.kind) \(.status): \(.url // .title)"' "$stage/published.json"
   fi
 fi
 exit "$failed"

@@ -13,6 +13,7 @@ from pathlib import Path
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
 from vf_extract.decide import decide
+from vf_extract.publish import publish
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.validate import validate
 from vf_extract.dynamic import executed_functions, v8_range
@@ -355,6 +356,14 @@ def cli() -> int:
                            help="Folder for the result and logs of each attempt (default: validation)")
     check_fix.add_argument("--revise", help="Shell command run in the app after a failed attempt, such as an agent. "
                                             "CTPR_ATTEMPT_DIR names the failed attempt's folder")
+    output = commands.add_parser("publish", help="Open a PR for a validated remediation, or Issues for a manual review")
+    output.add_argument("app", type=Path, help="Root of the app's git repository, with a GitHub remote")
+    output.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    output.add_argument("--validation", required=True, type=Path, help="ctpr validate JSON")
+    output.add_argument("--dry-run", action="store_true", help="Print what would be opened, and change nothing")
+    output.add_argument("--untracked-before", type=Path,
+                        help="Output of git ls-files -z --others --exclude-standard from before the remediation. "
+                             "New untracked files are then committed too")
     for command in (compat, check_fix):
         command.add_argument("--build", help="Shell command that builds the app, in place of its npm build script")
     for command in (check, compat, check_fix):
@@ -362,7 +371,12 @@ def cli() -> int:
     args = parser.parse_args()
     commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
     try:
-        if args.command == "validate":
+        if args.command == "publish":
+            results = publish(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                    for path in (args.decisions, args.validation)), args.dry_run,
+                              set(filter(None, args.untracked_before.read_text(encoding="utf-8").split("\0")))
+                              if args.untracked_before else None)
+        elif args.command == "validate":
             results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                      for path in (args.decisions, args.functions)),
                                args.out, args.entry, args.revise, commands)
