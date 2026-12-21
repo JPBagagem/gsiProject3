@@ -4,7 +4,7 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, and Semgrep rule generation (Agent A) are available through the CLI. The other remediation agents and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, and Semgrep rule generation (Agent A) are available through the CLI. The other remediation agents and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. A GitHub Actions workflow [runs the pipeline daily](#run-the-pipeline-daily).
 
 ## Pipeline
 
@@ -199,6 +199,8 @@ jq '.patchLinks = []' /tmp/lodash-cve.json |
 ```
 
 This example clears the known patch links to exercise the fallback. The response has `"source": "llm"` and, if the model identifies the function, `"functions": [{"name": "template"}]`.
+
+The LLM is optional. With neither `VF_EXTRACT_LLM_COMMAND` nor `VF_EXTRACT_LLM_MODEL` set, a CVE with no recognized commit link gets `"source": null`, no functions and an `error` with the reason, and `vf-extract` exits with status 0. `ctpr check` then reports it as `inconclusive`. A configured LLM that fails still makes the extraction fail.
 
 Claude Code also works as the command. Give it the model with `--model`, because `VF_EXTRACT_LLM_MODEL` is passed as `-m`:
 
@@ -623,6 +625,26 @@ uv run --locked --project vf-extract ctpr validate APP --decisions decisions.jso
 
 `ctpr check` takes only `--test`, because it does not build the app. `run.sh` takes both and passes them on.
 
+## Run the pipeline daily
+
+The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. The test app is [`JPBagagem/ctpr-test`](https://github.com/JPBagagem/ctpr-test), with the workflow in `.github/workflows/daily.yml`. It checks out this repository's default branch and runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the app's default branch, and can start them late. To start a run by hand, run `gh workflow run daily.yml` in the app's repository.
+
+Set it up once:
+
+1. Create a key pair without a passphrase: `ssh-keygen -t ed25519 -N '' -f ctpr-deploy-key`.
+2. An admin of this repository adds `ctpr-deploy-key.pub` under **Settings > Deploy keys**, without write access. The workflow needs it because this repository is private.
+3. In the app's repository, save the private key: `gh secret set CTPR_DEPLOY_KEY < ctpr-deploy-key`. Then delete both local files.
+4. In the app's repository, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+5. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY` in the app's repository.
+
+Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs with no recognized commit link are then `inconclusive`, and a Semgrep rule that fails its checks is not repaired, so that run fails.
+
+**Failures:** a failed run is red in the app's **Actions** tab, and GitHub notifies the user who last changed the schedule, depending on their notification settings. Each run saves its JSON results, rules and validation logs in the `results` artifact, also when it fails.
+
+The app's build, tests and dependencies run in the same job as the API key and a GitHub token that can write to the app's repository, and can read both. Use a separate API key with a low spend limit, and run the workflow only on an app that you trust. PRs that this token opens do not start the app's other workflows automatically.
+
+To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`.
+
 ## Evaluation apps
 
 `eval/expected.json` records the expected result for each case, with the reason.
@@ -698,4 +720,4 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 ## Roadmap
 
 1. Implement and exercise the pipeline manually using scripts and CLI commands.
-2. Orchestrate the pipeline with n8n on a daily schedule.
+2. Orchestrate the pipeline with GitHub Actions on a [daily schedule](#run-the-pipeline-daily).

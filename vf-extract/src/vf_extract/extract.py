@@ -13,7 +13,7 @@ from vf_extract.changed_fns import (
     changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
 )
 from vf_extract.compat import release_files
-from vf_extract.llm import llm_command, run_llm
+from vf_extract.llm import LLMNotConfigured, llm_command, run_llm
 from vf_extract.scan import GITHUB_COMMIT
 
 
@@ -180,7 +180,12 @@ def extract(cve: dict, verify: bool = False) -> dict:
         "functions": [],
     }
     if not links:
-        result["functions"] = [{"name": name} for name in parse_names(ask_llm(description))]
+        try:
+            answer = ask_llm(description)
+        except LLMNotConfigured as error:
+            # The LLM is optional. ctpr check reports a finding with no functions as inconclusive, never as safe.
+            return {**result, "source": None, "error": f"No patch link and no LLM: {error}"}
+        result["functions"] = [{"name": name} for name in parse_names(answer)]
         return result
     result["incomplete"] = []
     published = release_files(Path.cwd(), cve["package"], cve["installedVersion"])
