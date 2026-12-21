@@ -14,6 +14,7 @@ from urllib.request import urlopen
 from vf_extract.changed_fns import (
     changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
 )
+from vf_extract.compat import release_files
 from vf_extract.scan import GITHUB_COMMIT
 
 
@@ -23,7 +24,7 @@ def read_url(url: str) -> bytes:
 
 
 def is_test(path: str) -> bool:
-    # shortcut: tests are found by common folder and file names, read the package's "files" if a fix hides one elsewhere
+    """Guess from common folder and file names, for files that the published package cannot settle."""
     file = PurePosixPath(path)
     return bool({"test", "tests", "__tests__", "spec", "specs"} & {*file.parts[:-1], file.stem}) or re.search(
         r"\.(test|spec)\.[cm]?js$", path
@@ -46,8 +47,18 @@ def runtime_fields(manifest: bytes) -> object:
         return manifest  # A file that is not valid JSON counts as changed.
 
 
-def patch_functions(link: str, verify: bool = False) -> tuple[list[dict], list[str]]:
-    """Return the changed named functions, and the changes that a check of those functions would miss."""
+def is_published(path: str, published: dict[str, bytes]) -> bool:
+    """Tell whether a file of the repository is in the package, whose files can sit in a subfolder, as in a monorepo."""
+    # shortcut: a suffix can match the wrong file, which then gets checked rather than skipped
+    return any(path == file or path.endswith(f"/{file}") for file in published)
+
+
+def patch_functions(link: str, verify: bool = False, published: dict[str, bytes] | None = None
+                    ) -> tuple[list[dict], list[str]]:
+    """Return the changed named functions, and the changes that a check of those functions would miss.
+
+    `published` holds the JavaScript files of the installed release, or None if it could not be read.
+    """
     match = GITHUB_COMMIT.fullmatch(link)
     if match is None:
         raise ValueError(f"expected a GitHub commit URL: {link}")
@@ -62,7 +73,10 @@ def patch_functions(link: str, verify: bool = False) -> tuple[list[dict], list[s
     unchecked = []
     for file in commit["files"]:
         path = file.get("previous_filename", file["filename"])
-        if is_test(file["filename"]):
+        javascript = path.endswith((".js", ".cjs", ".mjs")) and not path.endswith(".min.js")
+        # A file added by the fix cannot be in the release from before it, so only its name can tell.
+        installed = javascript and published is not None and file["status"] != "added" and is_published(path, published)
+        if not installed and is_test(file["filename"]):
             continue
         if PurePosixPath(file["filename"]).name == "package.json":
             before = after = b"{}"
@@ -73,11 +87,14 @@ def patch_functions(link: str, verify: bool = False) -> tuple[list[dict], list[s
             if runtime_fields(before) != runtime_fields(after):
                 unchecked.append(f"{file['filename']}: changes dependencies, entry points or install scripts")
             continue
-        if not path.endswith((".js", ".cjs", ".mjs")) or path.endswith(".min.js"):
+        if not javascript:
             continue
         if file["status"] == "added":
             unchecked.append(f"{file['filename']}: adds a JavaScript file")
             continue
+        if published is not None and not installed:
+            # Many packages publish built files, so the code of this one can still be installed elsewhere.
+            unchecked.append(f"{path}: is not in the published package, so it may be built into another file")
         if not file.get("patch") and not file.get("changes"):
             continue
         if not file.get("patch"):
@@ -174,8 +191,11 @@ def extract(cve: dict, verify: bool = False) -> dict:
         result["functions"] = [{"name": name} for name in parse_names(ask_llm(description))]
         return result
     result["incomplete"] = []
+    published = release_files(Path.cwd(), cve["package"], cve["installedVersion"])
+    if published is None:
+        print("Telling test files apart by their names only", file=sys.stderr)
     for link in dict.fromkeys(links):
-        functions, unchecked = patch_functions(link, verify)
+        functions, unchecked = patch_functions(link, verify, published)
         result["functions"] += [{"commit": link, **function} for function in functions]
         result["incomplete"] += unchecked
     result["incomplete"] = list(dict.fromkeys(result["incomplete"]))

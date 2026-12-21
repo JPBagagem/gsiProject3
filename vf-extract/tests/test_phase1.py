@@ -4,6 +4,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -129,8 +131,10 @@ class PhaseOneTest(unittest.TestCase):
         }
         source = b"function template() {\noldCall();\n}\nfunction chunk() {}\n"
         fixed = source.replace(b"oldCall", b"newCall")
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read:
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read, \
+                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}) as release:
             report = extract({**cve, "patchLinks": [COMMIT]}, verify=True)
+        release.assert_called_once_with(Path.cwd(), "lodash", "4.17.20")
         self.assertIn("1" * 40, read.call_args.args[0])
         (_, _, before), = [item for item in function_nodes(source) if item[0] == "template"]
         (_, _, after), = [item for item in function_nodes(fixed) if item[0] == "template"]
@@ -139,7 +143,8 @@ class PhaseOneTest(unittest.TestCase):
              "commit": COMMIT, "preFix": fingerprint(before), "postFix": [fingerprint(after)]}
         ])
         # Without the flag, the functions have no hashes.
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]):
+        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]), \
+                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}):
             function, = extract({**cve, "patchLinks": [COMMIT]})["functions"]
         self.assertEqual(function.keys(), {"commit", "name", "file", "startLine", "endLine"})
         with tempfile.TemporaryDirectory() as directory:
@@ -160,9 +165,10 @@ class PhaseOneTest(unittest.TestCase):
     def test_changes_outside_named_functions_are_incomplete(self):
         cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
 
-        def run(files, sources):
+        def run(files, sources, published=None):
             commit = {"parents": [{"sha": "2" * 40}], "files": files}
-            with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), *sources]):
+            with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), *sources]), \
+                    patch("vf_extract.extract.release_files", return_value=published), redirect_stderr(StringIO()):
                 return extract(cve)
 
         def apply(source, diff):
@@ -184,8 +190,10 @@ class PhaseOneTest(unittest.TestCase):
 
         # The lodash fix for CVE-2021-23337 also adds constants and a test, which run no vulnerable code.
         commit = json.loads((Path(__file__).parent / "fixtures/lodash-3469357.json").read_text(encoding="utf-8"))
-        source = (ROOT / "eval/apps/lodash-reachable/node_modules/lodash/lodash.js").read_bytes()
-        report = run(commit["files"], [source, apply(source, commit["files"][0]["patch"])])
+        package = ROOT / "eval/apps/lodash-reachable/node_modules/lodash"
+        source = (package / "lodash.js").read_bytes()
+        release = {path.relative_to(package).as_posix(): b"" for path in package.rglob("*.js")}
+        report = run(commit["files"], [source, apply(source, commit["files"][0]["patch"])], release)
         self.assertEqual([function["name"] for function in report["functions"]], ["template"])
         self.assertEqual(report["incomplete"], [])
 
@@ -205,7 +213,7 @@ class PhaseOneTest(unittest.TestCase):
         for name, (diff, fixed, incomplete) in cases.items():
             with self.subTest(case=name):
                 files = [{"filename": "lib.js", "status": "modified", "changes": 1, "patch": diff}]
-                self.assertEqual(run(files, [old, fixed])["incomplete"], incomplete)
+                self.assertEqual(run(files, [old, fixed], {"lib.js": b""})["incomplete"], incomplete)
         files = [
             {"filename": "lib/new.js", "status": "added", "changes": 1, "patch": "@@ -0,0 +1 @@\n+run();"},
             {"filename": "package.json", "status": "modified", "changes": 1, "patch": "@@ -1 +1 @@\n-{}\n+{}"},
@@ -226,6 +234,35 @@ class PhaseOneTest(unittest.TestCase):
         # The LLM fallback has no diff to check, so it does not report the field.
         with patch("vf_extract.extract.ask_llm", return_value="[]"):
             self.assertNotIn("incomplete", extract({**cve, "patchLinks": [], "description": "x"}))
+
+    def test_the_published_package_tells_which_files_are_installed(self):
+        cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
+        old = b"var A = 'a';\nfunction f() {\nold();\n}\n"
+        constant = "@@ -1 +0,0 @@\n-var A = 'a';"
+        files = [
+            # Not published and not named like a test: perhaps built into another file.
+            {"filename": "qa/check.js", "status": "modified", "changes": 1, "patch": constant},
+            # Published, so the folder name does not make it a test.
+            {"filename": "test/helper.js", "status": "modified", "changes": 1, "patch": "@@ -5 +4,0 @@\n-f();"},
+            {"filename": "test/other.js", "status": "modified", "changes": 1, "patch": "@@ -5 +4,0 @@\n-f();"},
+            # A monorepo publishes this file as lib.js.
+            {"filename": "packages/pkg/lib.js", "status": "modified", "changes": 1, "patch": constant},
+        ]
+        commit = json.dumps({"parents": [{"sha": "2" * 40}], "files": files})
+        for published, sources, incomplete, message in (
+            ({"lib.js": b"", "test/helper.js": b""}, [old, old + b"f();\n", old], [
+                "qa/check.js: is not in the published package, so it may be built into another file",
+                "test/helper.js: changes code outside a named function",
+            ], ""),
+            # Without the release, only the names tell the tests apart.
+            (None, [old, old], [], "Telling test files apart by their names only\n"),
+        ):
+            with self.subTest(published=published), \
+                    patch("vf_extract.extract.read_url", side_effect=[commit, *sources]), \
+                    patch("vf_extract.extract.release_files", return_value=published), \
+                    redirect_stderr(StringIO()) as stderr:
+                self.assertEqual(extract(cve)["incomplete"], incomplete)
+            self.assertEqual(stderr.getvalue(), message)
 
     def test_model_answers_are_read_as_declared_names(self):
         for answer, names in (
