@@ -12,6 +12,7 @@ from vf_extract.compat import CONFIG
 from vf_extract.extract import read_url
 
 LABELS = {
+    "medium-priority": ("ff9f1c", "ctpr: the vulnerable code was reachable, but its call passes only literal arguments"),
     "high-priority": ("b60205", "ctpr: the vulnerable code was reachable or not proven unreachable"),
     "low-priority": ("0e8a16", "ctpr: the vulnerable code was unreachable"),
     "manual-review": ("fbca04", "ctpr: a person must decide how to remediate"),
@@ -117,8 +118,19 @@ def lines(groups: list[dict]) -> str:
     )
 
 
-def plan(decisions: list, validation: dict, reachability: list = (), compat: list = (), notes: dict | None = None
-         ) -> list[dict]:
+PRIORITIES = ["low-priority", "medium-priority", "high-priority"]
+
+
+def priority(group: dict, verdicts: dict) -> int:
+    """0 unreachable, 1 reachable but not exploitable, 2 anything else. Without a verdict a CVE counts as exploitable."""
+    if group["status"] == "unreachable":
+        return 0
+    key = (group["package"], group["installedVersion"])
+    return 1 if all(verdicts.get((*key, cve)) == "not-exploitable" for cve in group["cves"]) else 2
+
+
+def plan(decisions: list, validation: dict, reachability: list = (), compat: list = (), notes: dict | None = None,
+         exploitability: list | None = None) -> list[dict]:
     """What to open, with titles that stay the same between runs so that a rerun finds what it opened.
 
     notes maps (package, installedVersion) to the release notes of the target version.
@@ -127,7 +139,7 @@ def plan(decisions: list, validation: dict, reachability: list = (), compat: lis
     items = []
     if fixed and validation["status"] == "passed":
         key = json.dumps(sorted(describe(g) + g["action"] for g in fixed))
-        high = any(g["status"] != "unreachable" for g in fixed)
+        verdicts = {(r["package"], r["installedVersion"], r["id"]): r["exploitable"] for r in exploitability or []}
         last = validation["attempts"][-1]
         summary = (f"Remediations validated by ctpr in {len(validation['attempts'])} attempt(s): build "
                    f"{last.get('build')}, tests {last.get('tests')}, and every CVE is fixed or unreachable.")
@@ -135,7 +147,7 @@ def plan(decisions: list, validation: dict, reachability: list = (), compat: lis
             "kind": "pr",
             "branch": "ctpr/remediation-" + hashlib.sha256(key.encode()).hexdigest()[:10],
             "title": PR_TITLE + ", ".join(describe(g) for g in fixed),
-            "label": "high-priority" if high else "low-priority",
+            "label": PRIORITIES[max(priority(g, verdicts) for g in fixed)],
             "summary": summary + "\n\n" + lines(fixed),
             "body": "\n\n".join([summary, *(evidence(g, reachability, compat, notes or {}) for g in fixed)]),
         })
@@ -163,8 +175,8 @@ def replace(run, older: list[dict], item: dict) -> None:
     """Give the first older PR the new title, body and label, and close the others."""
     # REST, because gh pr edit fails on some gh versions since GitHub removed Projects (classic).
     first = older[0]
-    other = "low-priority" if item["label"] == "high-priority" else "high-priority"
-    labels = {label["name"] for label in first.get("labels", [])} - {other} | {item["label"]}
+    # Every other priority label goes, so the PR never has two.
+    labels = {label["name"] for label in first.get("labels", [])} - set(PRIORITIES) | {item["label"]}
     run("gh", "api", "-X", "PATCH", f"repos/{{owner}}/{{repo}}/issues/{first['number']}",
         "-f", f"title={item['title']}", "-f", f"body={item['body']}",
         *(arg for label in sorted(labels) for arg in ("-f", f"labels[]={label}")))
@@ -189,7 +201,7 @@ def max_open_prs(app: Path, given: int | None) -> int:
 
 def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
             untracked_before: set[str] | None = None, reachability: list = (), compat: list = (),
-            max_open: int | None = None) -> list[dict]:
+            max_open: int | None = None, exploitability: list | None = None) -> list[dict]:
     """untracked_before lists the untracked files from before the remediation, as git ls-files -z --others gives
     them. Untracked files that are not in it are new, so they are committed. Without it, none are.
 
@@ -197,13 +209,15 @@ def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
     """
     if not isinstance(decisions, list) or not isinstance(validation, dict):
         raise ValueError("Expected the JSON of ctpr decide and ctpr validate")
+    if exploitability is not None and not isinstance(exploitability, list):
+        raise ValueError("Expected the JSON of ctpr exploit")
     limit = max_open_prs(app, max_open)
     notes = {}
     if validation["status"] == "passed":
         for group in decisions:
             if group["action"] in ("upgrade", "migrate") and group.get("targetVersion"):
                 notes[(group["package"], group["installedVersion"])] = release_notes(group["package"], group["targetVersion"])
-    items = plan(decisions, validation, reachability, compat, notes)
+    items = plan(decisions, validation, reachability, compat, notes, exploitability)
     if dry_run:
         return [{**item, "status": "planned"} for item in items]
 

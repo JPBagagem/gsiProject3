@@ -106,6 +106,24 @@ Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), a
 
 **A `no` is weaker evidence than a `yes`.** Proving that a bug cannot happen is harder than triggering it, and the condition can come from config or input that this evaluation did not exercise. So the exploitability labels are weaker evidence than the reachability ones, and a pipeline must not defer a CVE on an exploitability judgement alone.
 
+## Priority: `ctpr exploit`
+
+[`ctpr exploit`](../README.md#judge-whether-a-reachable-cve-can-be-exploited) rates each finding that is not `unreachable` as `not-exploitable` or `unknown`, to set the PR priority. It rates `not-exploitable` only when the app calls the vulnerable function itself and every such call passes only literal arguments.
+
+| Labeled exploitable | `not-exploitable` | `unknown` |
+| --- | --- | --- |
+| `yes` | 0 | 1 |
+| `unknown` | 0 | 0 |
+| `no` | 2 | 38 |
+
+| Measure | Result (95% Wilson interval) |
+| --- | --- |
+| `not-exploitable` results that are labeled `no` | 2/2 = 100.0% (34.2% to 100.0%) |
+| `reachable` or `inconclusive` findings lowered to `not-exploitable` | 2/41 = 4.9% (1.3% to 16.1%) |
+| Findings labeled `yes` or `unknown` that were lowered (must be 0) | 0/1 = 0.0% (0.0% to 79.3%) |
+
+**It is safe in this sample, but it lowers almost nothing.** Both lowered findings are the `lodash` `template` calls with a static string (CVE-2021-23337 and CVE-2026-4800). The other 39 stay `unknown`, so their PRs keep `high-priority`. Findings where the app reaches the vulnerable function through another function, such as `request`, are not lowered on purpose: a literal argument says nothing about input that an inner function reads elsewhere. The one finding labeled `yes` has no entry call, so it stays `unknown`. With a single `yes`, the third row cannot show that the check never lowers an exploitable one.
+
 ## Limits
 
 - The sample is small, and five of the six apps were written to show one case each. The figures describe these apps, not Node.js projects in general.
@@ -122,7 +140,7 @@ Install Jelly and build the apps as described in [Run the tests](../README.md#ru
 uv run --locked --project vf-extract python eval/precision.py
 ```
 
-It runs `ctpr check` on the saved findings, compares the statuses with the labels, and prints both result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry, or `--dynamic` to also run the tests of the apps. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
+It runs `ctpr check` and `ctpr exploit` on the saved findings, compares the results with the labels, and prints the result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry, or `--dynamic` to also run the tests of the apps. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
 
 ## Source
 

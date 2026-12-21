@@ -10,6 +10,7 @@ from math import sqrt
 from pathlib import Path
 
 from bench_jelly_options import check_with
+from vf_extract.exploit import exploit
 
 EVAL = Path(__file__).resolve().parent
 STATUSES = ["reachable", "unreachable", "inconclusive"]
@@ -39,7 +40,7 @@ def main() -> None:
     }
     # Each entry in functions.json is one Trivy finding.
     functions = json.loads((EVAL / "functions.json").read_text(encoding="utf-8"))
-    counts, exploit, apps, wrong = Counter(), Counter(), {}, []
+    counts, labeled, verdicts, apps, wrong = Counter(), Counter(), Counter(), {}, []
     for app, findings in functions.items():
         apps[app] = Counter()
         for result in check_with([], app, findings, "--verify-code" in sys.argv, "--dynamic" in sys.argv):
@@ -49,7 +50,9 @@ def main() -> None:
                 raise SystemExit(f"Label this finding in expected.json first: {' '.join(key)}")
             label = cve["expectedStatus"]
             counts[label, status] += 1
-            exploit[cve["expectedExploitable"], status] += 1
+            labeled[cve["expectedExploitable"], status] += 1
+            if status != "unreachable":
+                verdicts[cve["expectedExploitable"], exploit([result])[0]["exploitable"]] += 1
             apps[app][status] += 1
             if status not in (label, "inconclusive"):
                 wrong.append(f"- {' '.join(key)}: labeled {label}, reported {status}")
@@ -79,8 +82,8 @@ def main() -> None:
 
     # Second meaning: a finding "matters" only when the bug can actually happen in the app.
     # Jelly cannot judge this, so compare each ctpr status with the by-hand exploitability label.
-    yes = {status: exploit["yes", status] for status in STATUSES}
-    unknown = {status: exploit["unknown", status] for status in STATUSES}
+    yes = {status: labeled["yes", status] for status in STATUSES}
+    unknown = {status: labeled["unknown", status] for status in STATUSES}
     exploitable = sum(yes.values())
     maybe = sum(unknown.values())
     reported_reachable = total["reachable"]
@@ -101,6 +104,23 @@ def main() -> None:
         ("`reachable` results that are exploitable (`yes`)", yes["reachable"], reported_reachable),
         ("`reachable` results that are exploitable or `unknown`",
          yes["reachable"] + unknown["reachable"], reported_reachable),
+    ]:
+        print(f"| {name} | {share(successes, size)} |")
+
+    # Third meaning: ctpr exploit rates the findings that are not unreachable. It only ranks PR priority.
+    lowered = sum(n for (label, verdict), n in verdicts.items() if verdict == "not-exploitable")
+    print("\n## Priority: `ctpr exploit`\n")
+    print("| Labeled exploitable | `not-exploitable` | `unknown` |")
+    print("| --- | --- | --- |")
+    for label in ("yes", "unknown", "no"):
+        print(f"| `{label}` | {verdicts[label, 'not-exploitable']} | {verdicts[label, 'unknown']} |")
+    print("\n| Measure | Result (95% Wilson interval) |")
+    print("| --- | --- |")
+    for name, successes, size in [
+        ("`not-exploitable` results that are labeled `no`", verdicts["no", "not-exploitable"], lowered),
+        ("`reachable` or `inconclusive` findings lowered to `not-exploitable`", lowered, kept),
+        ("Findings labeled `yes` or `unknown` that were lowered (must be 0)",
+         verdicts["yes", "not-exploitable"] + verdicts["unknown", "not-exploitable"], exploitable + maybe),
     ]:
         print(f"| {name} | {share(successes, size)} |")
 
