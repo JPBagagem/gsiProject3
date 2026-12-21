@@ -15,6 +15,8 @@ tries one upgrade per package, and chooses an action for each package.
   --compat-out FILE        ctpr compat results (default: compat.json)
   --decisions-out FILE     One action per package and installed version (default: decisions.json)
   --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
+  --rules-out DIR          Folder for the Semgrep rules of the CVEs to mitigate (default: rules)
+  --rules-result-out FILE  ctpr rule results, written when a CVE is to be mitigated (default: rules.json)
   --apply-upgrades         Also install the compatible upgrades in the checkout, then scan it again
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
   --rescan-out FILE        Scan after the upgrades, with --apply-upgrades (default: rescan.json)
@@ -82,6 +84,9 @@ install_tool() {
       verify_download "$stage/jq" "$checksum"
       install -m 755 "$stage/jq" "$tools_dir/bin/jq"
       ;;
+    semgrep)
+      UV_TOOL_DIR="$tools_dir/uv-tools" UV_TOOL_BIN_DIR="$tools_dir/bin" uv tool install "semgrep==1.190.0"
+      ;;
     uv)
       download https://astral.sh/uv/install.sh "$stage/install-uv.sh"
       UV_UNMANAGED_INSTALL="$tools_dir/bin" sh "$stage/install-uv.sh"
@@ -116,6 +121,8 @@ reachability_out=reachability.json
 compat_out=compat.json
 decisions_out=decisions.json
 deferred_out=deferred-cves.json
+rules_out=rules
+rules_result_out=rules.json
 upgrades_out=upgrades.json
 rescan_out=rescan.json
 apply=
@@ -129,7 +136,7 @@ while (($#)); do
     --dynamic) dynamic=(--dynamic); shift ;;
     --apply-upgrades) apply=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --upgrades-out|--rescan-out|--entry|--llm-command|--model)
+    --rules-out|--rules-result-out|--upgrades-out|--rescan-out|--entry|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -142,6 +149,8 @@ while (($#)); do
         --compat-out) compat_out=$2 ;;
         --decisions-out) decisions_out=$2 ;;
         --deferred-out) deferred_out=$2 ;;
+        --rules-out) rules_out=$2 ;;
+        --rules-result-out) rules_result_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
         --rescan-out) rescan_out=$2 ;;
         --entry) entry=$2 ;;
@@ -157,7 +166,7 @@ if [[ -z "$checkout" || ! -d "$checkout" ]]; then
   printf 'Pass an existing directory with --checkout.\n' >&2
   exit 2
 fi
-outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out")
+outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$rules_result_out")
 if [[ -n "$apply" ]]; then
   outputs+=("$upgrades_out" "$rescan_out")
 fi
@@ -235,6 +244,16 @@ printf 'Upgrade results: %s\n' "$compat_out"
 cp -- "$stage/decisions.json" "$decisions_out"
 cp -- "$stage/deferred.json" "$deferred_out"
 printf 'Decisions: %s\nDeferred CVEs: %s\n' "$decisions_out" "$deferred_out"
+
+if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
+  check_tool semgrep
+  "${run[@]}" ctpr rule "$checkout" --decisions "$decisions_out" --reachability "$reachability_out" \
+    --entry "$entry" --rules-out "$rules_out" > "$stage/rules.json" || failed=1
+  if [[ -s "$stage/rules.json" ]]; then
+    cp -- "$stage/rules.json" "$rules_result_out"
+    printf 'Semgrep rules: %s (results: %s)\n' "$rules_out" "$rules_result_out"
+  fi
+fi
 
 if [[ -n "$apply" ]]; then
   "${run[@]}" ctpr upgrade "$checkout" --decisions "$decisions_out" > "$stage/upgrades.json"
