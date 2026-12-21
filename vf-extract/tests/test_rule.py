@@ -41,71 +41,46 @@ def matches(rule_text: str, files: dict[str, str]) -> list[tuple[str, int]]:
 
 @needs_semgrep
 class TemplateTest(unittest.TestCase):
-    def test_default_import_bare_call(self):
-        rule = build_template("request", ["request"])
-        self.assertEqual(matches(rule, {"a.js": 'import request from "request";\nrequest(u, cb);\n'}), [("a.js", 2)])
+    def assert_matches(self, rule, files):
+        """files maps a name to (source, expected match lines). One Semgrep run covers all of them."""
+        found = matches(rule, {name: source for name, (source, _) in files.items()})
+        self.assertEqual(found, sorted((name, line) for name, (_, lines) in files.items() for line in lines))
 
-    def test_aliased_default_import(self):
-        rule = build_template("request", ["r"])
-        self.assertEqual(matches(rule, {"a.js": 'import r from "request";\nr(u);\n'}), [("a.js", 2)])
+    def test_bare_callee_from_every_import_form(self):
+        self.assert_matches(build_template("request", ["request"]), {
+            "default.js": ('import request from "request";\nrequest(u, cb);\n', [2]),
+            "default.ts": ('import request from "request";\nrequest(u);\n', [2]),
+            "namespace.js": ('import * as request from "request";\nrequest(u);\n', [2]),
+            "named.js": ('import {request} from "request";\nrequest(u);\n', [2]),
+            "renamed.js": ('import {get as request} from "request";\nrequest(u);\n', [2]),
+            "require.js": ('const request = require("request");\nfunction f() {\n  request(u);\n}\n', [3]),
+            "destructured.js": ('const {request} = require("request");\nrequest(u);\n', [2]),
+            "interop.js": ('const request = __importDefault(require("request"));\nrequest(u);\n', [2]),
+            "new.js": ('import request from "request";\nnew request(1);\n', [2]),
+            "local.js": ("function request() {}\nrequest(u);\n", []),
+            "other_package.js": ('import request from "other";\nrequest(u);\n', []),
+        })
 
-    def test_require_member_call(self):
-        rule = build_template("lodash", ["_.template"])
-        source = 'const _ = require("lodash");\nfunction f() {\n  _.template("x");\n}\n'
-        self.assertEqual(matches(rule, {"a.js": source}), [("a.js", 3)])
-
-    def test_named_import(self):
-        rule = build_template("lodash", ["template"])
-        self.assertEqual(matches(rule, {"a.js": 'import {template} from "lodash";\ntemplate("x");\n'}), [("a.js", 2)])
-
-    def test_renamed_named_import(self):
-        rule = build_template("lodash", ["t"])
-        self.assertEqual(matches(rule, {"a.js": 'import {template as t} from "lodash";\nt("x");\n'}), [("a.js", 2)])
-
-    def test_namespace_import(self):
-        rule = build_template("lodash", ["_.template"])
-        self.assertEqual(matches(rule, {"a.ts": 'import * as _ from "lodash";\n_.template("x");\n'}), [("a.ts", 2)])
-
-    def test_destructured_require(self):
-        rule = build_template("lodash", ["template"])
-        self.assertEqual(matches(rule, {"a.js": 'const {template} = require("lodash");\ntemplate("x");\n'}), [("a.js", 2)])
+    def test_member_callees_only_from_the_package(self):
+        self.assert_matches(build_template("lodash", ["_.template", "_.merge"]), {
+            "a.js": ('import _ from "lodash";\n_.template("x");\n_.merge({}, {});\n_.chunk([], 2);\n', [2, 3]),
+            "require.js": ('const _ = require("lodash");\nfunction f() {\n  _.template("x");\n}\n', [3]),
+            "namespace.ts": ('import * as _ from "lodash";\n_.template("x");\n', [2]),
+            "other_package.js": ('import _ from "underscore";\n_.template("x");\n', []),
+        })
 
     def test_scoped_package(self):
-        rule = build_template("@scope/pkg", ["pkg.run"])
-        self.assertEqual(matches(rule, {"a.js": 'import pkg from "@scope/pkg";\npkg.run();\n'}), [("a.js", 2)])
+        self.assert_matches(build_template("@scope/pkg", ["pkg.run"]), {
+            "a.js": ('import pkg from "@scope/pkg";\npkg.run();\n', [2]),
+            "other_package.js": ('import pkg from "pkg";\npkg.run();\n', []),
+        })
 
-    def test_several_callees_in_one_rule(self):
-        rule = build_template("lodash", ["_.template", "_.merge"])
-        source = 'import _ from "lodash";\n_.template("x");\n_.merge({}, {});\n_.chunk([], 2);\n'
-        self.assertEqual(matches(rule, {"a.js": source}), [("a.js", 2), ("a.js", 3)])
-
-    def test_new_expression(self):
-        rule = build_template("p", ["Foo"])
-        self.assertEqual(matches(rule, {"a.js": 'import Foo from "p";\nnew Foo(1);\n'}), [("a.js", 2)])
-
-    def test_compiled_commonjs_interop_and_sequence_callee(self):
-        rule = build_template("request", ["(0, request_1.default)"])
-        source = 'const request_1 = __importDefault(require("request"));\n(0, request_1.default)(url, cb);\n'
-        self.assertEqual(matches(rule, {"a.js": source}), [("a.js", 2)])
-        babel = 'var _request = _interopRequireDefault(require("request"));\n(0, _request.default)(url);\n'
-        self.assertEqual(matches(build_template("request", ["(0, _request.default)"]), {"b.js": babel}), [("b.js", 2)])
-
-    def test_sequence_callee_does_not_match_another_package(self):
-        rule = build_template("request", ["(0, request_1.default)"])
-        source = 'const request_1 = __importDefault(require("other"));\n(0, request_1.default)(url);\n'
-        self.assertEqual(matches(rule, {"a.js": source}), [])
-
-    def test_ignores_local_function_without_import(self):
-        rule = build_template("request", ["request"])
-        self.assertEqual(matches(rule, {"a.js": "function request() {}\nrequest(u);\n"}), [])
-
-    def test_ignores_same_name_from_another_package(self):
-        rule = build_template("request", ["request"])
-        self.assertEqual(matches(rule, {"a.js": 'import request from "other";\nrequest(u);\n'}), [])
-
-    def test_ignores_other_member_of_the_package(self):
-        rule = build_template("lodash", ["_.template"])
-        self.assertEqual(matches(rule, {"a.js": 'import _ from "lodash";\n_.chunk([], 2);\n'}), [])
+    def test_sequence_callee_of_compiled_code(self):
+        self.assert_matches(build_template("request", ["(0, request_1.default)", "(0, _request.default)"]), {
+            "tsc.js": ('const request_1 = __importDefault(require("request"));\n(0, request_1.default)(url, cb);\n', [2]),
+            "babel.js": ('var _request = _interopRequireDefault(require("request"));\n(0, _request.default)(url);\n', [2]),
+            "other_package.js": ('const request_1 = __importDefault(require("other"));\n(0, request_1.default)(url);\n', []),
+        })
 
     def test_unsupported_callees_are_skipped_and_none_left_raises(self):
         self.assertIn("lodash", build_template("lodash", ["_.template", "(a || b)"]))

@@ -64,31 +64,17 @@ def build_template(package: str, callees: list) -> str:
     return json.dumps({"rules": [rule]}, indent=2) + "\n"
 
 
-def object_literal(tree: dict) -> str:
-    return "{ " + ", ".join(f"{key}() {{}}" if not child else f"{key}: {object_literal(child)}"
-                            for key, child in tree.items()) + " }"
-
-
 def safe_example(package: str, callees: list) -> str:
-    """JavaScript that the template rule must not match: same names, but not from the package."""
-    tree: dict = {}
-    calls = []
-    for name in usable(callees):
-        node = tree
-        for part in name.split("."):
-            node = node.setdefault(part, {})
-        calls.append(f"{name}(1);")
+    """JavaScript that the template rule must not match: the entry names, but not from the package."""
     lines = []
-    for root, child in tree.items():
-        lines.append(f"function {root}() {{}}" if not child else f"const {root} = {object_literal(child)};")
-    lines += calls
-    quoted = json.dumps(package)
+    for name in usable(callees):
+        root, *path = name.split(".")
+        value = "function () {}"
+        for part in reversed(path):
+            value = f"{{ {part}: {value} }}"
+        lines += [f"var {root} = {value};" if path else f"function {root}() {{}}", f"{name}(1);"]
     # The package's own import, calling a member that is not an entry call.
-    lines += [f"import * as ctprSafe from {quoted};", "ctprSafe.ctprSafeMember(1);"]
-    for root, child in tree.items():
-        if child:
-            lines.append(f"function ctprScoped_{root}() {{ const {root} = require({quoted}); {root}.ctprSafeMember(1); }}")
-    return "\n".join(lines) + "\n"
+    return "\n".join([*lines, f"import * as ctprSafe from {json.dumps(package)};", "ctprSafe.ctprSafeMember(1);"]) + "\n"
 
 
 class SemgrepError(Exception):
