@@ -4,8 +4,13 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from vf_extract.rule import build_template, safe_example
+from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, safe_example, semgrep_matches
+
+ROOT = Path(__file__).resolve().parents[2]
+LODASH = ROOT / "eval/apps/lodash-reachable"
+LODASH_CALL = {"file": "dist/index.js", "line": 2, "callee": "_.template"}
 
 needs_semgrep = unittest.skipUnless(shutil.which("semgrep"), "semgrep is not installed")
 
@@ -95,6 +100,48 @@ class TemplateTest(unittest.TestCase):
         source = safe_example("request", ["request"])
         self.assertIn("function request", source)
         self.assertIn("request(", source)
+
+
+@needs_semgrep
+class CheckRuleTest(unittest.TestCase):
+    def check(self, rule, entry_calls=(LODASH_CALL,)):
+        return check_rule(rule, LODASH, Path("dist"), list(entry_calls), "lodash", ["_.template"])
+
+    def test_valid_rule_passes_all_checks(self):
+        result = self.check(build_template("lodash", ["_.template"]))
+        self.assertEqual(result, {"valid": True, "jelly": "passed", "safeExample": "passed", "reason": None})
+
+    def test_entry_calls_without_a_callee_are_not_required(self):
+        calls = [LODASH_CALL, {"file": "dist/index.js", "line": 1, "callee": None}]
+        self.assertEqual(self.check(build_template("lodash", ["_.template"]), calls)["jelly"], "passed")
+
+    def test_missed_entry_call_fails_jelly(self):
+        calls = [LODASH_CALL, {"file": "dist/index.js", "line": 99, "callee": "_.template"}]
+        result = self.check(build_template("lodash", ["_.template"]), calls)
+        self.assertEqual((result["valid"], result["jelly"], result["safeExample"]), (True, "failed", "passed"))
+        self.assertIn("dist/index.js:99", result["reason"])
+
+    def test_rule_matching_the_safe_example_fails(self):
+        rule = json.dumps({"rules": [{"id": "all", "languages": ["javascript"], "message": "m",
+                                      "severity": "WARNING", "pattern": "$X(...)"}]})
+        result = self.check(rule)
+        self.assertEqual((result["valid"], result["jelly"], result["safeExample"]), (True, "passed", "failed"))
+        self.assertIn("safe example", result["reason"])
+
+    def test_invalid_rule_fails_valid(self):
+        result = self.check("rules: [not a rule")
+        self.assertEqual((result["valid"], result["jelly"], result["safeExample"]), (False, "failed", "failed"))
+        self.assertTrue(result["reason"])
+
+
+class SemgrepMissingTest(unittest.TestCase):
+    def test_missing_semgrep_raises_a_clear_error(self):
+        with patch("vf_extract.rule.subprocess.run", side_effect=FileNotFoundError("semgrep")):
+            with self.assertRaisesRegex(SemgrepNotFound, "Install semgrep"):
+                semgrep_matches(Path("rule.yml"), Path("."))
+            with self.assertRaises(SemgrepNotFound):
+                check_rule("{}", LODASH, Path("dist"), [LODASH_CALL], "lodash", ["_.template"])
+        self.assertTrue(issubclass(SemgrepNotFound, SemgrepError))
 
 
 if __name__ == "__main__":

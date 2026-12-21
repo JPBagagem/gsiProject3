@@ -2,6 +2,9 @@
 
 import json
 import re
+import subprocess
+import tempfile
+from pathlib import Path
 
 # A callee the template can anchor to an import: `request`, `_.template` or `a.b.c`.
 CALLEE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*")
@@ -71,3 +74,77 @@ def safe_example(package: str, callees: list) -> str:
         if child:
             lines.append(f"function ctprScoped_{root}() {{ const {root} = require({quoted}); {root}.ctprSafeMember(1); }}")
     return "\n".join(lines) + "\n"
+
+
+class SemgrepError(Exception):
+    """Semgrep rejected the rule or failed to run."""
+
+
+class SemgrepNotFound(SemgrepError):
+    """Semgrep is not installed."""
+
+
+def semgrep_matches(rule: Path, target: Path) -> list[tuple[str, int]]:
+    """Run the rule on target and return (path relative to target, line) for each match."""
+    # Semgrep skips a folder named dist by default, so name every file. Named files are always scanned.
+    suffixes = {".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx"}
+    files = [target] if target.is_file() else sorted(
+        file for file in target.rglob("*")
+        if file.suffix in suffixes and file.is_file() and "node_modules" not in file.relative_to(target).parts)
+    if not files:
+        return []
+    command = ["semgrep", "--config", str(rule), "--json", "--metrics=off", "--quiet", "--disable-version-check",
+               "--no-git-ignore", *map(str, files)]
+    try:
+        run = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    except FileNotFoundError:
+        raise SemgrepNotFound("Install semgrep to run ctpr rule") from None
+    except subprocess.TimeoutExpired:
+        raise SemgrepError("semgrep took longer than 120 s") from None
+    if run.returncode != 0:
+        try:
+            errors = [error.get("long_msg") or error.get("message", "") for error in json.loads(run.stdout)["errors"]]
+        except (ValueError, KeyError, TypeError):
+            errors = []
+        raise SemgrepError(" ".join(errors).strip() or run.stderr.strip() or f"semgrep exited with {run.returncode}")
+    root = target.resolve()
+    found = []
+    for result in json.loads(run.stdout)["results"]:
+        path = Path(result["path"]).resolve()
+        found.append((path.name if root.is_file() else path.relative_to(root).as_posix(), result["start"]["line"]))
+    return sorted(found)
+
+
+def check_rule(rule_text: str, app: Path, entry: Path, entry_calls: list[dict], package: str, callees: list) -> dict:
+    """Check a rule: Semgrep accepts it, it hits every entry call that Jelly reported, it misses the safe example."""
+    checks = {"valid": False, "jelly": "failed", "safeExample": "failed", "reason": None}
+    with tempfile.TemporaryDirectory(prefix="ctpr-rule-") as directory:
+        rule = Path(directory) / "rule.yml"
+        rule.write_text(rule_text, encoding="utf-8")
+        target = app / entry
+        try:
+            found = semgrep_matches(rule, target)
+        except SemgrepNotFound:
+            raise
+        except SemgrepError as error:
+            checks["reason"] = f"Semgrep rejected the rule: {error}"
+            return checks
+        checks["valid"] = True
+        hit = {(entry.as_posix() if target.is_file() else (entry / path).as_posix(), line) for path, line in found}
+        wanted = {(call["file"], call["line"]) for call in entry_calls if call.get("callee")}
+        missed = sorted(wanted - hit)
+        if wanted and not missed:
+            checks["jelly"] = "passed"
+        else:
+            checks["reason"] = ("The rule misses the entry calls " + ", ".join(f"{f}:{n}" for f, n in missed)
+                                if wanted else "There is no entry call to check the rule against")
+        safe = Path(directory) / "safe"
+        safe.mkdir()
+        (safe / "safe.js").write_text(safe_example(package, callees), encoding="utf-8")
+        wrong = semgrep_matches(rule, safe)
+        if wrong:
+            checks["reason"] = checks["reason"] or "The rule matches the safe example at line " + ", ".join(
+                str(line) for _, line in wrong)
+        else:
+            checks["safeExample"] = "passed"
+    return checks
