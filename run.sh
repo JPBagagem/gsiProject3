@@ -20,6 +20,7 @@ tries one upgrade per package, and chooses an action for each package.
   --rules-result-out FILE  ctpr rule results, an empty array when no CVE is to be mitigated (default: rules.json)
   --apply-upgrades         Also install the compatible upgrades in the checkout, then validate them
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
+  --migrations-out FILE    ctpr migrate results, with --apply-upgrades (default: migrations.json)
   --validation-out DIR     ctpr validate results and logs, with --apply-upgrades (default: validation)
   --publish                With --apply-upgrades: commit, push and open a PR if validation passed,
                            and open manual-review Issues. The checkout must be a git repository root
@@ -29,6 +30,8 @@ tries one upgrade per package, and chooses an action for each package.
   --entry PATH             Jelly entry file or directory inside checkout (default: dist)
   --build CMD              Shell command that builds the app (default: its npm build script)
   --test CMD               Shell command that runs the app's tests (default: its npm test script)
+  --agent-command CMD      Agent CLI that reads the prompt on stdin and edits the checkout, for Agent B
+                           (needed with --apply-upgrades when a decision is migrate)
   --llm-command CMD        Model CLI or wrapper that reads the prompt on stdin
   --model NAME             Pass -m NAME to the model CLI (defaults to llm if unset)
   -h, --help               Show this help
@@ -131,6 +134,7 @@ exploit_out=exploitability.json
 rules_out=rules
 rules_result_out=rules.json
 upgrades_out=upgrades.json
+migrations_out=migrations.json
 validation_out=validation
 apply=
 publish=
@@ -148,7 +152,7 @@ while (($#)); do
     --apply-upgrades) apply=1; shift ;;
     --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--validation-out|--publish-out|--entry|--build|--test|--llm-command|--model)
+    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--validation-out|--publish-out|--entry|--build|--test|--agent-command|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -165,11 +169,13 @@ while (($#)); do
         --rules-out) rules_out=$2 ;;
         --rules-result-out) rules_result_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
+        --migrations-out) migrations_out=$2 ;;
         --validation-out) validation_out=$2 ;;
         --publish-out) publish_out=$2 ;;
         --entry) entry=$2 ;;
         --build) build=(--build "$2") ;;
         --test) test=(--test "$2") ;;
+        --agent-command) export VF_EXTRACT_AGENT_COMMAND="$2" ;;
         --llm-command) export VF_EXTRACT_LLM_COMMAND="$2" ;;
         --model) export VF_EXTRACT_LLM_MODEL="$2" ;;
       esac
@@ -188,7 +194,7 @@ if [[ -n "$publish" && -z "$apply" ]]; then
 fi
 outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$exploit_out" "$rules_result_out")
 if [[ -n "$apply" ]]; then
-  outputs+=("$upgrades_out" "$validation_out")
+  outputs+=("$upgrades_out" "$migrations_out" "$validation_out")
 fi
 if [[ -n "$publish" ]]; then
   outputs+=("$publish_out")
@@ -286,6 +292,10 @@ else
 fi
 
 if [[ -n "$apply" ]]; then
+  if jq -e 'any(.action == "migrate")' "$decisions_out" >/dev/null && [[ -z "${VF_EXTRACT_AGENT_COMMAND:-}" ]]; then
+    printf 'A decision is migrate: pass --agent-command or set VF_EXTRACT_AGENT_COMMAND.\n' >&2
+    exit 2
+  fi
   if [[ -n "$publish" ]]; then
     # Before any change, so that publish commits only the files that the remediation adds.
     git -C "$checkout" ls-files -z --others --exclude-standard > "$stage/untracked-before"
@@ -296,11 +306,21 @@ if [[ -n "$apply" ]]; then
   if jq -e 'any(.status != "upgraded")' "$stage/upgrades.json" >/dev/null; then
     failed=1
   fi
+  revise=()
+  if jq -e 'any(.action == "migrate")' "$decisions_out" >/dev/null; then
+    # Agent B installs the target and edits the code. validate runs it again on a failed attempt.
+    migrate=("${run[@]}" ctpr migrate "$(realpath -- "$checkout")" --decisions "$(realpath -- "$decisions_out")"
+             --compat "$(realpath -- "$compat_out")" --reachability "$(realpath -- "$reachability_out")")
+    "${migrate[@]}" > "$stage/migrations.json" || failed=1
+    cp -- "$stage/migrations.json" "$migrations_out"
+    printf 'Migrations: %s\n' "$migrations_out"
+    revise=(--revise "$(printf '%q ' "${migrate[@]}" --retry)")
+  fi
   # Only the attempt folders, so a run never leaves an older attempt behind.
   mkdir -p -- "$validation_out"
   rm -rf -- "$validation_out"/attempt-[123]
   "${run[@]}" ctpr validate "$checkout" --decisions "$decisions_out" --functions "$functions_out" \
-    --entry "$entry" --out "$validation_out" "${build[@]}" "${test[@]}" > "$stage/validation.json"
+    --entry "$entry" --out "$validation_out" "${build[@]}" "${test[@]}" "${revise[@]}" > "$stage/validation.json"
   cp -- "$stage/validation.json" "$validation_out/validation.json"
   printf 'Validation: %s (%s)\n' "$validation_out/validation.json" "$(jq -r .status "$stage/validation.json")"
   if [[ "$(jq -r .status "$stage/validation.json")" == failed ]]; then

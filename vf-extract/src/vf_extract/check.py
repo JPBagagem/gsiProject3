@@ -17,6 +17,7 @@ from vf_extract.decide import decide
 from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.exploit import exploit
 from vf_extract.publish import publish
+from vf_extract.migrate import migrate
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.validate import validate
 from vf_extract.dynamic import executed_functions, v8_range
@@ -366,6 +367,13 @@ def cli() -> int:
     upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
     upgrade.add_argument("app", type=Path)
     upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    agent = commands.add_parser("migrate", help="Agent B: install the target of each breaking upgrade and migrate the app's code")
+    agent.add_argument("app", type=Path)
+    agent.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    agent.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
+    agent.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    agent.add_argument("--retry", action="store_true",
+                       help="Skip the install and give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
     judge = commands.add_parser("exploit", help="Estimate whether each reachable CVE can happen in the app, to rank PR priority")
     judge.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
     rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
@@ -404,6 +412,14 @@ def cli() -> int:
     try:
         if args.command == "exploit":
             results = exploit(json.loads(args.reachability.read_text(encoding="utf-8")))
+        elif args.command == "migrate":
+            attempt = os.environ.get("CTPR_ATTEMPT_DIR") if args.retry else None
+            if args.retry and not attempt:
+                raise ValueError("--retry needs CTPR_ATTEMPT_DIR, which ctpr validate sets for --revise")
+            results = migrate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                    for path in (args.decisions, args.compat, args.reachability)),
+                              Path(attempt) if attempt else None)
+            succeeded = all(result["status"] == "migrated" for result in results)
         elif args.command == "rule":
             results, succeeded = rule_command(
                 args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))

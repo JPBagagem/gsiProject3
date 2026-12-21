@@ -76,11 +76,15 @@ class MetricsTest(unittest.TestCase):
             "missingCallees": ["index.js:exports.gone"],
             "appCalls": 4,
             "reachableFunctions": 4,
+            # The app files are not on disk here, so the callee text is unknown.
+            "affectedCalls": [{"file": "index.js", "line": 3, "callee": None},
+                              {"file": "index.js", "line": 4, "callee": None}],
         })
 
     def test_default_export_of_a_removed_file_is_missing(self):
         metrics = self.measure([(2, "old", "module.exports")], [])
         self.assertEqual((metrics["calleeStability"], metrics["developmentEffort"]), (0.0, 1))
+        self.assertEqual(self.measure([], [])["affectedCalls"], [])
 
     def test_package_that_the_app_does_not_call(self):
         metrics = self.measure([], [(("lib", "whole module"), ("lib", "helper"))])

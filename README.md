@@ -4,7 +4,7 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, and Semgrep rule generation (Agent A) are available through the CLI. The other remediation agents and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
+Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, and Semgrep rule generation (Agent A) and code migration (Agent B) are available through the CLI. The other remediation agents and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. Daily orchestration with n8n is future work.
 
 ## Pipeline
 
@@ -552,6 +552,24 @@ If a check fails, or the template cannot be built, the LLM repairs the rule, wit
 
 The template also matches `new x(...)`, `(0, x.default)(...)` and the `__importDefault(require(...))` and `_interopRequireDefault(require(...))` forms that tsc and Babel emit for CommonJS. It can still match a call that it should not: a renamed destructured import (`const {get: request} = require("request")`) calls another API of the package, and a parameter named like the import shadows it. A call in an app file outside `--entry` is checked too, when Jelly reports it, and Semgrep reads files of any size. The rule is as good as Jelly's call graph. It misses a call that Jelly misses, such as dynamic code, and flags a call that Jelly invents. It also flags a call that reaches the function with safe input, so it finds the usage to mitigate and does not judge exploitability.
 
+### Migrate the code for a breaking upgrade
+
+`ctpr migrate` is Agent B. For each group that `ctpr decide` marks `migrate`, it installs the target version in the checkout, as `ctpr upgrade` does, and runs an agent that edits the app's source. It needs an agent CLI that reads the prompt on stdin and edits files in its working directory, set in `VF_EXTRACT_AGENT_COMMAND` (or `run.sh --agent-command`). This is not the LLM command of the other steps, which only returns text. For example, with Claude Code:
+
+```sh
+export VF_EXTRACT_AGENT_COMMAND="claude -p --permission-mode acceptEdits"
+uv run --locked --project vf-extract ctpr migrate APP \
+  --decisions decisions.json --compat compat.json --reachability reachability.json
+```
+
+The prompt holds, as data: the package, the two versions and the CVEs; for each reachable CVE the call `path`, the `entryCalls` and the `targetFunction` from `ctpr check`; `affectedCalls`, the app calls of functions that the target no longer has (from the `ctpr compat` metrics); and the output of the failed build or tests from `ctpr compat`. File names and lines are in the compiled output, so the prompt tells the agent to find the same calls in the source by callee. The agent must not edit `node_modules`, the lockfile, `package.json`, the compiled output or the tests.
+
+Each result has `status` `migrated` or `failed` (the install left a vulnerable copy, or the agent exited with an error or took over 30 minutes). The command exits with status 1 if a group failed. It does not build or test: `ctpr validate` does. With `--retry`, it skips the install and adds the logs of the failed attempt in `CTPR_ATTEMPT_DIR` to the prompt, so it works as `ctpr validate --revise`. `run.sh --apply-upgrades` does both, writes `migrations.json` (`--migrations-out`), and stops before changing anything if a decision is `migrate` and no agent command is set.
+
+**The agent can write to the checkout and to anything your account can reach.** The prompt contains text from advisories and from the app, so run it on a checkout you can discard.
+
+`affectedCalls` is empty when the break is not a removed function. In `jsonwebtoken-breaking`, version 9 rejects the app's 1024-bit key, so the agent only has `entryCalls` and the failing test output. In practice `ctpr check` reports that app as `inconclusive`, because the fix adds files and changes code outside named functions, so `ctpr decide` sends it to `manual-review`. The tests for Agent B force the `reachable` status, and a fake agent that raises the key size to 2048 bits passes `ctpr validate`.
+
 ### Validate the remediations
 
 `ctpr validate` checks the groups whose `action` is `upgrade`, `migrate` or `mitigate`, after they were applied in the checkout. Each attempt:
@@ -656,7 +674,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr rule` (Agent A) | Generates a Semgrep rule for the app calls that reach the vulnerable function, and validates it with Jelly and a safe example. A template builds the rule and the LLM repairs it when a check fails. |
 | `ctpr validate` | Builds, tests, scans and checks the remediated app, with at most three attempts, and saves the logs of each one. |
 | `ctpr publish` | Opens a labeled PR for a validated remediation, or a `manual-review` Issue, without duplicates. |
-| Agent B | Migrates application code to a breaking fixed version. |
+| `ctpr migrate` (Agent B) | Installs the fixed version of a breaking upgrade, then runs an agent that migrates the application code, given the call paths and the affected calls. |
 | Agent C | Applies a code mitigation for the vulnerable usage identified by Agent A. |
 | Semgrep | Validates the generated rule, and runs it to check for vulnerable usage during validation. |
 | `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
