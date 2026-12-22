@@ -618,7 +618,7 @@ Each result has `status` `mitigated` or `failed`. A group with no validated rule
 
 1. Runs the `build` script, if there is one, and the `test` script. An app without a test script fails, because nothing shows that it still works. See [Build and test commands](#build-and-test-commands) for apps that build or test another way.
 2. Scans the checkout again with Trivy.
-3. Runs `ctpr check` on the group's CVEs that the scan still reports. Each one must now be `unreachable`. A CVE with no extraction result counts as `inconclusive`.
+3. Runs `ctpr check` on the group's CVEs that the scan still reports. Each one must now be `unreachable`. For a `mitigate` group, `not-loaded` also passes: Jelly found the function before the mitigation, and now the app no longer loads the package. A CVE with no extraction result counts as `inconclusive`.
 4. Runs `ctpr compat` on the CVEs that are left and saves the result as evidence. It does not decide the result.
 5. For a `mitigate` group, runs the Semgrep rule of `ctpr rule` (from `--rules`, default `rules`) on the app's JavaScript and TypeScript files, without `node_modules`. It must report nothing. The group's `semgrep` lists the matches as `file:line`, and is `null` when the rule file is missing, which fails the group.
 

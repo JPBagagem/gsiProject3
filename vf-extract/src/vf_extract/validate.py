@@ -31,6 +31,18 @@ def build_and_test(app: Path, folder: Path, commands: dict | None) -> dict:
     return result
 
 
+def left_status(group: dict, row: dict | None) -> str:
+    """The status of a CVE that the scan still reports."""
+    if row is None:
+        return "inconclusive"
+    # ctpr check calls this inconclusive, because Jelly may have failed to match the function. Here Jelly did match
+    # it before the mitigation, so the app no longer loads the package. A reason means that more is unknown.
+    if (group["action"] == "mitigate" and row["status"] == "inconclusive" and not row.get("reason")
+            and row.get("vulnerableNodeFound") is False and row.get("level") is None):
+        return "not-loaded"
+    return row["status"]
+
+
 def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder: Path, commands: dict | None,
             rules: Path, exclude: tuple[str, ...] = ()) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
@@ -58,13 +70,13 @@ def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder:
     compat = check_upgrades(app, group_upgrades(left), entry, commands, exclude) if left else []
     save(folder, "compat.json", compat)
 
-    statuses = {(r["id"], r["package"], r["installedVersion"]): r["status"] for r in reachability}
+    rows = {(r["id"], r["package"], r["installedVersion"]): r for r in reachability}
     checked = []
     for group in groups:
         remaining = [c for c in left if c["package"] == group["package"] and c["id"] in group["cves"]]
-        status = {c["id"]: statuses.get((c["id"], c["package"], c["installedVersion"]), "inconclusive")
+        status = {c["id"]: left_status(group, rows.get((c["id"], c["package"], c["installedVersion"])))
                   for c in remaining}
-        passed = all(s == "unreachable" for s in status.values())
+        passed = all(s in ("unreachable", "not-loaded") for s in status.values())
         entry_result = {"package": group["package"], "installedVersion": group["installedVersion"],
                         "action": group["action"], "cves": group["cves"], "remaining": status}
         if group["action"] == "mitigate":
