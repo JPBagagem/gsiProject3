@@ -110,6 +110,22 @@ class ValidateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.validate()
 
+    def test_mitigation_needs_a_rule_that_no_longer_matches(self):
+        (self.app / "fixed").touch()
+        rules = Path(self.out.parent, "rules")
+        rules.mkdir()
+        group = {**GROUP, "action": "mitigate"}
+        for rule, hits, expected, semgrep in ((True, [("src/a.ts", 4)], "failed", ["src/a.ts:4"]),
+                                              (True, [], "passed", []), (False, [], "failed", None)):
+            with self.subTest(rule=rule, hits=hits):
+                (rules / "pkg-1.0.0.yml").unlink(missing_ok=True)
+                if rule:
+                    (rules / "pkg-1.0.0.yml").write_text("rules: []")
+                with patch("vf_extract.validate.semgrep_matches", return_value=hits):
+                    result = validate(self.app, [group], [FUNCTION], self.out, rules=rules)
+                self.assertEqual(result["status"], expected)
+                self.assertEqual(result["attempts"][0]["groups"][0]["semgrep"], semgrep)
+
     def test_only_remediated_groups_are_validated(self):
         result = self.validate(decisions=[{**GROUP, "action": "defer"}])
         self.assertEqual(result, {"status": "nothing-to-validate", "attempts": []})
