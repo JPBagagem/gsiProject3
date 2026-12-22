@@ -65,6 +65,8 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
         result = found.get(cve, {})
         path = ("<br>".join(f"`{cell(hop)}`" for hop in result.get("path") or [])
                 or cell(result.get("reason") or ("No call path found" if result else "")))
+        if result.get("pathStart"):
+            path = f"From a function that the tests ran, not from an app call:<br>{path}"
         rows.append(f"| {cve} | {result.get('status', 'not checked')} | {path} |")
     text = [f"### `{describe(group)}`: {group['action']}", "", *rows]
     upgrade = next((c for c in compat if (c["package"], c["installedVersion"]) == key), None)

@@ -291,7 +291,7 @@ By default, `ctpr check` trusts the version number and finds functions by name a
 
 ### Add evidence from the app's tests (optional)
 
-Jelly can miss calls that are only decided at run time, and then reports `unreachable` for a function that does run. With `--dynamic`, `ctpr check` also runs the app's `test` script and records which of the candidate functions it executes. A function that ran makes the CVE `reachable`, whatever Jelly found. **Use it before you defer a CVE as `unreachable`.** Pass the flag to `ctpr check` or to the Bash script:
+Jelly can miss calls that are only decided at run time, and then reports `unreachable` for a function that does run. With `--dynamic`, `ctpr check` also runs the app's `test` script and records which of the candidate functions it executes. A function that ran makes the CVE `reachable`, whatever Jelly found. So does a path in Jelly's call graph from any function that ran to the vulnerable one, as in Ponta et al. (2020), section 2.5. **Use it before you defer a CVE as `unreachable`.** Pass the flag to `ctpr check` or to the Bash script:
 
 ```sh
 uv run --locked --project vf-extract ctpr check eval/apps/json-server --entry lib \
@@ -308,6 +308,7 @@ Example projection of one result, which is `unreachable` without the flag:
   "executedFunctions": [
     {"name": "read", "file": "node_modules/body-parser/lib/read.js", "startLine": 40}
   ],
+  "pathStart": null,
   "reachable": true,
   "status": "reachable",
   "evidence": "dynamic",
@@ -322,13 +323,19 @@ Example projection of one result, which is `unreachable` without the flag:
 | --- | --- |
 | `static` | Jelly found a possible call. With `--dynamic`, the tests did not execute the function |
 | `dynamic` | The tests executed the function, but Jelly found no call |
-| `combined` | Both |
-| `null` | Neither |
+| `combined` | Both, each on its own |
+| `dynamic-path` | Neither found the function alone, but Jelly's call graph has a path to it from a function that the tests executed |
+| `null` | None of these |
+
+For `dynamic-path`, `pathStart` is the executed function where the path starts, with the same fields as `executedFunctions`. Its `name` is `null` for a function without a name or for the code of a whole file. `path` then lists the line where each function on the way starts, not the call sites, and `entryCalls` is empty, because Jelly found no call from the app. `ctpr rule` therefore fails with `no entry call`, as for `dynamic`. `pathStart` is only present with `--dynamic`, and is `null` for other evidence.
 
 - The tests run in a temporary copy of the app, for at most 10 minutes, so the checkout does not change. Install and build the app first. The copy is not a sandbox: the tests run with your permissions.
 - If some tests fail, the functions that ran still count. If the app has no test script, only static evidence remains. Both cases print a message on stderr.
 - A function that the tests do not execute can still be reachable, so missing dynamic evidence never changes a status.
 - Coverage does not show who called a function. A test tool or test helper that shares a package with the app can therefore make it `reachable`.
+- Functions in the app's test files, and in packages marked `"dev": true` in `package-lock.json`, do not start a path. A package that both the app and a test tool use is not marked `dev`, so its functions do.
+- A path from an executed function can contain calls that never happen, so `dynamic-path` is weaker evidence than `dynamic`. In [the evaluation](eval/precision.md#with---dynamic), 2 of its 5 results were correct.
+- A path cannot start in a file that Jelly did not load, such as a plugin found through a computed `require(name)`.
 - Some executions are missed: in a process that a signal stops, in code that a bundler or another tool rewrites, and in functions that could not be located by a unique name.
 - With `--verify-code`, a result that the code comparison makes `inconclusive` stays so, and keeps its `evidence` and `executedFunctions`.
 
@@ -736,7 +743,7 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
-[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, two of 9 are.
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, none of 5 are, but 8 of the 25 `reachable` results are wrong.
 
 Set `GH_TOKEN` before the first scan of `json-server`, because it can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache).
 
