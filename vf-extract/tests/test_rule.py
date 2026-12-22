@@ -13,7 +13,7 @@ from unittest.mock import patch
 from vf_extract.check import check_findings, cli
 from vf_extract.llm import run_llm
 
-from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, make_rule, rule_command, rule_groups, safe_example, semgrep_matches
+from vf_extract.rule import SemgrepError, SemgrepNotFound, build_template, check_rule, entry_apis, make_rule, rule_command, rule_groups, safe_example, semgrep_matches
 
 ROOT = Path(__file__).resolve().parents[2]
 LODASH = ROOT / "eval/apps/lodash-reachable"
@@ -52,13 +52,64 @@ class TemplateTest(unittest.TestCase):
             "default.ts": ('import request from "request";\nrequest(u);\n', [2]),
             "namespace.js": ('import * as request from "request";\nrequest(u);\n', [2]),
             "named.js": ('import {request} from "request";\nrequest(u);\n', [2]),
-            "renamed.js": ('import {get as request} from "request";\nrequest(u);\n', [2]),
+            "renamed.js": ('import {get as request} from "request";\nrequest(u);\n', []),
             "require.js": ('const request = require("request");\nfunction f() {\n  request(u);\n}\n', [3]),
             "destructured.js": ('const {request} = require("request");\nrequest(u);\n', [2]),
             "interop.js": ('const request = __importDefault(require("request"));\nrequest(u);\n', [2]),
             "new.js": ('import request from "request";\nnew request(1);\n', [2]),
             "local.js": ("function request() {}\nrequest(u);\n", []),
             "other_package.js": ('import request from "other";\nrequest(u);\n', []),
+        })
+
+    def test_renamed_import_only_of_an_entry_api(self):
+        self.assert_matches(build_template("lodash", ["tpl", "fp.map"], {("template", ""), ("chain", "map")}), {
+            "import.js": ('import {template as tpl} from "lodash";\ntpl(x);\n', [2]),
+            "import.ts": ('import _, {chunk, template as tpl} from "lodash";\ntpl(x);\n', [2]),
+            "require.js": ('const {template: tpl} = require("lodash");\ntpl(x);\n', [2]),
+            "var.js": ('var {chunk, template: tpl} = require("lodash");\ntpl(x);\n', [2]),
+            "shorthand.js": ('const {tpl} = require("lodash");\ntpl(x);\n', [2]),
+            "shorthand_let.js": ('let {chunk, tpl} = require("lodash");\ntpl(x);\n', [2]),
+            "member.js": ('const {chain: fp} = require("lodash");\nfp.map(x);\n', [2]),
+            "wrong_import.js": ('import {chunk as tpl} from "lodash";\ntpl(x);\n', []),
+            "wrong_require.js": ('const {chunk: tpl} = require("lodash");\ntpl(x);\n', []),
+            "wrong_prefix.js": ('const {templateSettings: tpl} = require("lodash");\ntpl(x);\n', []),
+            "wrong_member.js": ('const {template: fp} = require("lodash");\nfp.map(x);\n', []),
+        })
+
+    def test_parameter_that_shadows_the_import(self):
+        shadowed = {
+            "function.js": "function f(a, request, b) { request(x); }",
+            "anonymous.js": "g(function (request) { request(x); });",
+            "arrow.js": "const f = (request) => { request(x); };",
+            "bare_arrow.js": "g(request => request(x));",
+            "method.js": "class A { m(request) { request(x); } }",
+            "object_method.js": "const o = { m(request) { request(x); } };",
+            "async.js": "async function f(request) { request(x); }",
+            "async_arrow.js": "const f = async (request) => { request(x); };",
+            "async_method.js": "class A { async m(request) { request(x); } }",
+            "default.js": "function f(request = g) { request(x); }",
+            "default_arrow.js": "const f = (a, request = g) => { request(x); };",
+            "nested.js": "function f(request) { return () => { new request(x); }; }",
+            "typed.ts": "function f(request: any): void { request(x); }",
+            "typed_arrow.ts": "const f = (request: (a: string) => void): void => { request(x); };",
+            "typed_method.ts": "class A { m(a: string, request?: any) { request(x); } }",
+        }
+        real = {
+            "real_function.js": "function f(a, b = 1) { request(x); }",
+            "real_arrow.js": "const f = (a, ...b) => { request(x); };",
+            "real_rest.js": "function f(...a) { request(x); }",
+            "real_method.ts": "class A { m(a: string) { request(x); } }",
+            "real_outer.js": "function f(a) { function h(request) {} request(x); }",
+            "real_callback.js": "request(x, (request) => { g(); });",
+        }
+        # Each file also has a real call on line 3, after the function.
+        self.assert_matches(build_template("request", ["request"]), {
+            name: (f'const request = require("request");\n{code}\nrequest(u);\n', lines)
+            for files, lines in ((shadowed, [3]), (real, [2, 3])) for name, code in files.items()})
+
+    def test_parameter_that_shadows_the_import_of_a_member_callee(self):
+        self.assert_matches(build_template("lodash", ["_.template"]), {
+            "a.js": ('import _ from "lodash";\nconst f = (_) => _.template(x);\nconst g = (a) => _.template(a);\n', [3]),
         })
 
     def test_member_callees_only_from_the_package(self):
@@ -159,11 +210,37 @@ class CheckRuleTest(unittest.TestCase):
         self.assertIn("timed out", result["reason"])
 
 
+class EntryApisTest(unittest.TestCase):
+    def apis(self, source, *calls):
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory) / "app"
+            app.mkdir()
+            (app / "a.js").write_text(source)
+            (app.parent / "outside.js").write_text(source)
+            return entry_apis(app, [{"file": "a.js", "line": line, "callee": callee} if isinstance(line, int)
+                                    else {"file": line, "line": 2, "callee": callee} for line, callee in calls], "pkg")
+
+    def test_imported_names_of_the_entry_calls(self):
+        source = 'const {get: a, post: b, put: c} = require("pkg");\na(1);\nb.run(1);\n(0, a)(1);\n'
+        self.assertEqual(self.apis(source, (2, "a"), (3, "b.run"), (4, "(0, a)"), (2, None)),
+                         {("get", ""), ("post", "run")})
+
+    def test_innermost_import_wins(self):
+        source = ('const {get: a} = require("pkg");\nfunction f() {\n  const {post: a} = require("pkg");\n  a(1);\n}\n'
+                  'a(1);\n')
+        self.assertEqual(self.apis(source, (4, "a")), {("post", "")})
+        self.assertEqual(self.apis(source, (6, "a")), {("get", "")})
+
+    def test_missing_and_outside_files_are_skipped(self):
+        source = 'const {get: a} = require("pkg");\na(1);\n'
+        self.assertEqual(self.apis(source, ("gone.js", "a"), ("../outside.js", "a")), set())
+
+
 class SemgrepMissingTest(unittest.TestCase):
     def test_missing_semgrep_raises_a_clear_error(self):
         with patch("vf_extract.rule.subprocess.run", side_effect=FileNotFoundError("semgrep")):
             with self.assertRaisesRegex(SemgrepNotFound, "Install semgrep"):
-                semgrep_matches(Path("rule.yml"), Path("."))
+                semgrep_matches(Path("rule.yml"), LODASH)
             with self.assertRaises(SemgrepNotFound):
                 check_rule("{}", LODASH, Path("dist"), [LODASH_CALL], "lodash", ["_.template"])
         self.assertTrue(issubclass(SemgrepNotFound, SemgrepError))
@@ -354,6 +431,19 @@ class RuleCommandTest(unittest.TestCase):
 
 @needs_semgrep
 class EndToEndTest(unittest.TestCase):
+    def test_make_rule_accepts_the_renamed_entry_call_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory) / "app"
+            (app / "dist").mkdir(parents=True)
+            (app / "dist/index.js").write_text('const {template: tpl} = require("lodash");\ntpl(x);\n')
+            (app / "dist/other.js").write_text('const {chunk: tpl} = require("lodash");\ntpl(x);\n')
+            call = {"file": "dist/index.js", "line": 2, "callee": "tpl"}
+            made = make_rule("lodash", ["CVE-2099-0001"], ["tpl"], app, Path("dist"), [call])
+            self.assertEqual((made["status"], made["source"]), ("validated", "template"))
+            rule = Path(directory) / "rule.yml"
+            rule.write_text(made["rule"])
+            self.assertEqual(semgrep_matches(rule, app), [("dist/index.js", 2)])
+
     def test_request_no_fix_rule_hits_the_app_call_and_misses_the_safe_example(self):
         app = ROOT / "eval/apps/request-no-fix"
         if not (app / "dist").exists():

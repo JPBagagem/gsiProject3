@@ -58,3 +58,38 @@ def literal_args_of(node) -> bool | None:
 
 def literal_args_at(source: bytes, line: int, column: int) -> bool | None:
     return literal_args_of(call_at(source, line, column))
+
+
+def named_imports(source: bytes, package: str) -> list[tuple[str, str, int, int]]:
+    """The named imports of the package, as (local name, imported name, first line, last line of the scope)."""
+    found = []
+    nodes = [Parser(JS).parse(source).root_node]
+    while nodes:
+        node = nodes.pop()
+        nodes += node.named_children
+        pairs = []
+        if node.type == "import_specifier":
+            statement = node.parent.parent.parent
+            origin = statement.child_by_field_name("source")
+            name = node.child_by_field_name("name")
+            pairs = [(node.child_by_field_name("alias") or name, name)]
+        elif node.type == "variable_declarator" and node.child_by_field_name("name").type == "object_pattern":
+            statement = node.parent
+            value = node.child_by_field_name("value")
+            if value is None or value.type != "call_expression" or value.child_by_field_name("function").text != b"require":
+                continue
+            origin = next(iter(value.child_by_field_name("arguments").named_children), None)
+            for item in node.child_by_field_name("name").named_children:
+                if item.type == "shorthand_property_identifier_pattern":
+                    pairs.append((item, item))
+                elif item.type == "pair_pattern":
+                    local = item.child_by_field_name("value")
+                    if local.type == "assignment_pattern":
+                        local = local.child_by_field_name("left")
+                    pairs.append((local, item.child_by_field_name("key")))
+        if not pairs or origin is None or origin.type != "string" or origin.text[1:-1].decode() != package:
+            continue
+        scope = statement.parent
+        found += [(local.text.decode(), name.text.decode().strip("\"'"), scope.start_point.row + 1, scope.end_point.row + 1)
+                  for local, name in pairs if local.type in ("identifier", "shorthand_property_identifier_pattern")]
+    return found
