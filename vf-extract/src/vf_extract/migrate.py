@@ -20,10 +20,14 @@ def agent_command() -> list[str]:
     return command
 
 
+def find_upgrade(group: dict, compat: list) -> dict:
+    return next((c for c in compat if (c["package"], c["installedVersion"]) ==
+                 (group["package"], group["installedVersion"])), {})
+
+
 def migrate_prompt(group: dict, compat: list, reachability: list, logs: dict | None = None) -> str:
     """What the agent gets: the call paths into the vulnerable code, the app calls the upgrade affects, and the failure."""
-    upgrade = next((c for c in compat if (c["package"], c["installedVersion"]) ==
-                    (group["package"], group["installedVersion"])), {})
+    upgrade = find_upgrade(group, compat)
     reached = [{key: row.get(key) for key in ("id", "targetFunction", "path", "entryCalls")}
                for row in reachability
                if row["id"] in group["cves"] and row["package"] == group["package"] and row["status"] == "reachable"]
@@ -81,7 +85,10 @@ def migrate(app: Path, decisions: list, compat: list, reachability: list, attemp
     for group in groups:
         result = {key: group[key] for key in ("package", "installedVersion", "targetVersion")}
         if not attempt:
-            installed = apply_upgrade(app, group)
+            # ctpr compat only gets to the install when the app has the installed version. ctpr upgrade runs
+            # between the two, and can already have replaced it.
+            tried = (find_upgrade(group, compat).get("compatibility") or {}).get("install", "not-run") != "not-run"
+            installed = apply_upgrade(app, group, tried)
             if installed["status"] != "upgraded":
                 results.append({**result, "status": "failed", "reason": installed["reason"]})
                 continue

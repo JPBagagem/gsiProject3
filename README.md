@@ -416,7 +416,7 @@ In the copy, the check edits `package.json` and `package-lock.json` so that ever
 
 An upgrade that passed together with others has `testedWith`, the list of those others. It was not tested on its own, so a problem that another upgrade hides is not seen. This matters if you apply only some of the upgrades. `ctpr validate` still builds and tests what was applied.
 
-An upgraded package can ask for a version of another one that is below its target. The check then asks for the target there too, so that no such copy is left.
+An upgraded package can ask for a version of another one that is below its target. The check then asks for the target there too, so that no such copy is left. It can also bring in a version above the target. That counts as upgraded, so the tested version can be newer than `targetVersion`.
 
 #### Reuse of passed upgrades
 
@@ -494,7 +494,7 @@ For a group with no fixed version, `release` estimates when the package will nex
 
 ### Apply the compatible upgrades
 
-`ctpr upgrade` installs each group whose `action` is `upgrade` in the app's own checkout. It changes `package.json`, `package-lock.json` and `node_modules`, so run it on a clean working tree.
+`ctpr upgrade` installs each group whose `action` is `upgrade` in the app's own checkout. It changes `package.json`, `package-lock.json` and `node_modules`, so run it on a clean working tree. A package that an earlier upgrade of the same run already replaced counts as `upgraded`, with no steps. `ctpr migrate` does the same, and still runs the agent.
 
 ```sh
 uv run --locked --project vf-extract ctpr upgrade eval/apps/minimist-transitive \

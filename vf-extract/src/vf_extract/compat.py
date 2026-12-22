@@ -189,16 +189,28 @@ def installed_copies(lock: dict, package: str, version: str) -> list[str]:
     return [item["path"] for item in cve["installations"]]
 
 
+def package_versions(lock: dict, package: str) -> dict[str, str]:
+    """The version of each installed copy of a package, by path."""
+    return {path: entry["version"] for path, entry in lock["packages"].items()
+            if "node_modules/" in path and "version" in entry
+            and entry.get("name", path.rpartition("node_modules/")[2]) == package}
+
+
+def replacement(lock: dict, original: dict, package: str, target: str) -> str | None:
+    """The copy at the target, or else the lowest one above it that the original lockfile did not have."""
+    if exact := installed_copies(lock, package, target):
+        return exact[0]
+    known = set(package_versions(original, package).values())
+    newer = [(version_key(version), path) for path, version in package_versions(lock, package).items()
+             if version not in known and version_key(version) > version_key(target)]
+    return min(newer)[1] if newer else None
+
+
 def outdated_copies(lock: dict, original: dict, package: str, installed: str, target: str) -> list[str]:
     """Copies of the installed version, and copies below the target that the original lockfile did not have."""
-    def versions(packages: dict) -> dict[str, str]:
-        return {path: entry["version"] for path, entry in packages.items()
-                if "node_modules/" in path and "version" in entry
-                and entry.get("name", path.rpartition("node_modules/")[2]) == package}
-
-    known = set(versions(original["packages"]).values()) - {installed}
+    known = set(package_versions(original, package).values()) - {installed}
     low, high = version_key(installed), version_key(target)
-    return [path for path, version in versions(lock["packages"]).items()
+    return [path for path, version in package_versions(lock, package).items()
             if version not in known and low <= version_key(version) < high]
 
 
@@ -286,11 +298,12 @@ def try_upgrades(clean: Path, copy: Path, groups: list[dict], graph: dict | None
             if paths:
                 declare_target(copy, lock["packages"], paths, package, target)
     for (group, package, installed, target, copies), (paths, _, _) in zip(upgrades, outdated):
-        replaced = installed_copies(lock, package, target)
+        # Another upgrade can bring in a version above the target, which has the fix too.
+        replaced = replacement(lock, original, package, target)
         if paths or not replaced:
             return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
         if graph:
-            group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced[0])
+            group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced)
     result = {**result, "install": "passed", **build_and_test(copy, commands)}
     if "failed" in (result["build"], result["tests"]):
         step = "build" if result["build"] == "failed" else "tests"

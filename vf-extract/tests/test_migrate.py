@@ -51,6 +51,21 @@ class MigrateTest(unittest.TestCase):
             self.assertEqual([r["status"] for r in results], ["migrated"])
             self.assertTrue((Path(app) / "src.txt").exists())
 
+    def test_package_that_an_earlier_upgrade_replaced_is_migrated(self):
+        def run(version, install):
+            with patch.dict(os.environ, {"VF_EXTRACT_AGENT_COMMAND": AGENT}), TemporaryDirectory() as app:
+                (Path(app) / "package-lock.json").write_text(json.dumps({"packages": {
+                    "": {"dependencies": {"jwt": "*"}}, "node_modules/jwt": {"version": version}}}), encoding="utf-8")
+                compat = [{**COMPAT[0], "compatibility": {"install": install}}]
+                result, = migrate(Path(app), [GROUP], compat, REACH)
+                return result["status"], (Path(app) / "src.txt").exists()
+
+        self.assertEqual(run("2.0.0", "passed"), ("migrated", True))
+        # ctpr compat did not find 1.0.0 either, so the decisions are for another state of the app.
+        self.assertEqual(run("2.0.0", "not-run"), ("failed", False))
+        # Replaced, but by a version that is still below the target.
+        self.assertEqual(run("1.5.0", "passed"), ("failed", False))
+
     def test_agent_errors_are_failed_results(self):
         for command in (f"{sys.executable} -c 'raise SystemExit(3)'", "no-such-agent-command"):
             with patch.dict(os.environ, {"VF_EXTRACT_AGENT_COMMAND": command}), TemporaryDirectory() as app, \
