@@ -110,6 +110,14 @@ class PlanTest(unittest.TestCase):
         [pr] = plan([group("a", "upgrade")], PASSED, reachability)
         self.assertIn("| CVE-2099-0001 | inconclusive | No call path found |", pr["body"])
 
+    def test_path_from_an_executed_function_says_where_it_starts(self):
+        reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0", "status": "reachable",
+                         "path": ["node_modules/a/x.js:7", "node_modules/a/y.js:3"],
+                         "pathStart": {"name": "run", "file": "node_modules/a/x.js", "startLine": 7}}]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability)
+        self.assertIn("| reachable | From a function that the tests ran, not from an app call:<br>"
+                      "`node_modules/a/x.js:7`<br>`node_modules/a/y.js:3` |", pr["body"])
+
     def test_metrics_say_why_they_are_missing(self):
         def risk(metrics):
             compat = [{"package": "a", "installedVersion": "1.0.0", "targetVersion": "2.0.0", "changeType": "minor",

@@ -8,6 +8,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from vf_extract.compat import run, step_command
+from vf_extract.extract import is_test
+from vf_extract.metrics import in_app, parse_functions
 
 # Jest runs each file as `({"Object.<anonymous>":function(...){` + code + this, which moves every offset.
 JEST_SUFFIX = len("\n}});")
@@ -15,6 +17,8 @@ JEST_SUFFIX = len("\n}});")
 
 def utf16_length(source: bytes) -> int:
     """Measure source in the units of V8 offsets."""
+    if source.isascii():
+        return len(source)
     return len(source.decode("utf-8", errors="replace").encode("utf-16-le")) // 2
 
 
@@ -70,3 +74,55 @@ def executed_functions(app: Path, commands: dict | None = None) -> dict[str, set
             # What ran before the failure did run, so it still counts.
             print(f"The tests failed, so dynamic evidence can be incomplete:\n{output}", file=sys.stderr)
         return read_coverage(copy, coverage)
+
+
+def may_start(graph: dict, location: str, file: str, packages: dict) -> bool:
+    """Say whether an executed function can start a path. Test tools and test files run only in the tests."""
+    if in_app(graph, location):
+        return not is_test(file)
+    owner = max((path for path in packages if path and file.startswith(f"{path}/")), key=len, default="")
+    return not packages.get(owner, {}).get("dev")
+
+
+def executed_paths(app: Path, graph: dict, executed: dict[str, set[tuple[int, int]]],
+                   packages: dict) -> dict[tuple[str, tuple[int, int]], list[dict]]:
+    """Follow Jelly's call graph from the executed functions.
+
+    Return a shortest path to each function reached, by file and V8 range. packages is that of package-lock.json.
+    """
+    parsed, places, ranges, previous = {}, {}, {}, {}
+    for key, location in graph["functions"].items():
+        index, _, position = location.partition(":")
+        file = graph["files"][int(index)]
+        if file not in parsed:
+            source = (app / file).read_bytes()
+            parsed[file] = source, parse_functions(source)
+        source, functions = parsed[file]
+        name, node = functions.get(position, (None, None))
+        key = int(key)
+        places[key] = {"name": name, "file": file, "startLine": int(position.partition(":")[0])}
+        if node is not None:
+            ranges[key] = v8_range(source, node)
+        # The only other location that Jelly reports is the whole module, which ran if the file was loaded.
+        ran = file in executed if node is None else ranges[key] in executed.get(file, ())
+        if ran and may_start(graph, location, file, packages):
+            previous[key] = None
+
+    edges = {}
+    for caller, callee in graph["fun2fun"]:
+        edges.setdefault(caller, []).append(callee)
+    queue = list(previous)
+    for key in queue:  # Grows while it is read, so the first path to a function is a shortest one.
+        for callee in edges.get(key, ()):
+            if callee not in previous:
+                previous[callee] = key
+                queue.append(callee)
+
+    paths = {}
+    for key in previous.keys() & ranges.keys():
+        path, step = [], key
+        while step is not None:
+            path.append(places[step])
+            step = previous[step]
+        paths[places[key]["file"], ranges[key]] = path[::-1]
+    return paths

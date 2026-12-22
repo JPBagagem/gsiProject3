@@ -21,7 +21,7 @@ from vf_extract.migrate import migrate
 from vf_extract.mitigate import mitigate
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.validate import validate
-from vf_extract.dynamic import executed_functions, v8_range
+from vf_extract.dynamic import executed_functions, executed_paths, v8_range
 
 
 COUNTERS = {
@@ -63,12 +63,13 @@ NO_CALL_CWES = {
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
     r"\s|Loading vulnerability|Analyzing module|Analyzed packages|Detected vulnerable|Call edges|Calls with"
-    r"|Functions with|Analysis (time|errors|diagnostics)|Vulnerability "
+    r"|Functions with|Analysis (time|errors|diagnostics)|Vulnerability |Call graph written"
 )
 
 
 def run_jelly(app: Path, spec: Path, entry: Path = Path("dist"),
-              exclude: tuple[str, ...] = ()) -> tuple[dict, list, list[str]]:
+              exclude: tuple[str, ...] = (), graph: Path | None = None) -> tuple[dict, list, list[str]]:
+    """Run Jelly with the vulnerability spec. It also writes its call graph to `graph`, if given."""
     target = (app / entry).resolve()
     if not target.is_relative_to(app):
         raise ValueError("The Jelly entry must be inside the app")
@@ -86,6 +87,7 @@ def run_jelly(app: Path, spec: Path, entry: Path = Path("dist"),
                 ROOT / "node_modules/.bin/jelly", "--basedir", app, *exclude_flag(exclude),
                 "--no-tty", "--loglevel", "info", "--vulnerabilities-full", "-v", spec,
                 "--diagnostics-json", diagnostics, "--callstacks-json", stacks,
+                *(["--callgraph-json", graph] if graph else []),
                 "--", target.relative_to(app),
             ],
             cwd=app,
@@ -267,13 +269,13 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
-    package_paths = []
+    packages = {}
     if lock.is_file():
-        package_paths = list(json.loads(lock.read_text(encoding="utf-8")).get("packages", {}))
+        packages = json.loads(lock.read_text(encoding="utf-8")).get("packages", {})
     prepared = []
     combined = {}
     for finding in findings:
-        specs, resolved, matches, located = installed_specs(app, finding, package_paths)
+        specs, resolved, matches, located = installed_specs(app, finding, list(packages))
         installed = None
         if verify:
             installed = compare_versions(app, finding["package"], finding["installedVersion"], matches)
@@ -286,26 +288,31 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             ids.add(shared["npm"]["url"])
         prepared.append((finding, ids, resolved, installed, located))
 
+    executed, paths = {}, {}
     if combined:
         with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
             spec_file = Path(directory) / "spec.json"
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
-            _, stacks, log = run_jelly(app, spec_file, entry, exclude)
+            graph_file = Path(directory) / "graph.json" if dynamic else None
+            _, stacks, log = run_jelly(app, spec_file, entry, exclude, graph_file)
+            if dynamic and (executed := executed_functions(app, commands)):
+                paths = executed_paths(app, json.loads(graph_file.read_text(encoding="utf-8")), executed, packages)
         counts = count_by_vulnerability(log)
-    executed = executed_functions(app, commands) if dynamic and combined else {}
 
     results = []
     for finding, ids, resolved, installed, located in prepared:
         result = {key: finding[key] for key in ("id", "package", "installedVersion")}
         if verify:
             result["installedCode"] = installed
-        ran = []
+        ran, linked = [], []
         for function in located:
             offsets = function.pop("offsets")
+            if path := paths.get((function["file"], offsets)):
+                linked.append((path, function["name"]))
             if offsets in executed.get(function["file"], ()) and function not in ran:
                 ran.append(function)
         if dynamic:
-            result["executedFunctions"] = ran
+            result.update(executedFunctions=ran, pathStart=None)
         if not ids:
             results.append({
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
@@ -335,6 +342,14 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             evidence = "combined" if evidence else "dynamic"
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
+        elif linked and not evidence:
+            # Neither method found the function alone, but Jelly has a path to it from a function that ran.
+            path, target = min(linked, key=lambda item: len(item[0]))
+            evidence = "dynamic-path"
+            status = "reachable"
+            report.update(reachable=True, targetFunction=target,
+                          path=[f"{step['file']}:{step['startLine']}" for step in path])
+            result["pathStart"] = path[0]
         result.update(report, status=status, evidence=evidence)
         if exclude and status != "reachable":
             # A path can go through a package that Jelly did not read, so no path proves nothing.
