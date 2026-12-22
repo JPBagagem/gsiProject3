@@ -1,10 +1,12 @@
 import json
+import os
 import shutil
 import unittest
 from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades
 
@@ -16,7 +18,62 @@ def cve(number, *fixes, package="pkg", installed="1.0.0"):
             "installedVersion": installed, "fixedVersions": list(fixes)}
 
 
+def setUpModule():
+    # An empty cache, so that no test reuses a result from an earlier run.
+    cache = unittest.enterModuleContext(TemporaryDirectory())
+    unittest.enterModuleContext(patch.dict(os.environ, {"XDG_CACHE_HOME": cache}))
+
+
 class CompatTest(unittest.TestCase):
+    def test_only_passed_upgrades_are_reused(self):
+        passed = {"status": "compatible", "tests": "passed"}
+        groups = group_upgrades([cve(1, "1.0.1"), cve(2, "2.0.1", package="other", installed="2.0.0")])
+        tried = []
+
+        def check(app, statuses, commands=None, entry=Path("dist"), graph=True):
+            """Run check_upgrades with fake installs. Returns the names tried and the results."""
+            tried.clear()
+
+            def attempt(clean, copy, group, graph, commands):
+                tried.append(group["package"])
+                if graph:
+                    group["metrics"] = {"calleeStability": 1.0}
+                return {**passed, "status": statuses[group["package"]]}
+
+            with patch("vf_extract.compat.run", return_value=(True, "")), \
+                    patch("vf_extract.compat.call_graph", return_value={"functions": {}} if graph else None), \
+                    patch("vf_extract.compat.try_upgrade", side_effect=attempt), redirect_stderr(StringIO()):
+                results = check_upgrades(app, groups, entry, commands)
+            return list(tried), results
+
+        with TemporaryDirectory() as directory:
+            app = Path(directory) / "app"
+            app.mkdir()
+            (app / "package.json").write_text("{}")
+            (app / "package-lock.json").write_text("{}")
+            both = {"pkg": "compatible", "other": "compatible"}
+            self.assertEqual(check(app, both, graph=False)[0], ["pkg", "other"])
+            # Nothing was saved without metrics, and a failed upgrade is not saved.
+            first = check(app, {"pkg": "compatible", "other": "incompatible"})
+            self.assertEqual(first[0], ["pkg", "other"])
+            names, second = check(app, both)
+            self.assertEqual(names, ["other"])
+            self.assertEqual(second[0], first[1][0])
+            self.assertEqual(check(app, both), ([], second))
+            # Folders that the check does not use.
+            for folder in (".git", "node_modules"):
+                (app / folder).mkdir()
+                (app / folder / "file").write_text("x")
+            self.assertEqual(check(app, both)[0], [])
+            # Anything that can change the result starts again.
+            self.assertEqual(check(app, both, commands={"tests": "make test"})[0], ["pkg", "other"])
+            self.assertEqual(check(app, both, entry=Path("lib"))[0], ["pkg", "other"])
+            (app / "index.js").write_text("code")
+            self.assertEqual(check(app, both)[0], ["pkg", "other"])
+            (app / "package-lock.json").write_text('{"packages": {}}')
+            self.assertEqual(check(app, both)[0], ["pkg", "other"])
+            self.assertEqual(check(app, both)[0], [])
+
     def test_lodash_cves_share_one_upgrade(self):
         fixes = {"CVE-2021-23337": "4.17.21", "CVE-2020-28500": "4.17.21",
                  "CVE-2025-13465": "4.17.23", "CVE-2026-4800": "4.18.0"}

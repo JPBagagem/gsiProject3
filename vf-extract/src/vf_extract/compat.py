@@ -1,7 +1,9 @@
 """Group CVEs into upgrades and try each one in an isolated copy of the app."""
 
+import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import signal
@@ -14,6 +16,7 @@ from pathlib import Path
 
 from vf_extract.metrics import upgrade_metrics
 from vf_extract.scan import add_installations, own_packages, resolve
+from vf_extract.store import cache_file, read, save
 
 ROOT = Path(__file__).resolve().parents[3]
 TIMEOUT = 600
@@ -265,8 +268,39 @@ def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None, comman
     return {**result, "status": "compatible", "reason": "The tests passed after the upgrade"}
 
 
+def app_state(app: Path, entry: Path, commands: dict | None) -> str:
+    """Hash all that decides whether an upgrade passes: the app, the commands, the tools and this package."""
+    digest = hashlib.sha256()
+
+    def add(*parts: object) -> None:
+        digest.update(json.dumps([str(part) for part in parts]).encode())
+
+    versions = [subprocess.run([tool, "--version"], cwd=app, capture_output=True, text=True, check=True).stdout
+                for tool in ("node", "npm")]
+    add(*versions, platform.system(), platform.machine(), entry, sorted((commands or {}).items()))
+    for file in (*sorted(Path(__file__).parent.glob("*.py")), ROOT / "package-lock.json"):
+        add(file.name, hashlib.sha256(file.read_bytes()).hexdigest())
+    for folder, folders, files in os.walk(app):
+        # .git changes with every commit, and the check installs its own node_modules.
+        folders[:] = sorted(set(folders) - {".git", "node_modules"})
+        for name in sorted([*folders, *files]):
+            path = Path(folder) / name
+            if path.is_symlink():
+                add(path.relative_to(app), "link", os.readlink(path))
+            elif path.is_file():
+                add(path.relative_to(app), path.stat().st_mode & 0o111, hashlib.sha256(path.read_bytes()).hexdigest())
+    return digest.hexdigest()
+
+
+def upgrade_file(state: str, group: dict) -> Path:
+    key = json.dumps([state, group["package"], group["installedVersion"], group["targetVersion"]])
+    return cache_file("compat", hashlib.sha256(key.encode()).hexdigest())
+
+
 def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), commands: dict | None = None) -> list[dict]:
     """Add the SemVer change, the risk metrics and the result of trying each upgrade on its own.
+
+    An upgrade that passed is not tried again until something in app_state changes.
 
     commands maps "build" and "tests" to shell commands that replace the app's npm scripts.
     """
@@ -280,10 +314,21 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), co
     upgrades = [group for group in results if group["targetVersion"]]
     if not upgrades:
         return results
+    state = None
+    if (app / "package-lock.json").is_file():
+        state = app_state(app, entry, commands)
+        for group in upgrades:
+            if saved := read(upgrade_file(state, group)):
+                group.update(json.loads(saved))
+                print(f"Reusing the passed check of {group['package']} {group['installedVersion']} -> "
+                      f"{group['targetVersion']}", file=sys.stderr)
+        upgrades = [group for group in upgrades if group["compatibility"] is None]
+        if not upgrades:
+            return results
     blocked = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
     with tempfile.TemporaryDirectory(prefix="ctpr-compat-") as directory:
         clean = Path(directory) / "clean"
-        if not (app / "package-lock.json").is_file():
+        if state is None:
             blocked["reason"] = "The app has no package-lock.json"
         else:
             print("Checking the app before any upgrade", file=sys.stderr)
@@ -308,4 +353,8 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), co
             copy = Path(directory) / "upgrade"
             group["compatibility"] = try_upgrade(clean, copy, group, graph, commands)
             shutil.rmtree(copy, ignore_errors=True)
+            # Only passes, so that a flaky failure is tried again. Without metrics, Jelly may have failed.
+            if group["compatibility"]["status"] == "compatible" and group["metrics"]:
+                save(upgrade_file(state, group),
+                     json.dumps({key: group[key] for key in ("metrics", "compatibility")}).encode())
     return results
