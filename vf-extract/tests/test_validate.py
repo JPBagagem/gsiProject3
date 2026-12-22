@@ -126,6 +126,24 @@ class ValidateTest(unittest.TestCase):
                 self.assertEqual(result["status"], expected)
                 self.assertEqual(result["attempts"][0]["groups"][0]["semgrep"], semgrep)
 
+    def test_mitigation_that_removes_the_import_passes(self):
+        (self.app / "fixed").touch()
+        self.scan.return_value = [CVE]
+        rules = Path(self.out.parent, "rules")
+        rules.mkdir()
+        (rules / "pkg-1.0.0.yml").write_text("rules: []")
+        gone = {**FUNCTION, "status": "inconclusive", "reason": None, "vulnerableNodeFound": False, "level": None}
+        for action, change, expected in (("mitigate", {}, "not-loaded"), ("upgrade", {}, "inconclusive"),
+                                         ("mitigate", {"reason": "analysis excluded x"}, "inconclusive"),
+                                         ("mitigate", {"level": "package"}, "inconclusive"),
+                                         ("mitigate", {"vulnerableNodeFound": True}, "inconclusive")):
+            with self.subTest(action=action, change=change):
+                self.check.return_value = [{**gone, **change}]
+                with patch("vf_extract.validate.semgrep_matches", return_value=[]):
+                    result = validate(self.app, [{**GROUP, "action": action}], [FUNCTION], self.out, rules=rules)
+                self.assertEqual(result["attempts"][0]["groups"][0]["remaining"], {"CVE-2099-0001": expected})
+                self.assertEqual(result["status"], "passed" if expected == "not-loaded" else "failed")
+
     def test_only_remediated_groups_are_validated(self):
         result = self.validate(decisions=[{**GROUP, "action": "defer"}])
         self.assertEqual(result, {"status": "nothing-to-validate", "attempts": []})
