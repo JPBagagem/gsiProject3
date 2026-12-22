@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tree_sitter import Parser
 
+from vf_extract.calls import callee_at
 from vf_extract.changed_fns import JS, fingerprint, source_position
 
 FUNCTIONS = {
@@ -57,6 +58,20 @@ def reachable_functions(graph: dict) -> set[int]:
 
 def in_app(graph: dict, location: str) -> bool:
     return "node_modules" not in graph["files"][int(location.partition(":")[0])].split("/")
+
+
+def affected_calls(graph: dict, app: Path, ids: list) -> list[dict]:
+    """The app calls that reach a function the target lacks, as file, line and callee, for an agent to edit."""
+    found = []
+    for call in ids:
+        index, line, column, *_ = (int(part) for part in graph["calls"][str(call)].split(":"))
+        file = graph["files"][index]
+        try:
+            callee = callee_at((app / file).read_bytes(), line, column - 1)  # Jelly counts columns from 1
+        except OSError:
+            callee = None
+        found.append({"file": file, "line": line, "callee": callee})
+    return sorted(found, key=lambda call: (call["file"], call["line"], str(call["callee"])))
 
 
 def upgrade_metrics(graph: dict, before: Path, old: list[str], after: Path, new: str) -> dict:
@@ -117,4 +132,5 @@ def upgrade_metrics(graph: dict, before: Path, old: list[str], after: Path, new:
         "missingCallees": sorted(f"{file}:{name}" for (file, name), found in callees.items() if not found),
         "appCalls": len(calls),
         "reachableFunctions": len(distinct),
+        "affectedCalls": affected_calls(graph, before, [call for call, missing in calls.items() if missing]),
     }

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.check import LOG_TOTALS, check_findings, count_by_vulnerability, run_jelly
+from vf_extract.check import COUNTERS, LOG_TOTALS, MATCHES, check_findings, count_by_vulnerability, run_jelly, summarize
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "eval/specs/jelly/lodash-template-4.17.20.json"
@@ -31,6 +31,54 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual(report["status"], "reachable" if expected else "unreachable")
                 self.assertFalse(unresolved["reachable"])
                 self.assertEqual(unresolved["status"], "inconclusive")
+
+    def test_entry_calls(self):
+        finding = {
+            "id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20",
+            "functions": [{"name": "template", "file": "lodash.js"}],
+        }
+        for app, expected in (
+            ("lodash-reachable", [{"file": "dist/index.js", "line": 2, "callee": "_.template", "literalArgs": True}]),
+            ("lodash-unreachable", []),
+        ):
+            with self.subTest(app=app):
+                result, = check_findings(ROOT / "eval/apps" / app, [finding], Path("dist"))
+                self.assertEqual(result["entryCalls"], expected)
+
+    def test_entry_calls_ignore_hops_in_node_modules(self):
+        app = ROOT / "eval/apps/lodash-reachable"
+        diagnostics = {"vulnerabilities": {**{counter: 0 for counter in COUNTERS.values()}, MATCHES: 1}}
+        hop = {"sourceLocation": {"filename": str(app / "node_modules/x/index.js"),
+                                  "start": {"line": 1, "column": 0}, "end": {"line": 1, "column": 3}}}
+        stacks = [{"vulnerability": {"functionName": "f"}, "paths": {"stacks": [[hop]]}}]
+        self.assertEqual(summarize(app, diagnostics, stacks)["entryCalls"], [])
+
+    def test_unchecked_changes_make_no_path_inconclusive(self):
+        template = {"id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20",
+                    "functions": [{"name": "template", "file": "lodash.js"}]}
+        cases = {
+            "complete": ({"incomplete": [], "cweIds": ["CWE-94"]}, None),
+            "incomplete": ({"incomplete": ["lodash.js: changes code outside a named function"]}, "lodash.js: changes"),
+            "malicious": ({"cweIds": ["CWE-506"]}, "CWE-506"),
+            "insecure default": ({"cweIds": ["CWE-1188"]}, "CWE-1188"),
+        }
+        findings = [{**template, "id": name, **fields} for name, (fields, _) in cases.items()]
+        for app, path_found in (("lodash-reachable", True), ("lodash-unreachable", False)):
+            for result in check_findings(ROOT / "eval/apps" / app, findings, Path("dist")):
+                with self.subTest(app=app, case=result["id"]):
+                    reason = cases[result["id"]][1]
+                    if path_found or reason is None:
+                        # A path found by Jelly, and a complete check, keep their status.
+                        self.assertEqual(result["status"], "reachable" if path_found else "unreachable")
+                        self.assertNotIn("reason", result)
+                    else:
+                        self.assertEqual(result["status"], "inconclusive")
+                        self.assertIn(reason, result["reason"])
+        # Without a located function, the reason is the gap in the check, not the missing match.
+        result, = check_findings(ROOT / "eval/apps/lodash-unreachable",
+                                 [{**template, "functions": [], "cweIds": ["CWE-506"]}], Path("dist"))
+        self.assertEqual(result["status"], "inconclusive")
+        self.assertIn("CWE-506", result["reason"])
 
     def test_one_run_keeps_cves_apart(self):
         def finding(cve, *names):

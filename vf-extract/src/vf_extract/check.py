@@ -6,14 +6,21 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 from collections import Counter
-from functools import cache
 from pathlib import Path
 
+from vf_extract.calls import call_at, callee_of, literal_args_of
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
-from vf_extract.compat import ROOT, check_upgrades, group_upgrades, version_key
+from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
+from vf_extract.decide import decide
+from vf_extract.rule import SemgrepError, rule_command
+from vf_extract.exploit import exploit
+from vf_extract.publish import publish
+from vf_extract.migrate import migrate
+from vf_extract.mitigate import mitigate
+from vf_extract.upgrade import apply_upgrades
+from vf_extract.validate import validate
 from vf_extract.dynamic import executed_functions, v8_range
 
 
@@ -47,6 +54,11 @@ UNCONFIRMED = {
     "fixed": "The installed code matches the version after the fix",
     "unclear": "The installed code does not clearly match the version before or after the fix",
     "modified": "The installed code differs from the published release of this version",
+}
+# The vulnerability can act without a call to any function, so an unreachable function proves nothing.
+NO_CALL_CWES = {
+    "CWE-506": "The package can contain malicious code (CWE-506), which can run without a call to the function",
+    "CWE-1188": "The vulnerability is an insecure default (CWE-1188), which can apply without a call to the function",
 }
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
@@ -107,6 +119,18 @@ def count_by_vulnerability(log: list[str]) -> dict[str, dict[str, Counter]]:
     return counts
 
 
+def entry_call(app: Path, location: dict) -> tuple[str, int, str | None, bool | None] | None:
+    """The app call that starts a Jelly call stack, or None when it is inside node_modules."""
+    file = os.path.relpath(location["filename"], app)
+    if "node_modules" in Path(file).parts:
+        return None
+    try:
+        call = call_at((app / file).read_bytes(), location["start"]["line"], location["start"]["column"])
+    except OSError:
+        call = None
+    return file, location["start"]["line"], callee_of(call), literal_args_of(call)
+
+
 def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
     summary = diagnostics["vulnerabilities"]
     levels = {level: summary[counter] for level, counter in COUNTERS.items()}
@@ -115,10 +139,12 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         raise ValueError("Jelly returned invalid vulnerability counts")
 
     paths = []
+    entry_calls = set()
     for entry in stacks:
         for stack in entry["paths"]["stacks"]:
             if stack:
                 locations = [call["sourceLocation"] for call in stack]
+                entry_calls.add(entry_call(app, locations[0]))
                 hops = [
                     f"{os.path.relpath(loc['filename'], app)}:{loc['start']['line']}"
                     for loc in locations
@@ -134,34 +160,12 @@ def summarize(app: Path, diagnostics: dict, stacks: list) -> dict:
         "reachable": reachable,
         "vulnerableNodeFound": matches > 0,
         "path": path,
+        "entryCalls": [{"file": f, "line": n, "callee": c, "literalArgs": a} for f, n, c, a in sorted(
+            (item for item in entry_calls if item), key=lambda item: (item[0], item[1], item[2] or "", str(item[3])))],
         "targetFunction": target,
         "level": level,
         "levels": levels,
     }
-
-
-@cache
-def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
-    """Download the JavaScript files that the package published for a version, without installing it."""
-    try:
-        version_key(version)  # npm would also accept a URL or a folder here.
-        with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
-            # Run in the app, so that npm uses its registry settings.
-            subprocess.run(
-                ["npm", "pack", "--loglevel", "error", "--ignore-scripts", "--pack-destination", directory,
-                 "--", f"{package}@{version}"],
-                cwd=app, stdout=subprocess.DEVNULL, check=True, timeout=120,
-            )
-            archive, = Path(directory).iterdir()
-            with tarfile.open(archive) as tar:
-                return {
-                    # npm ignores the name of the top folder.
-                    member.name.partition("/")[2]: tar.extractfile(member).read()
-                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
-                }
-    except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
-        print(f"Cannot compare with the published {package}@{version}: {error}", file=sys.stderr)
-        return None
 
 
 def compare_versions(app: Path, package: str, version: str, matches: list[tuple[str, str, dict]]) -> str:
@@ -250,7 +254,15 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
-def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False) -> list[dict]:
+def unchecked_reason(finding: dict) -> str | None:
+    """Say why no path to the functions does not make the finding unreachable, if a reason applies."""
+    if finding.get("incomplete"):
+        return "The fix also changes code that the function check does not cover: " + "; ".join(finding["incomplete"])
+    return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
+
+
+def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False,
+                   commands: dict | None = None) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
@@ -279,7 +291,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
             _, stacks, log = run_jelly(app, spec_file, entry)
         counts = count_by_vulnerability(log)
-    executed = executed_functions(app) if dynamic and combined else {}
+    executed = executed_functions(app, commands) if dynamic and combined else {}
 
     results = []
     for finding, ids, resolved, installed, located in prepared:
@@ -296,9 +308,9 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
         if not ids:
             results.append({
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
-                "vulnerableNodeFound": False, "path": [],
+                "vulnerableNodeFound": False, "path": [], "entryCalls": [],
                 "targetFunction": None,
-                "reason": finding.get("error", "No unique installed function matched"),
+                "reason": finding.get("error") or unchecked_reason(finding) or "No unique installed function matched",
             })
             continue
         totals = {}
@@ -323,6 +335,8 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
         result.update(report, status=status, evidence=evidence)
+        if status != "reachable" and (reason := unchecked_reason(finding)):
+            result.update(status="inconclusive", reason=reason)
         if installed in UNCONFIRMED:
             # The path and the executed functions stay in the result as evidence for the manual review.
             result.update(reachable=False, status="inconclusive", reason=UNCONFIRMED[installed])
@@ -346,17 +360,123 @@ def cli() -> int:
     compat.add_argument("--cves", required=True, type=Path, help="Phase 1 scan JSON")
     compat.add_argument("--entry", type=Path, default=Path("dist"),
                         help="App entry file or directory, for the risk metrics (default: dist)")
+    choose = commands.add_parser("decide", help="Choose one action per upgrade group and write deferred-cves.json")
+    choose.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    choose.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
+    choose.add_argument("--deferred-out", type=Path, default=Path("deferred-cves.json"),
+                        help="File for the deferred CVEs, replaced if it exists (default: deferred-cves.json)")
+    upgrade = commands.add_parser("upgrade", help="Apply the upgrades that ctpr decide chose, in the app's checkout")
+    upgrade.add_argument("app", type=Path)
+    upgrade.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    agent = commands.add_parser("migrate", help="Agent B: install the target of each breaking upgrade and migrate the app's code")
+    agent.add_argument("app", type=Path)
+    agent.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    agent.add_argument("--compat", required=True, type=Path, help="ctpr compat JSON")
+    agent.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    agent.add_argument("--retry", action="store_true",
+                       help="Skip the install and give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
+    fence = commands.add_parser("mitigate", help="Agent C: remove the usage that the Semgrep rule of each group to mitigate flags")
+    fence.add_argument("app", type=Path)
+    fence.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    fence.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    fence.add_argument("--rules", type=Path, default=Path("rules"),
+                       help="Folder of the rules of ctpr rule (default: rules)")
+    fence.add_argument("--retry", action="store_true",
+                       help="Give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
+    judge = commands.add_parser("exploit", help="Estimate whether each reachable CVE can happen in the app, to rank PR priority")
+    judge.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
+    rule.add_argument("app", type=Path)
+    rule.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    rule.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
+    rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    rule.add_argument("--rules-out", type=Path, default=Path("rules"),
+                      help="Folder for the validated rules (default: rules)")
+    check_fix = commands.add_parser("validate", help="Build, test, scan and check the remediated app, up to three times")
+    check_fix.add_argument("app", type=Path)
+    check_fix.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    check_fix.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
+    check_fix.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
+    check_fix.add_argument("--rules", type=Path, default=Path("rules"),
+                           help="Folder of the rules of ctpr rule, run for the groups to mitigate (default: rules)")
+    check_fix.add_argument("--out", type=Path, default=Path("validation"),
+                           help="Folder for the result and logs of each attempt (default: validation)")
+    check_fix.add_argument("--revise", help="Shell command run in the app after a failed attempt, such as an agent. "
+                                            "CTPR_ATTEMPT_DIR names the failed attempt's folder")
+    output = commands.add_parser("publish", help="Open a PR for a validated remediation, or Issues for a manual review")
+    output.add_argument("app", type=Path, help="Root of the app's git repository, with a GitHub remote")
+    output.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
+    output.add_argument("--validation", required=True, type=Path, help="ctpr validate JSON")
+    output.add_argument("--dry-run", action="store_true", help="Print what would be opened, and change nothing")
+    output.add_argument("--reachability", type=Path, help="ctpr check JSON, for the call paths in the PR")
+    output.add_argument("--compat", type=Path, help="ctpr compat JSON, for the metrics and tests in the PR")
+    output.add_argument("--max-open-prs", type=int,
+                        help="Open no PR while this many ctpr PRs are open (default: maxOpenPrs in ctpr.json, else 5)")
+    output.add_argument("--untracked-before", type=Path,
+                        help="Output of git ls-files -z --others --exclude-standard from before the remediation. "
+                             "New untracked files are then committed too")
+    output.add_argument("--exploitability", type=Path,
+                        help="ctpr exploit JSON. A reachable CVE that is not exploitable then gets medium-priority")
+    for command in (compat, check_fix):
+        command.add_argument("--build", help="Shell command that builds the app, in place of its npm build script")
+    for command in (check, compat, check_fix):
+        command.add_argument("--test", help="Shell command that runs the app's tests, in place of its npm test script")
     args = parser.parse_args()
+    commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
+    succeeded = True
     try:
-        if args.command == "compat":
+        if args.command == "exploit":
+            results = exploit(json.loads(args.reachability.read_text(encoding="utf-8")))
+        elif args.command == "migrate":
+            attempt = os.environ.get("CTPR_ATTEMPT_DIR") if args.retry else None
+            if args.retry and not attempt:
+                raise ValueError("--retry needs CTPR_ATTEMPT_DIR, which ctpr validate sets for --revise")
+            results = migrate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                    for path in (args.decisions, args.compat, args.reachability)),
+                              Path(attempt) if attempt else None)
+            succeeded = all(result["status"] == "migrated" for result in results)
+        elif args.command == "mitigate":
+            attempt = os.environ.get("CTPR_ATTEMPT_DIR") if args.retry else None
+            if args.retry and not attempt:
+                raise ValueError("--retry needs CTPR_ATTEMPT_DIR, which ctpr validate sets for --revise")
+            results = mitigate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                     for path in (args.decisions, args.reachability)),
+                               args.rules, Path(attempt) if attempt else None)
+            succeeded = all(result["status"] == "mitigated" for result in results)
+        elif args.command == "rule":
+            results, succeeded = rule_command(
+                args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                      for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
+        elif args.command == "publish":
+            results = publish(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                    for path in (args.decisions, args.validation)), args.dry_run,
+                              set(filter(None, args.untracked_before.read_text(encoding="utf-8").split("\0")))
+                              if args.untracked_before else None,
+                              *(json.loads(path.read_text(encoding="utf-8")) if path else []
+                                for path in (args.reachability, args.compat)),
+                              args.max_open_prs,
+                              json.loads(args.exploitability.read_text(encoding="utf-8"))
+                              if args.exploitability else None)
+        elif args.command == "validate":
+            results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
+                                                     for path in (args.decisions, args.functions)),
+                               args.out, args.entry, args.revise, commands, args.rules)
+        elif args.command == "upgrade":
+            results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
+        elif args.command == "decide":
+            results, deferred = decide(*(json.loads(path.read_text(encoding="utf-8"))
+                                         for path in (args.reachability, args.compat)))
+            args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
+        elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry)
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
-            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic)
+            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands)
         print(json.dumps(results, indent=2))
-        return 0
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return 0 if succeeded else 1
+    except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,
+            AttributeError) as error:
         print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1
 

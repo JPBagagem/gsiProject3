@@ -27,6 +27,7 @@ def normalize(report: dict) -> list[dict]:
                 "fixedVersions": [],
                 "description": "",
                 "patchLinks": [],
+                "cweIds": [],
             })
             for fixed in (finding.get("FixedVersion") or "").split(","):
                 # Some advisories list the first fixed version as a range, such as ">=4.17.11".
@@ -34,6 +35,9 @@ def normalize(report: dict) -> list[dict]:
                 if fixed and fixed not in cve["fixedVersions"]:
                     cve["fixedVersions"].append(fixed)
             cve["description"] = cve["description"] or finding.get("Description") or ""
+            for cwe in finding.get("CweIDs") or []:
+                if cwe not in cve["cweIds"]:
+                    cve["cweIds"].append(cwe)
             refs = finding.get("References") or []
             # shortcut: recognize GitHub commit references, extend when other patch hosts are needed
             for link in refs:
@@ -92,19 +96,21 @@ def add_installations(cves: list[dict], lock: dict) -> None:
         ]
 
 
+def scan(checkout: Path) -> list[dict]:
+    raw = subprocess.check_output(["trivy", "fs", "--format", "json", "."], cwd=checkout)
+    cves = normalize(json.loads(raw))
+    # shortcut: only the root npm lockfile is read, use Trivy's Target when checkouts have several
+    lock = checkout / "package-lock.json"
+    add_installations(cves, json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {})
+    return cves
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
     args = parser.parse_args()
     try:
-        raw = subprocess.check_output(
-            ["trivy", "fs", "--format", "json", "."], cwd=args.checkout
-        )
-        cves = normalize(json.loads(raw))
-        # shortcut: only the root npm lockfile is read, use Trivy's Target when checkouts have several
-        lock = args.checkout / "package-lock.json"
-        add_installations(cves, json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {})
-        print(json.dumps(cves, indent=2))
+        print(json.dumps(scan(args.checkout), indent=2))
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Scan failed: {exc}\n")
 
