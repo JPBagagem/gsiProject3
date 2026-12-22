@@ -6,7 +6,8 @@ import shlex
 import subprocess
 from pathlib import Path
 
-from vf_extract.upgrade import apply_upgrade
+from vf_extract.compat import package_versions, version_key
+from vf_extract.upgrade import apply_upgrade, read_lock
 
 TIMEOUT = 1800
 LOGS = ("build.log", "tests.log", "result.json")
@@ -25,7 +26,15 @@ def find_upgrade(group: dict, compat: list) -> dict:
                  (group["package"], group["installedVersion"])), {})
 
 
-def migrate_prompt(group: dict, compat: list, reachability: list, logs: dict | None = None) -> str:
+def installed_version(app: Path, group: dict) -> str:
+    """The version that the app loads, which can be above the target if another upgrade brought it in."""
+    package, target = group["package"], group["targetVersion"]
+    version = package_versions(read_lock(app), package).get(f"node_modules/{package}", target)
+    # A copy below the target belongs to another group, and the target is nested under a dependency.
+    return version if version_key(version) >= version_key(target) else target
+
+
+def migrate_prompt(group: dict, version: str, compat: list, reachability: list, logs: dict | None = None) -> str:
     """What the agent gets: the call paths into the vulnerable code, the app calls the upgrade affects, and the failure."""
     upgrade = find_upgrade(group, compat)
     reached = [{key: row.get(key) for key in ("id", "targetFunction", "path", "entryCalls")}
@@ -33,7 +42,7 @@ def migrate_prompt(group: dict, compat: list, reachability: list, logs: dict | N
                if row["id"] in group["cves"] and row["package"] == group["package"] and row["status"] == "reachable"]
     metrics = upgrade.get("metrics") or {}
     data = {
-        "package": group["package"], "from": group["installedVersion"], "to": group["targetVersion"],
+        "package": group["package"], "from": group["installedVersion"], "to": version,
         "cves": group["cves"],
         "reachableCves": reached,
         "affectedCalls": metrics.get("affectedCalls", []),
@@ -42,7 +51,7 @@ def migrate_prompt(group: dict, compat: list, reachability: list, logs: dict | N
         "failedAttempt": logs,
     }
     return (
-        f"Migrate this Node.js app to {group['package']} {group['targetVersion']}, which is already installed. "
+        f"Migrate this Node.js app to {group['package']} {version}, which is already installed. "
         f"The upgrade fixes {', '.join(group['cves'])} but is a breaking change. "
         "Edit the app's own source so that its build and tests pass again and its behavior stays the same. "
         "Change only what the upgrade needs. Do not edit node_modules, the lockfile, package.json or the compiled "
@@ -92,7 +101,7 @@ def migrate(app: Path, decisions: list, compat: list, reachability: list, attemp
             if installed["status"] != "upgraded":
                 results.append({**result, "status": "failed", "reason": installed["reason"]})
                 continue
-        prompt = migrate_prompt(group, compat, reachability, logs)
+        prompt = migrate_prompt(group, installed_version(app, group), compat, reachability, logs)
         if reason := run_agent(command, prompt, app):
             results.append({**result, "status": "failed", "reason": reason})
         else:
