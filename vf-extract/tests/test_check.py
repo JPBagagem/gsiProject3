@@ -80,6 +80,20 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(result["status"], "inconclusive")
         self.assertIn("CWE-506", result["reason"])
 
+    def test_excluded_packages_make_no_path_inconclusive(self):
+        finding = {"id": "CVE-2021-23337", "package": "lodash", "installedVersion": "4.17.20",
+                   "functions": [{"name": "template", "file": "lodash.js"}]}
+        for app, exclude, status in (
+            ("lodash-reachable", ("left-pad",), "reachable"),
+            ("lodash-unreachable", ("left-pad",), "inconclusive"),
+            # Jelly does not read the excluded package, so the path disappears.
+            ("lodash-reachable", ("left-pad", "lodash"), "inconclusive"),
+        ):
+            with self.subTest(app=app, exclude=exclude):
+                result, = check_findings(ROOT / "eval/apps" / app, [finding], Path("dist"), exclude=exclude)
+                self.assertEqual(result["status"], status)
+                self.assertEqual("excluded left-pad" in result.get("reason", ""), status == "inconclusive")
+
     def test_one_run_keeps_cves_apart(self):
         def finding(cve, *names):
             return {

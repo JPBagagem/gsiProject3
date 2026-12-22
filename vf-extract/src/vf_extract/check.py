@@ -12,7 +12,7 @@ from pathlib import Path
 
 from vf_extract.calls import call_at, callee_of, literal_args_of
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
-from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
+from vf_extract.compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
 from vf_extract.decide import decide
 from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.exploit import exploit
@@ -67,7 +67,8 @@ ROUTINE_LOG = re.compile(
 )
 
 
-def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, list, list[str]]:
+def run_jelly(app: Path, spec: Path, entry: Path = Path("dist"),
+              exclude: tuple[str, ...] = ()) -> tuple[dict, list, list[str]]:
     target = (app / entry).resolve()
     if not target.is_relative_to(app):
         raise ValueError("The Jelly entry must be inside the app")
@@ -82,7 +83,7 @@ def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, 
         stacks = Path(directory) / "stacks.json"
         process = subprocess.run(
             [
-                ROOT / "node_modules/.bin/jelly", "--basedir", app,
+                ROOT / "node_modules/.bin/jelly", "--basedir", app, *exclude_flag(exclude),
                 "--no-tty", "--loglevel", "info", "--vulnerabilities-full", "-v", spec,
                 "--diagnostics-json", diagnostics, "--callstacks-json", stacks,
                 "--", target.relative_to(app),
@@ -262,7 +263,7 @@ def unchecked_reason(finding: dict) -> str | None:
 
 
 def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False,
-                   commands: dict | None = None) -> list[dict]:
+                   commands: dict | None = None, exclude: tuple[str, ...] = ()) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
@@ -289,7 +290,7 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
         with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
             spec_file = Path(directory) / "spec.json"
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
-            _, stacks, log = run_jelly(app, spec_file, entry)
+            _, stacks, log = run_jelly(app, spec_file, entry, exclude)
         counts = count_by_vulnerability(log)
     executed = executed_functions(app, commands) if dynamic and combined else {}
 
@@ -335,6 +336,9 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
         result.update(report, status=status, evidence=evidence)
+        if exclude and status != "reachable":
+            # A path can go through a package that Jelly did not read, so no path proves nothing.
+            result.update(status="inconclusive", reason="No path found, but the analysis excluded " + ", ".join(exclude))
         if status != "reachable" and (reason := unchecked_reason(finding)):
             result.update(status="inconclusive", reason=reason)
         if installed in UNCONFIRMED:
@@ -421,6 +425,9 @@ def cli() -> int:
         command.add_argument("--build", help="Shell command that builds the app, in place of its npm build script")
     for command in (check, compat, check_fix):
         command.add_argument("--test", help="Shell command that runs the app's tests, in place of its npm test script")
+        command.add_argument("--exclude-packages", type=lambda names: tuple(filter(None, names.split(","))), default=(),
+                             metavar="NAMES", help="Comma-separated packages that Jelly does not analyze. "
+                                                   "A CVE with no path found is then inconclusive")
     args = parser.parse_args()
     commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
     succeeded = True
@@ -460,7 +467,7 @@ def cli() -> int:
         elif args.command == "validate":
             results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                      for path in (args.decisions, args.functions)),
-                               args.out, args.entry, args.revise, commands, args.rules)
+                               args.out, args.entry, args.revise, commands, args.rules, args.exclude_packages)
         elif args.command == "upgrade":
             results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
         elif args.command == "decide":
@@ -469,10 +476,11 @@ def cli() -> int:
             args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
         elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands)
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands, args.exclude_packages)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
-            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands)
+            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands,
+                                     args.exclude_packages)
         print(json.dumps(results, indent=2))
         return 0 if succeeded else 1
     except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,

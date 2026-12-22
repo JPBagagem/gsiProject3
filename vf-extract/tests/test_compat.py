@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades
+from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades, outdated_copies
 
 EVAL = Path(__file__).resolve().parents[2] / "eval"
 
@@ -34,15 +34,17 @@ class CompatTest(unittest.TestCase):
             """Run check_upgrades with fake installs. Returns the names tried and the results."""
             tried.clear()
 
-            def attempt(clean, copy, group, graph, commands):
-                tried.append(group["package"])
+            def attempt(clean, copy, groups, graph, commands):
+                tried.append("+".join(group["package"] for group in groups))
                 if graph:
-                    group["metrics"] = {"calleeStability": 1.0}
-                return {**passed, "status": statuses[group["package"]]}
+                    for group in groups:
+                        group["metrics"] = {"calleeStability": 1.0}
+                failed = [s for group in groups if (s := statuses[group["package"]]) != "compatible"]
+                return {**passed, "status": failed[0] if failed else "compatible", "reason": "x"}
 
             with patch("vf_extract.compat.run", return_value=(True, "")), \
                     patch("vf_extract.compat.call_graph", return_value={"functions": {}} if graph else None), \
-                    patch("vf_extract.compat.try_upgrade", side_effect=attempt), redirect_stderr(StringIO()):
+                    patch("vf_extract.compat.try_upgrades", side_effect=attempt), redirect_stderr(StringIO()):
                 results = check_upgrades(app, groups, entry, commands)
             return list(tried), results
 
@@ -52,10 +54,12 @@ class CompatTest(unittest.TestCase):
             (app / "package.json").write_text("{}")
             (app / "package-lock.json").write_text("{}")
             both = {"pkg": "compatible", "other": "compatible"}
-            self.assertEqual(check(app, both, graph=False)[0], ["pkg", "other"])
+            self.assertEqual(check(app, both, graph=False)[0], ["pkg+other"])
             # Nothing was saved without metrics, and a failed upgrade is not saved.
             first = check(app, {"pkg": "compatible", "other": "incompatible"})
-            self.assertEqual(first[0], ["pkg", "other"])
+            # Together first, then each on its own because one of them failed.
+            self.assertEqual(first[0], ["pkg+other", "pkg", "other"])
+            self.assertNotIn("testedWith", first[1][0]["compatibility"])
             names, second = check(app, both)
             self.assertEqual(names, ["other"])
             self.assertEqual(second[0], first[1][0])
@@ -66,12 +70,23 @@ class CompatTest(unittest.TestCase):
                 (app / folder / "file").write_text("x")
             self.assertEqual(check(app, both)[0], [])
             # Anything that can change the result starts again.
-            self.assertEqual(check(app, both, commands={"tests": "make test"})[0], ["pkg", "other"])
-            self.assertEqual(check(app, both, entry=Path("lib"))[0], ["pkg", "other"])
+            self.assertEqual(check(app, both, commands={"tests": "make test"})[0], ["pkg+other"])
+            self.assertEqual(check(app, both, entry=Path("lib"))[0], ["pkg+other"])
             (app / "index.js").write_text("code")
-            self.assertEqual(check(app, both)[0], ["pkg", "other"])
+            self.assertEqual(check(app, both)[0], ["pkg+other"])
             (app / "package-lock.json").write_text('{"packages": {}}')
-            self.assertEqual(check(app, both)[0], ["pkg", "other"])
+            self.assertEqual(check(app, both)[0], ["pkg+other"])
+            names, results = check(app, both)
+            self.assertEqual(names, [])
+            self.assertEqual([r["compatibility"]["testedWith"] for r in results], [["other@2.0.1"], ["pkg@1.0.1"]])
+            # A pass together does not count for another set of upgrades.
+            pair, groups = groups, groups[:1]
+            names, results = check(app, both)
+            self.assertEqual(names, ["pkg"])
+            self.assertNotIn("testedWith", results[0]["compatibility"])
+            # pkg has now passed alone, which holds for any set. other only passed with pkg.
+            groups = pair
+            self.assertEqual(check(app, both)[0], ["other"])
             self.assertEqual(check(app, both)[0], [])
 
     def test_lodash_cves_share_one_upgrade(self):
@@ -152,6 +167,17 @@ class CompatTest(unittest.TestCase):
         ):
             with self.subTest(installed=installed, target=target):
                 self.assertEqual(change_type(installed, target), expected)
+
+    def test_outdated_copies_are_the_installed_version_and_new_ones_below_the_target(self):
+        def lock(**versions):
+            return {"packages": {"": {}, **{f"node_modules/{parent}/node_modules/pkg": {"version": version}
+                                            for parent, version in versions.items()}}}
+
+        original = lock(a="1.0.0", b="1.5.0")
+        # b had 1.5.0 before the upgrade, so it belongs to another group. c is new and below the target.
+        after = lock(a="1.0.0", b="1.5.0", c="1.2.0", d="2.0.0", e="2.1.0")
+        self.assertEqual(outdated_copies(after, original, "pkg", "1.0.0", "2.0.0"),
+                         ["node_modules/a/node_modules/pkg", "node_modules/c/node_modules/pkg"])
 
     def test_target_is_declared_only_where_the_vulnerable_copy_is_used(self):
         with TemporaryDirectory() as directory:

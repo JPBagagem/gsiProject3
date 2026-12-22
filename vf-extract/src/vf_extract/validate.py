@@ -32,7 +32,7 @@ def build_and_test(app: Path, folder: Path, commands: dict | None) -> dict:
 
 
 def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder: Path, commands: dict | None,
-            rules: Path) -> dict:
+            rules: Path, exclude: tuple[str, ...] = ()) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     result = build_and_test(app, folder, commands)
     if result["build"] == "failed" or result["tests"] != "passed":
@@ -52,10 +52,10 @@ def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder:
     reachability = []
     if findings:
         from vf_extract.check import check_findings  # check.py imports this module for its CLI
-        reachability = check_findings(app, findings, entry)
+        reachability = check_findings(app, findings, entry, exclude=exclude)
     save(folder, "reachability.json", reachability)
     # Recorded as evidence: an upgrade that is still possible for what is left.
-    compat = check_upgrades(app, group_upgrades(left), entry, commands) if left else []
+    compat = check_upgrades(app, group_upgrades(left), entry, commands, exclude) if left else []
     save(folder, "compat.json", compat)
 
     statuses = {(r["id"], r["package"], r["installedVersion"]): r["status"] for r in reachability}
@@ -81,7 +81,7 @@ def attempt(app: Path, groups: list[dict], functions: list, entry: Path, folder:
 
 def validate(app: Path, decisions: list, functions: list, out: Path,
              entry: Path = Path("dist"), revise: str | None = None, commands: dict | None = None,
-             rules: Path = Path("rules")) -> dict:
+             rules: Path = Path("rules"), exclude: tuple[str, ...] = ()) -> dict:
     if not isinstance(decisions, list) or not isinstance(functions, list):
         raise ValueError("Expected the JSON arrays of ctpr decide and the extraction results")
     groups = [g for g in decisions if g["action"] in REMEDIATED]
@@ -90,7 +90,8 @@ def validate(app: Path, decisions: list, functions: list, out: Path,
     attempts = []
     for number in range(1, ATTEMPTS + 1):
         folder = out / f"attempt-{number}"
-        result = {"attempt": number, **attempt(app, groups, functions, entry, folder, commands, rules), "logs": str(folder)}
+        result = {"attempt": number, **attempt(app, groups, functions, entry, folder, commands, rules, exclude),
+                  "logs": str(folder)}
         save(folder, "result.json", result)
         attempts.append(result)
         if result["passed"]:
