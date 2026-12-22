@@ -28,7 +28,7 @@ def release_notes(package: str, version: str) -> str:
     try:
         return github_notes(package, version, npm)
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
-        # Includes the GitHub rate limit for anonymous requests.
+        # Includes the GitHub rate limit.
         return f"The release notes could not be read. See {npm}"
 
 
@@ -39,7 +39,7 @@ def github_notes(package: str, version: str, npm: str) -> str:
         return f"No GitHub repository is listed. See {npm}"
     repo = f"{match[1]}/{match[2]}"
     for tag in (f"v{version}", version):
-        # The anonymous GitHub API, like extraction: public releases need no login.
+        # The same reader as extraction: public releases need no login, and GH_TOKEN raises the rate limit.
         try:
             body = (json.loads(read_url(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))["body"] or "").strip()
         except HTTPError as error:

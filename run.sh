@@ -224,7 +224,26 @@ done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 stage=$(mktemp -d)
-trap 'rm -rf -- "$stage"' EXIT
+timings=()
+current=
+# Ends the stage that is running and starts the next one.
+start_stage() {
+  local now=${EPOCHREALTIME/[.,]/}
+  if [[ -n "$current" ]]; then
+    timings+=("$(printf '| %s | %d.%d |' "$current" $(((now - since) / 1000000)) $(((now - since) / 100000 % 10)))")
+  fi
+  current=$1
+  since=$now
+}
+finish() {
+  start_stage ''
+  printf '\nTime per stage:\n'
+  # GitHub Actions shows this file on the page of the run.
+  printf '%s\n' '| Stage | Seconds |' '| --- | ---: |' "${timings[@]}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  rm -rf -- "$stage"
+}
+trap finish EXIT
+start_stage 'install tools'
 tools_dir=${XDG_CACHE_HOME:-"$HOME/.cache"}/ctpr
 export PATH="$tools_dir/bin:$tools_dir/node/bin:$HOME/.local/bin:$PATH"
 check_tool uv
@@ -246,10 +265,12 @@ if [[ -f "$checkout/package-lock.json" && ! -d "$checkout/node_modules" ]]; then
 fi
 run=(uv run --locked --project "$repo_dir/vf-extract")
 
+start_stage scan
 "${run[@]}" ctpr-scan "$checkout" > "$stage/cves.json"
 jq -c '.[]' "$stage/cves.json" > "$stage/queue.jsonl"
 cp -- "$stage/cves.json" "$cves_out"
 
+start_stage extract
 failed=0
 : > "$stage/results.jsonl"
 while IFS= read -r cve; do
@@ -266,19 +287,23 @@ done < "$stage/queue.jsonl"
 
 jq -s '.' "$stage/results.jsonl" > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
+start_stage check
 # Each step writes to the stage first, so a failed step does not leave a partial file.
 "${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" "${test[@]}" > "$stage/reachability.json"
 cp -- "$stage/reachability.json" "$reachability_out"
 printf 'Reachability results: %s\n' "$reachability_out"
 
+start_stage exploit
 "${run[@]}" ctpr exploit --reachability "$reachability_out" > "$stage/exploitability.json"
 cp -- "$stage/exploitability.json" "$exploit_out"
 printf 'Exploitability: %s\n' "$exploit_out"
 
+start_stage compat
 "${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" "${build[@]}" "${test[@]}" > "$stage/compat.json"
 cp -- "$stage/compat.json" "$compat_out"
 printf 'Upgrade results: %s\n' "$compat_out"
 
+start_stage decide
 "${run[@]}" ctpr decide --reachability "$reachability_out" --compat "$compat_out" \
   --deferred-out "$stage/deferred.json" > "$stage/decisions.json"
 cp -- "$stage/decisions.json" "$decisions_out"
@@ -286,6 +311,7 @@ cp -- "$stage/deferred.json" "$deferred_out"
 printf 'Decisions: %s\nDeferred CVEs: %s\n' "$decisions_out" "$deferred_out"
 
 if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
+  start_stage rule
   check_tool semgrep
   "${run[@]}" ctpr rule "$checkout" --decisions "$decisions_out" --reachability "$reachability_out" \
     --entry "$entry" --rules-out "$rules_out" > "$stage/rules.json" || failed=1
@@ -308,6 +334,7 @@ if [[ -n "$apply" ]]; then
     # Before any change, so that publish commits only the files that the remediation adds.
     git -C "$checkout" ls-files -z --others --exclude-standard > "$stage/untracked-before"
   fi
+  start_stage upgrade
   "${run[@]}" ctpr upgrade "$checkout" --decisions "$decisions_out" > "$stage/upgrades.json"
   cp -- "$stage/upgrades.json" "$upgrades_out"
   printf 'Applied upgrades: %s\n' "$upgrades_out"
@@ -316,6 +343,7 @@ if [[ -n "$apply" ]]; then
   fi
   revise=()
   if jq -e 'any(.action == "migrate")' "$decisions_out" >/dev/null; then
+    start_stage migrate
     # Agent B installs the target and edits the code. validate runs it again on a failed attempt.
     migrate=("${run[@]}" ctpr migrate "$(realpath -- "$checkout")" --decisions "$(realpath -- "$decisions_out")"
              --compat "$(realpath -- "$compat_out")" --reachability "$(realpath -- "$reachability_out")")
@@ -325,6 +353,7 @@ if [[ -n "$apply" ]]; then
     revise=("$(printf '%q ' "${migrate[@]}" --retry)")
   fi
   if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
+    start_stage mitigate
     # Agent C edits the code that Agent A's rule flags. validate runs it again on a failed attempt.
     mitigate=("${run[@]}" ctpr mitigate "$(realpath -- "$checkout")" --decisions "$(realpath -- "$decisions_out")"
               --reachability "$(realpath -- "$reachability_out")" --rules "$(realpath -- "$rules_out")")
@@ -333,6 +362,7 @@ if [[ -n "$apply" ]]; then
     printf 'Mitigations: %s\n' "$mitigations_out"
     revise+=("$(printf '%q ' "${mitigate[@]}" --retry)")
   fi
+  start_stage validate
   # A failed attempt reruns each agent, one after the other.
   if ((${#revise[@]})); then
     revise=(--revise "$(IFS=';'; printf '%s' "${revise[*]}")")
@@ -348,6 +378,7 @@ if [[ -n "$apply" ]]; then
     failed=1
   fi
   if [[ -n "$publish" ]]; then
+    start_stage publish
     "${run[@]}" ctpr publish "$checkout" --decisions "$decisions_out" \
       --validation "$validation_out/validation.json" --untracked-before "$stage/untracked-before" \
       --reachability "$reachability_out" --compat "$compat_out" --exploitability "$exploit_out" "${max_open[@]}" \

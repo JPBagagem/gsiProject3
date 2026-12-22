@@ -210,6 +210,12 @@ export VF_EXTRACT_LLM_COMMAND="claude -p --model claude-haiku-5-5 --safe-mode --
 
 [The fallback was tested with this model](eval/llm-fallback.md) on 33 CVEs with known functions, three times each. 87 of the 99 answers were right, including 36 that correctly found no function in the description. A name without a file is often not unique in the package, so `ctpr check` was `inconclusive` for 41 of the 45 findings.
 
+### GitHub rate limit and commit cache
+
+`vf-extract` reads each fix commit from the GitHub API. Without a login, GitHub allows 60 requests per hour, and a CVE past the limit fails with `rate limit exceeded`. Set `GH_TOKEN` to raise the limit, for example with `export GH_TOKEN=$(gh auth token)`. The token is sent only to `api.github.com`.
+
+Commits and the files they change are saved in `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr/commits`, so later runs do not download them again. Only URLs with a full 40-character SHA are saved, because their content never changes. Delete the folder to clear the cache. `ctpr compat` keeps [passed upgrades](#reuse-of-passed-upgrades) next to it.
+
 ### What the scan covers
 
 **Advisories without a CVE ID are kept.** Trivy uses another ID, such as `GHSA-5p4m-2wfm-xmqj`, when an advisory has no CVE. The `id` field then holds that ID, and the later steps treat the finding like any other. Where this document says CVE, it includes these findings.
@@ -401,6 +407,17 @@ A CVE with no listed fix above the installed version has `"fixedByTarget": false
 | `inconclusive` | The upgrade could not be judged. For example, the app already failed before it, or the install failed |
 
 In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
+
+#### Reuse of passed upgrades
+
+An upgrade with status `compatible` is saved with its metrics in `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr/compat`. The next run reuses it, and prints `Reusing the passed check`, if all of these are the same:
+
+- The package, its installed version and the target version
+- The app's files, including the lockfile and build output, but not `.git` or `node_modules`
+- The entry and the build and test commands
+- Node.js, npm, the operating system and the code of this pipeline
+
+Every other status is tried again, so a flaky failure does not stay. An upgrade without metrics is also tried again, because Jelly may have failed. When all upgrades are reused, the app itself is not installed or tested either. A saved pass can be out of date if npm would now install newer transitive packages, or if the tests depend on something outside the app, such as a server or the date. `ctpr validate` still builds and tests the upgraded app on every run. Delete the folder to try everything again.
 
 ### Estimate the risk of each upgrade
 
@@ -622,7 +639,7 @@ With `--reachability reachability.json --compat compat.json`, the PR shows the e
 - Each CVE with its reachability, and the call path from Jelly or the reason
 - The SemVer change and the [risk metrics](#estimate-the-risk-of-each-upgrade), with the number of functions or calls behind each one. When Jelly finds no call from the app to the package and no function that the app can reach, the PR says so instead of showing empty metrics
 - The tests of the upgrade on its own from `ctpr compat`, and the build and tests of the last validation attempt
-- The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They come from the anonymous GitHub API, so they need no login, but they share its limit of 60 requests per hour. Past it, the PR links to the npm page
+- The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They need no login, but they count toward the [GitHub rate limit](#github-rate-limit-and-commit-cache). Past it, the PR links to the npm page
 
 The commit message keeps only the summary. `run.sh --publish` passes both files.
 
@@ -633,6 +650,22 @@ The branch name and the titles depend only on the packages, versions and actions
 A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
 
 The commit holds the changed tracked files. It holds new untracked files only with `--untracked-before FILE`, the output of `git ls-files -z --others --exclude-standard` saved before the remediation. A file that was untracked before, such as a local `.env`, stays out, and so do files that `.gitignore` excludes. Each result lists the committed new files in `added` and the other untracked files in `leftOut`. `run.sh --apply-upgrades --publish` saves this list before `ctpr upgrade` and runs this step after validation.
+
+### Time per stage
+
+`run.sh` prints the time of each stage when it ends, also after a failure. In GitHub Actions, the table is on the page of the run. Times for `json-server` (31 CVEs, 15 upgrades to try) with `--entry lib` and `GH_TOKEN` set, on a machine with 8 logical CPUs:
+
+| Stage | Empty caches | Filled caches |
+| --- | ---: | ---: |
+| install tools | 0.9 s | not measured |
+| scan | 0.3 s | not measured |
+| extract | 127.9 s | 11.7 s |
+| check | 7.9 s | not measured |
+| exploit | under 0.1 s | not measured |
+| compat | 248.7 s | under 0.2 s |
+| decide | under 0.1 s | not measured |
+
+The empty-cache times come from one run, with the tools already installed. The filled-cache times come from three runs of that stage alone, with the same results as the first run: the median for `extract`, and the limit that all three stayed under for `compat`. `extract` reads the [commit cache](#github-rate-limit-and-commit-cache). `compat` reuses [passed upgrades](#reuse-of-passed-upgrades), and here the app had not changed and all 15 had passed. The other stages use neither cache.
 
 ### Build and test commands
 
@@ -673,6 +706,8 @@ Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs wi
 
 The app's build, tests and dependencies run in the same job as the API key and a GitHub token that can write to the app's repository, and can read both. Use a separate API key with a low spend limit, and run the workflow only on an app that you trust. PRs that this token opens do not start the app's other workflows automatically.
 
+The workflow keeps the [commit cache](#github-rate-limit-and-commit-cache) and the [passed upgrades](#reuse-of-passed-upgrades) between runs, also after a failed run, and passes the job's token as `GH_TOKEN`. The page of each run shows the [time per stage](#time-per-stage).
+
 To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`.
 
 ## Evaluation apps
@@ -691,7 +726,7 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 
 [The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, two of 9 are.
 
-Extraction uses the anonymous GitHub API, which allows 60 requests per hour. A scan of `json-server` needs more than that, so some of its CVEs fail with `rate limit exceeded`.
+Set `GH_TOKEN` before the first scan of `json-server`, because it can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache).
 
 ## Run the tests
 
