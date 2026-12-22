@@ -80,6 +80,9 @@ def build_template(package: str, callees: list, apis: set[tuple[str, str]] = fro
             {"pattern-either": [{"pattern": f"{name}(...)"}, {"pattern": f"new {name}(...)"},
                                 {"pattern": f"(0, {name})(...)"}]},
             {"pattern-either": imports_of(root, package, sorted(api for api, path in apis if path == member))},
+            # A parameter with the same name hides the import. These two also match arrows, methods and default values.
+            {"pattern-not-inside": f"function $F(..., {root}, ...) {{ ... }}"},
+            {"pattern-not-inside": f"function (..., {root}, ...) {{ ... }}"},
         ]}
         for name in names
         for root, _, member in [name.partition(".")]

@@ -76,6 +76,42 @@ class TemplateTest(unittest.TestCase):
             "wrong_member.js": ('const {template: fp} = require("lodash");\nfp.map(x);\n', []),
         })
 
+    def test_parameter_that_shadows_the_import(self):
+        shadowed = {
+            "function.js": "function f(a, request, b) { request(x); }",
+            "anonymous.js": "g(function (request) { request(x); });",
+            "arrow.js": "const f = (request) => { request(x); };",
+            "bare_arrow.js": "g(request => request(x));",
+            "method.js": "class A { m(request) { request(x); } }",
+            "object_method.js": "const o = { m(request) { request(x); } };",
+            "async.js": "async function f(request) { request(x); }",
+            "async_arrow.js": "const f = async (request) => { request(x); };",
+            "async_method.js": "class A { async m(request) { request(x); } }",
+            "default.js": "function f(request = g) { request(x); }",
+            "default_arrow.js": "const f = (a, request = g) => { request(x); };",
+            "nested.js": "function f(request) { return () => { new request(x); }; }",
+            "typed.ts": "function f(request: any): void { request(x); }",
+            "typed_arrow.ts": "const f = (request: (a: string) => void): void => { request(x); };",
+            "typed_method.ts": "class A { m(a: string, request?: any) { request(x); } }",
+        }
+        real = {
+            "real_function.js": "function f(a, b = 1) { request(x); }",
+            "real_arrow.js": "const f = (a, ...b) => { request(x); };",
+            "real_rest.js": "function f(...a) { request(x); }",
+            "real_method.ts": "class A { m(a: string) { request(x); } }",
+            "real_outer.js": "function f(a) { function h(request) {} request(x); }",
+            "real_callback.js": "request(x, (request) => { g(); });",
+        }
+        # Each file also has a real call on line 3, after the function.
+        self.assert_matches(build_template("request", ["request"]), {
+            name: (f'const request = require("request");\n{code}\nrequest(u);\n', lines)
+            for files, lines in ((shadowed, [3]), (real, [2, 3])) for name, code in files.items()})
+
+    def test_parameter_that_shadows_the_import_of_a_member_callee(self):
+        self.assert_matches(build_template("lodash", ["_.template"]), {
+            "a.js": ('import _ from "lodash";\nconst f = (_) => _.template(x);\nconst g = (a) => _.template(a);\n', [3]),
+        })
+
     def test_member_callees_only_from_the_package(self):
         self.assert_matches(build_template("lodash", ["_.template", "_.merge"]), {
             "a.js": ('import _ from "lodash";\n_.template("x");\n_.merge({}, {});\n_.chunk([], 2);\n', [2, 3]),
