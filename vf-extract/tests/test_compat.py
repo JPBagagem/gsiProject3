@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades, outdated_copies
+from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades, outdated_copies, replacement
 
 EVAL = Path(__file__).resolve().parents[2] / "eval"
 
@@ -178,6 +178,19 @@ class CompatTest(unittest.TestCase):
         after = lock(a="1.0.0", b="1.5.0", c="1.2.0", d="2.0.0", e="2.1.0")
         self.assertEqual(outdated_copies(after, original, "pkg", "1.0.0", "2.0.0"),
                          ["node_modules/a/node_modules/pkg", "node_modules/c/node_modules/pkg"])
+
+    def test_a_new_copy_above_the_target_replaces_the_installed_one(self):
+        def lock(*versions):
+            return {"packages": {"": {"dependencies": {f"p{n}": "*" for n in range(len(versions))}},
+                                 **{f"node_modules/p{n}": {"name": "pkg", "version": version}
+                                    for n, version in enumerate(versions)}}}
+
+        original = lock("1.0.0", "3.0.0")
+        path = lambda *versions: replacement(lock(*versions), original, "pkg", "1.0.2")
+        self.assertEqual(path("1.0.4", "3.0.0", "1.0.3"), "node_modules/p2")
+        self.assertEqual(path("1.0.3", "1.0.2"), "node_modules/p1")
+        # 3.0.0 was there before, so it does not show that anything replaced 1.0.0.
+        self.assertIsNone(path("3.0.0"))
 
     def test_target_is_declared_only_where_the_vulnerable_copy_is_used(self):
         with TemporaryDirectory() as directory:

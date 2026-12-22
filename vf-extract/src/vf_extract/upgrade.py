@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from vf_extract.compat import NPM_FLAGS, run, version_key
+from vf_extract.compat import NPM_FLAGS, installed_copies, run, version_key
 from vf_extract.scan import add_installations
 
 
@@ -21,12 +21,16 @@ def vulnerable_copies(app: Path, package: str, installed: str, target: str) -> l
     )
 
 
-def apply_upgrade(app: Path, group: dict) -> dict:
+def apply_upgrade(app: Path, group: dict, was_installed: bool = False) -> dict:
+    """Install the target version. was_installed: the app had the installed version before the upgrades of this run."""
     package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
     result = {"package": package, "installedVersion": installed, "targetVersion": target, "steps": []}
     cve = {"package": package, "installedVersion": installed}
     add_installations([cve], read_lock(app))
     if not cve["installations"]:
+        # An earlier upgrade can replace this package too, for example as its dependency.
+        if was_installed and not vulnerable_copies(app, package, installed, target):
+            return {**result, "status": "upgraded"}
         return {**result, "status": "failed", "reason": f"{package}@{installed} is not in package-lock.json"}
     # via is the chain of names from the app, so its second to last name is the nearest parent.
     parents = sorted({i["via"][-2] for i in cve["installations"] if len(i["via"]) > 1})
@@ -65,4 +69,6 @@ def apply_upgrades(app: Path, decisions: list) -> list[dict]:
         raise ValueError("Expected the JSON array of ctpr decide")
     if not (app / "package-lock.json").is_file():
         raise ValueError(f"{app} has no package-lock.json")
-    return [apply_upgrade(app, group) for group in decisions if group["action"] == "upgrade"]
+    before = read_lock(app)
+    return [apply_upgrade(app, group, bool(installed_copies(before, group["package"], group["installedVersion"])))
+            for group in decisions if group["action"] == "upgrade"]
