@@ -99,6 +99,10 @@ class PlanTest(unittest.TestCase):
                      "<summary>Release notes</summary>", "Fixed | things"):
             self.assertIn(text, pr["body"])
         self.assertNotIn("Release notes", pr["summary"])
+        self.assertIn("Tests of this upgrade alone:", pr["body"])
+        compat[0]["compatibility"]["testedWith"] = ["b@1.0.1"]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability, compat)
+        self.assertIn("Tests of this upgrade together with b@1.0.1:", pr["body"])
 
     def test_cve_without_path_or_reason_says_so(self):
         reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0",

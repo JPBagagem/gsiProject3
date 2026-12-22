@@ -189,6 +189,19 @@ def installed_copies(lock: dict, package: str, version: str) -> list[str]:
     return [item["path"] for item in cve["installations"]]
 
 
+def outdated_copies(lock: dict, original: dict, package: str, installed: str, target: str) -> list[str]:
+    """Copies of the installed version, and copies below the target that the original lockfile did not have."""
+    def versions(packages: dict) -> dict[str, str]:
+        return {path: entry["version"] for path, entry in packages.items()
+                if "node_modules/" in path and "version" in entry
+                and entry.get("name", path.rpartition("node_modules/")[2]) == package}
+
+    known = set(versions(original["packages"]).values()) - {installed}
+    low, high = version_key(installed), version_key(target)
+    return [path for path, version in versions(lock["packages"]).items()
+            if version not in known and low <= version_key(version) < high]
+
+
 def declare_target(app: Path, packages: dict, copies: list[str], package: str, target: str) -> None:
     """Ask for the target wherever the vulnerable copies are used, and unlock those copies."""
     def update(entry: dict, location: str) -> None:
@@ -214,7 +227,11 @@ def declare_target(app: Path, packages: dict, copies: list[str], package: str, t
     path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
 
 
-def call_graph(app: Path, entry: Path) -> dict | None:
+def exclude_flag(exclude: tuple[str, ...]) -> list[str]:
+    return ["--exclude-packages", *exclude] if exclude else []
+
+
+def call_graph(app: Path, entry: Path, exclude: tuple[str, ...] = ()) -> dict | None:
     """Run Jelly on a built app. The risk metrics are extra evidence, so a failure does not stop the check."""
     target = (app / entry).resolve()
     if not target.is_relative_to(app.resolve()) or not target.exists():
@@ -224,7 +241,8 @@ def call_graph(app: Path, entry: Path) -> dict | None:
         graph = Path(directory) / "graph.json"
         try:
             passed, output = run([
-                str(ROOT / "node_modules/.bin/jelly"), "--basedir", str(app), "--no-tty", "--loglevel", "error",
+                str(ROOT / "node_modules/.bin/jelly"), "--basedir", str(app), *exclude_flag(exclude),
+                "--no-tty", "--loglevel", "error",
                 "--callgraph-json", str(graph), "--", str(entry),
             ], app)
             if passed:
@@ -235,30 +253,44 @@ def call_graph(app: Path, entry: Path) -> dict | None:
     return None
 
 
-def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None, commands: dict | None = None) -> dict:
-    """Install one target version in a new copy of the app, then measure the change, build and test it."""
-    package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
+def try_upgrades(clean: Path, copy: Path, groups: list[dict], graph: dict | None, commands: dict | None = None) -> dict:
+    """Install the target versions in one new copy of the app, then measure the changes, build and test them."""
     result = {"status": "inconclusive", "install": "not-run", "build": "not-run", "tests": "not-run"}
-    lock = json.loads((clean / "package-lock.json").read_text(encoding="utf-8"))
-    copies = installed_copies(lock, package, installed)
-    if not copies:
-        return {**result, "reason": f"{package}@{installed} is not in package-lock.json"}
+    original = json.loads((clean / "package-lock.json").read_text(encoding="utf-8"))
+    upgrades = []
+    for group in groups:
+        package, installed, target = (group[key] for key in ("package", "installedVersion", "targetVersion"))
+        copies = installed_copies(original, package, installed)
+        if not copies:
+            return {**result, "reason": f"{package}@{installed} is not in package-lock.json"}
+        upgrades.append((group, package, installed, target, copies))
     shutil.copytree(clean, copy, symlinks=True)
-    declare_target(copy, lock["packages"], copies, package, target)
-    passed, output = run(["npm", "install", *NPM_FLAGS], copy)
-    if not passed:
-        # Other failures, such as a registry error, say nothing about compatibility.
-        conflict = "ERESOLVE" in output
-        return {
-            **result, "status": "incompatible" if conflict else "inconclusive", "install": "failed",
-            "reason": "npm found a dependency conflict" if conflict else "The install failed", "output": output,
-        }
-    lock = json.loads((copy / "package-lock.json").read_text(encoding="utf-8"))
-    replaced = installed_copies(lock, package, target)
-    if installed_copies(lock, package, installed) or not replaced:
-        return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
-    if graph:
-        group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced[0])
+    for _, package, _, target, copies in upgrades:
+        declare_target(copy, original["packages"], copies, package, target)
+    # An upgraded package can ask for a version of another one below its target, so ask again for those.
+    for _ in range(3):
+        passed, output = run(["npm", "install", *NPM_FLAGS], copy)
+        if not passed:
+            # Other failures, such as a registry error, say nothing about compatibility.
+            conflict = "ERESOLVE" in output
+            return {
+                **result, "status": "incompatible" if conflict else "inconclusive", "install": "failed",
+                "reason": "npm found a dependency conflict" if conflict else "The install failed", "output": output,
+            }
+        lock = json.loads((copy / "package-lock.json").read_text(encoding="utf-8"))
+        outdated = [(outdated_copies(lock, original, package, installed, target), package, target)
+                    for _, package, installed, target, _ in upgrades]
+        if not any(paths for paths, _, _ in outdated):
+            break
+        for paths, package, target in outdated:
+            if paths:
+                declare_target(copy, lock["packages"], paths, package, target)
+    for (group, package, installed, target, copies), (paths, _, _) in zip(upgrades, outdated):
+        replaced = installed_copies(lock, package, target)
+        if paths or not replaced:
+            return {**result, "install": "failed", "reason": f"npm did not replace every copy with {target}"}
+        if graph:
+            group["metrics"] = upgrade_metrics(graph, clean, copies, copy, replaced[0])
     result = {**result, "install": "passed", **build_and_test(copy, commands)}
     if "failed" in (result["build"], result["tests"]):
         step = "build" if result["build"] == "failed" else "tests"
@@ -268,7 +300,7 @@ def try_upgrade(clean: Path, copy: Path, group: dict, graph: dict | None, comman
     return {**result, "status": "compatible", "reason": "The tests passed after the upgrade"}
 
 
-def app_state(app: Path, entry: Path, commands: dict | None) -> str:
+def app_state(app: Path, entry: Path, commands: dict | None, exclude: tuple[str, ...] = ()) -> str:
     """Hash all that decides whether an upgrade passes: the app, the commands, the tools and this package."""
     digest = hashlib.sha256()
 
@@ -277,7 +309,7 @@ def app_state(app: Path, entry: Path, commands: dict | None) -> str:
 
     versions = [subprocess.run([tool, "--version"], cwd=app, capture_output=True, text=True, check=True).stdout
                 for tool in ("node", "npm")]
-    add(*versions, platform.system(), platform.machine(), entry, sorted((commands or {}).items()))
+    add(*versions, platform.system(), platform.machine(), entry, sorted((commands or {}).items()), exclude)
     for file in (*sorted(Path(__file__).parent.glob("*.py")), ROOT / "package-lock.json"):
         add(file.name, hashlib.sha256(file.read_bytes()).hexdigest())
     for folder, folders, files in os.walk(app):
@@ -297,9 +329,15 @@ def upgrade_file(state: str, group: dict) -> Path:
     return cache_file("compat", hashlib.sha256(key.encode()).hexdigest())
 
 
-def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), commands: dict | None = None) -> list[dict]:
-    """Add the SemVer change, the risk metrics and the result of trying each upgrade on its own.
+def tested_with(group: dict, upgrades: list[dict]) -> list[str]:
+    return [f"{other['package']}@{other['targetVersion']}" for other in upgrades if other is not group]
 
+
+def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), commands: dict | None = None,
+                   exclude: tuple[str, ...] = ()) -> list[dict]:
+    """Add the SemVer change, the risk metrics and the result of trying the upgrades.
+
+    All upgrades are tried together first. Only if that does not pass is each one tried on its own.
     An upgrade that passed is not tried again until something in app_state changes.
 
     commands maps "build" and "tests" to shell commands that replace the app's npm scripts.
@@ -316,10 +354,13 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), co
         return results
     state = None
     if (app / "package-lock.json").is_file():
-        state = app_state(app, entry, commands)
-        for group in upgrades:
-            if saved := read(upgrade_file(state, group)):
-                group.update(json.loads(saved))
+        state = app_state(app, entry, commands, exclude)
+        saved = [json.loads(body) if (body := read(upgrade_file(state, group))) else None for group in upgrades]
+        # A pass together with others only holds for the same others. Those that passed alone are not tried again.
+        pending = [group for group, old in zip(upgrades, saved) if not old or "testedWith" in old["compatibility"]]
+        for group, old in zip(upgrades, saved):
+            if old and old["compatibility"].get("testedWith") in (None, tested_with(group, pending)):
+                group.update(old)
                 print(f"Reusing the passed check of {group['package']} {group['installedVersion']} -> "
                       f"{group['targetVersion']}", file=sys.stderr)
         upgrades = [group for group in upgrades if group["compatibility"] is None]
@@ -340,19 +381,33 @@ def check_upgrades(app: Path, groups: list[dict], entry: Path = Path("dist"), co
                 baseline = Path(directory) / "baseline"
                 shutil.copytree(clean, baseline, symlinks=True)
                 before = build_and_test(baseline, commands)
-                graph = None if "output" in before else call_graph(baseline, entry)
+                graph = None if "output" in before else call_graph(baseline, entry, exclude)
                 shutil.rmtree(baseline)
                 if "output" in before:
                     blocked |= {"reason": "The build or tests failed before the upgrade", "output": before["output"]}
+        copy = Path(directory) / "upgrade"
+        together = None
+        if len(upgrades) > 1 and "reason" not in blocked:
+            print(f"Trying {len(upgrades)} upgrades together", file=sys.stderr)
+            together = try_upgrades(clean, copy, upgrades, graph, commands)
+            shutil.rmtree(copy, ignore_errors=True)
+            if together["status"] != "compatible":
+                print(f"Trying each upgrade on its own, because together: {together['reason']}", file=sys.stderr)
+                together = None
+                for group in upgrades:
+                    group["metrics"] = None
         for group in upgrades:
             if "reason" in blocked:
                 group["compatibility"] = blocked
                 continue
-            print(f"Trying {group['package']} {group['installedVersion']} -> {group['targetVersion']}", file=sys.stderr)
-            # One at a time, because test suites can share ports or other resources.
-            copy = Path(directory) / "upgrade"
-            group["compatibility"] = try_upgrade(clean, copy, group, graph, commands)
-            shutil.rmtree(copy, ignore_errors=True)
+            if together:
+                group["compatibility"] = {**together, "testedWith": tested_with(group, upgrades)}
+            else:
+                print(f"Trying {group['package']} {group['installedVersion']} -> {group['targetVersion']}",
+                      file=sys.stderr)
+                # One at a time, because test suites can share ports or other resources.
+                group["compatibility"] = try_upgrades(clean, copy, [group], graph, commands)
+                shutil.rmtree(copy, ignore_errors=True)
             # Only passes, so that a flaky failure is tried again. Without metrics, Jelly may have failed.
             if group["compatibility"]["status"] == "compatible" and group["metrics"]:
                 save(upgrade_file(state, group),

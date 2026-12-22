@@ -262,6 +262,12 @@ The check locates named functions in the installed JavaScript to derive the coor
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app. Some of these are false positives: `ctpr check` reports `baseUnset` (CVE-2025-13465) as reachable in both apps, but neither app calls it. `eval/expected.json` explains why. [Other Jelly options](eval/jelly-options.md) do not remove them safely.
 
+### Leave packages out when Jelly runs out of memory
+
+Large packages, such as UI libraries, can make Jelly run out of memory. `--exclude-packages react-dom,lucide-react` leaves them out of the analysis. `ctpr check`, `ctpr compat` and `ctpr validate` accept it, and `run.sh` passes it to all three.
+
+A call path can go through a package that was left out. So a CVE with no path found is `inconclusive` with this option, never `unreachable`, and a `mitigate` group whose CVE the scan still reports cannot pass validation. A path that Jelly does find still counts as `reachable`. Leave out as few packages as possible, and not the vulnerable ones.
+
 ### Check the installed code (optional)
 
 By default, `ctpr check` trusts the version number and finds functions by name and file. With `--verify-code`, it also compares the code of each installed function it located. Use it when the code may not match the version number, for example after a local patch, or when the linked commit may belong to another fix. Pass the flag to the Bash script, or to both commands if you run them individually:
@@ -353,7 +359,7 @@ The lodash apps need no download, so their differences are noise. Jelly does not
 
 ### Check whether each upgrade is compatible
 
-`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
+`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then installs all the upgrades together in a temporary copy of the app, so the checkout does not change, and builds and tests them once. If that passes, every upgrade is `compatible`. If not, it tries each one on its own. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
 
 ```sh
 uv run --locked --project vf-extract ctpr compat eval/apps/jsonwebtoken-breaking \
@@ -408,6 +414,10 @@ A CVE with no listed fix above the installed version has `"fixedByTarget": false
 
 In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
 
+An upgrade that passed together with others has `testedWith`, the list of those others. It was not tested on its own, so a problem that another upgrade hides is not seen. This matters if you apply only some of the upgrades. `ctpr validate` still builds and tests what was applied.
+
+An upgraded package can ask for a version of another one that is below its target. The check then asks for the target there too, so that no such copy is left.
+
 #### Reuse of passed upgrades
 
 An upgrade with status `compatible` is saved with its metrics in `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr/compat`. The next run reuses it, and prints `Reusing the passed check`, if all of these are the same:
@@ -416,6 +426,8 @@ An upgrade with status `compatible` is saved with its metrics in `${XDG_CACHE_HO
 - The app's files, including the lockfile and build output, but not `.git` or `node_modules`
 - The entry and the build and test commands
 - Node.js, npm, the operating system and the code of this pipeline
+
+An upgrade that passed together with others (`testedWith`) is reused only if the same upgrades are to be tried together again. One that passed on its own is always reused.
 
 Every other status is tried again, so a flaky failure does not stay. An upgrade without metrics is also tried again, because Jelly may have failed. When all upgrades are reused, the app itself is not installed or tested either. A saved pass can be out of date if npm would now install newer transitive packages, or if the tests depend on something outside the app, such as a server or the date. `ctpr validate` still builds and tests the upgraded app on every run. Delete the folder to try everything again.
 
@@ -436,7 +448,7 @@ SemVer and the app's tests do not always reveal a breaking change. `metrics` add
 - A function is identified by its file and name. If the file is gone, the same name in any other file counts, except for `module.exports`. Functions without a name are left out of the first two metrics. For the third, one is unchanged if the same file has a nameless function with the same code. Comments and formatting do not count as changes.
 - Jelly can report calls that never happen, so `developmentEffort` can be too high. It can also miss calls. The metrics do not cover changed parameters, options or return values, or a removed file that the app loads by its path.
 
-The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took about 4.5 minutes for the 15 upgrades of `json-server`, mostly to install and test them.
+The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took 50 s for the 15 upgrades of `json-server` tested together, and about 4.5 minutes when each one was tested on its own (one run each).
 
 **Good values do not prove that an upgrade is safe.** In `jsonwebtoken-breaking`, every function that the app calls still exists, but version 9.0.0 rejects the app's small RSA key and the tests fail. Only `reachableBodyStability`, at 0.65, shows that much of the code changed. Low values do not prove a problem either: in `json-server`, `compression` has 0 because its only reachable function changed, and the tests pass.
 
@@ -638,7 +650,7 @@ With `--reachability reachability.json --compat compat.json`, the PR shows the e
 
 - Each CVE with its reachability, and the call path from Jelly or the reason
 - The SemVer change and the [risk metrics](#estimate-the-risk-of-each-upgrade), with the number of functions or calls behind each one. When Jelly finds no call from the app to the package and no function that the app can reach, the PR says so instead of showing empty metrics
-- The tests of the upgrade on its own from `ctpr compat`, and the build and tests of the last validation attempt
+- The tests of the upgrade from `ctpr compat`, on its own or together with the others, and the build and tests of the last validation attempt
 - The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They need no login, but they count toward the [GitHub rate limit](#github-rate-limit-and-commit-cache). Past it, the PR links to the npm page
 
 The commit message keeps only the summary. `run.sh --publish` passes both files.
@@ -662,10 +674,10 @@ The commit holds the changed tracked files. It holds new untracked files only wi
 | extract | 127.9 s | 11.7 s |
 | check | 7.9 s | not measured |
 | exploit | under 0.1 s | not measured |
-| compat | 248.7 s | under 0.2 s |
+| compat | 50.0 s | under 0.2 s |
 | decide | under 0.1 s | not measured |
 
-The empty-cache times come from one run, with the tools already installed. The filled-cache times come from three runs of that stage alone, with the same results as the first run: the median for `extract`, and the limit that all three stayed under for `compat`. `extract` reads the [commit cache](#github-rate-limit-and-commit-cache). `compat` reuses [passed upgrades](#reuse-of-passed-upgrades), and here the app had not changed and all 15 had passed. The other stages use neither cache.
+The empty-cache times come from one run, with the tools already installed. The `compat` time is from a later run of that stage alone, with downloads already in the npm cache. The filled-cache times come from three runs of that stage alone, with the same results as the first run: the median for `extract`, and the limit that all three stayed under for `compat`. `extract` reads the [commit cache](#github-rate-limit-and-commit-cache). Both `extract` times are from before `run.sh` extracted 8 CVEs at once. That change cut `extract` with filled caches from 14.4 s to 5.0 s in a later comparison (median of three runs each, with identical results). `compat` reuses [passed upgrades](#reuse-of-passed-upgrades), and here the app had not changed and all 15 had passed. The other stages use neither cache.
 
 ### Build and test commands
 
@@ -708,7 +720,7 @@ The app's build, tests and dependencies run in the same job as the API key and a
 
 The workflow keeps the [commit cache](#github-rate-limit-and-commit-cache) and the [passed upgrades](#reuse-of-passed-upgrades) between runs, also after a failed run, and passes the job's token as `GH_TOKEN`. The page of each run shows the [time per stage](#time-per-stage).
 
-To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`.
+To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`, and [`--exclude-packages`](#leave-packages-out-when-jelly-runs-out-of-memory) if Jelly runs out of memory.
 
 ## Evaluation apps
 

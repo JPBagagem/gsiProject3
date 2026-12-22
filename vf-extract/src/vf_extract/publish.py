@@ -88,10 +88,12 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
                     + (f"{metrics['reachableBodyStability']} over {reached} reachable functions" if reached
                        else "none, no reachable function") + ".")
         tested = upgrade.get("compatibility") or {}
+        others = tested.get("testedWith")
+        scope = f"this upgrade together with {', '.join(others)}" if others else "this upgrade alone"
         text += [
             "", f"**Upgrade:** {upgrade['changeType']} change.",
             risk,
-            f"**Tests of this upgrade alone:** {tested.get('status')}, build {tested.get('build')},"
+            f"**Tests of {scope}:** {tested.get('status')}, build {tested.get('build')},"
             f" tests {tested.get('tests')}.",
         ]
     if key in notes:

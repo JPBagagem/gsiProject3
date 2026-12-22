@@ -31,6 +31,8 @@ tries one upgrade per package, and chooses an action for each package.
   --verify-code            Also compare the installed functions with the fix and the published release
   --dynamic                Also run the app's tests, and count the functions they execute as reachable
   --entry PATH             Jelly entry file or directory inside checkout (default: dist)
+  --exclude-packages NAMES Comma-separated packages that Jelly does not analyze, when it runs out of memory.
+                           A CVE with no path found is then inconclusive
   --build CMD              Shell command that builds the app (default: its npm build script)
   --test CMD               Shell command that runs the app's tests (default: its npm test script)
   --agent-command CMD      Agent CLI that reads the prompt on stdin and edits the checkout, for Agent B
@@ -147,6 +149,7 @@ max_open=()
 entry=dist
 verify=()
 dynamic=()
+exclude=()
 build=()
 test=()
 while (($#)); do
@@ -157,7 +160,7 @@ while (($#)); do
     --apply-upgrades) apply=1; shift ;;
     --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--mitigations-out|--validation-out|--publish-out|--max-open-prs|--entry|--build|--test|--agent-command|--llm-command|--model)
+    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--mitigations-out|--validation-out|--publish-out|--max-open-prs|--entry|--exclude-packages|--build|--test|--agent-command|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -180,6 +183,7 @@ while (($#)); do
         --publish-out) publish_out=$2 ;;
         --max-open-prs) max_open=(--max-open-prs "$2") ;;
         --entry) entry=$2 ;;
+        --exclude-packages) exclude=(--exclude-packages "$2") ;;
         --build) build=(--build "$2") ;;
         --test) test=(--test "$2") ;;
         --agent-command) export VF_EXTRACT_AGENT_COMMAND="$2" ;;
@@ -272,24 +276,39 @@ cp -- "$stage/cves.json" "$cves_out"
 
 start_stage extract
 failed=0
-: > "$stage/results.jsonl"
-while IFS= read -r cve; do
-  if "${run[@]}" vf-extract "${verify[@]}" - <<< "$cve" > "$stage/result.json"; then
-    cat -- "$stage/result.json" >> "$stage/results.jsonl"
-  else
-    status=$?
+mkdir -- "$stage/results"
+extract_cve() {
+  local cve=$1 out=$2 status=0
+  "${run[@]}" vf-extract "${verify[@]}" - <<< "$cve" > "$out" || status=$?
+  if ((status)); then
     jq -c --argjson status "$status" \
       '{id, package, installedVersion, error: "Extraction failed", exitCode: $status}' \
-      <<< "$cve" >> "$stage/results.jsonl"
-    failed=1
+      <<< "$cve" > "$out"
+    : > "$stage/extract-failed"
   fi
+}
+# Mostly waits on npm, GitHub and the LLM, so 8 run at once. Numbered files keep the order of the scan.
+pids=()
+while IFS= read -r cve; do
+  i=${#pids[@]}
+  if ((i >= 8)); then
+    wait "${pids[i - 8]}"
+  fi
+  extract_cve "$cve" "$(printf '%s/results/%06d.json' "$stage" "$i")" &
+  pids+=("$!")
 done < "$stage/queue.jsonl"
+for pid in "${pids[@]}"; do
+  wait "$pid"
+done
+if [[ -e "$stage/extract-failed" ]]; then
+  failed=1
+fi
 
-jq -s '.' "$stage/results.jsonl" > "$functions_out"
+find "$stage/results" -name '*.json' -print0 | sort -z | xargs -0r cat -- | jq -s '.' > "$functions_out"
 printf 'CVEs: %s\nExtraction results: %s\n' "$cves_out" "$functions_out"
 start_stage check
 # Each step writes to the stage first, so a failed step does not leave a partial file.
-"${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${verify[@]}" "${dynamic[@]}" "${test[@]}" > "$stage/reachability.json"
+"${run[@]}" ctpr check "$checkout" --functions "$functions_out" --entry "$entry" "${exclude[@]}" "${verify[@]}" "${dynamic[@]}" "${test[@]}" > "$stage/reachability.json"
 cp -- "$stage/reachability.json" "$reachability_out"
 printf 'Reachability results: %s\n' "$reachability_out"
 
@@ -299,7 +318,7 @@ cp -- "$stage/exploitability.json" "$exploit_out"
 printf 'Exploitability: %s\n' "$exploit_out"
 
 start_stage compat
-"${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" "${build[@]}" "${test[@]}" > "$stage/compat.json"
+"${run[@]}" ctpr compat "$checkout" --cves "$cves_out" --entry "$entry" "${exclude[@]}" "${build[@]}" "${test[@]}" > "$stage/compat.json"
 cp -- "$stage/compat.json" "$compat_out"
 printf 'Upgrade results: %s\n' "$compat_out"
 
@@ -371,7 +390,7 @@ if [[ -n "$apply" ]]; then
   mkdir -p -- "$validation_out"
   rm -rf -- "$validation_out"/attempt-[123]
   "${run[@]}" ctpr validate "$checkout" --decisions "$decisions_out" --functions "$functions_out" \
-    --entry "$entry" --rules "$(realpath -- "$rules_out")" --out "$validation_out" "${build[@]}" "${test[@]}" "${revise[@]}" > "$stage/validation.json"
+    --entry "$entry" "${exclude[@]}" --rules "$(realpath -- "$rules_out")" --out "$validation_out" "${build[@]}" "${test[@]}" "${revise[@]}" > "$stage/validation.json"
   cp -- "$stage/validation.json" "$validation_out/validation.json"
   printf 'Validation: %s (%s)\n' "$validation_out/validation.json" "$(jq -r .status "$stage/validation.json")"
   if [[ "$(jq -r .status "$stage/validation.json")" == failed ]]; then
