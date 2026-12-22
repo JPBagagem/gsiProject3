@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from vf_extract.calls import named_imports
 from vf_extract.llm import run_llm
 
 # A callee the template can anchor to an import: `request`, `_.template` or `a.b.c`.
@@ -22,14 +23,32 @@ def usable(callees: list) -> list[str]:
     return sorted(c for c in names if isinstance(c, str) and CALLEE.fullmatch(c))
 
 
-def imports_of(binding: str, package: str) -> list[dict]:
-    """The ways a file can bind `binding` to the package."""
+def entry_apis(app: Path, entry_calls: list[dict], package: str) -> set[tuple[str, str]]:
+    """The named imports that the entry calls use, as (imported name, member path called on it)."""
+    apis = set()
+    imports = {}
+    for call in entry_calls:
+        names = usable([call.get("callee")])
+        file = (app / call["file"]).resolve()
+        if not names or not file.is_relative_to(app.resolve()) or not file.is_file():
+            continue
+        if file not in imports:
+            imports[file] = named_imports(file.read_bytes(), package)
+        root, _, member = names[0].partition(".")
+        visible = [(last - first, imported) for local, imported, first, last in imports[file]
+                   if local == root and first <= call["line"] <= last]
+        # The innermost import is the one that the call uses.
+        apis |= {(imported, member) for size, imported in visible if size == min(visible)[0]}
+    return apis
+
+
+def imports_of(binding: str, package: str, renamed: list[str]) -> list[dict]:
+    """The ways a file can bind `binding` to the package, or to one of its `renamed` exports."""
     quoted = json.dumps(package)
     forms = [
         f"import {binding} from {quoted}",
         f"import * as {binding} from {quoted}",
         f"import {{..., {binding}, ...}} from {quoted}",
-        f"import {{..., $N as {binding}, ...}} from {quoted}",
         f"const {binding} = require({quoted})",
         f"var {binding} = require({quoted})",
         f"let {binding} = require({quoted})",
@@ -38,11 +57,21 @@ def imports_of(binding: str, package: str) -> list[dict]:
     # The code that tsc and Babel emit for default and namespace imports in CommonJS.
     for helper in ("__importDefault", "__importStar", "_interopRequireDefault", "_interopRequireWildcard"):
         forms += [f"const {binding} = {helper}(require({quoted}))", f"var {binding} = {helper}(require({quoted}))"]
-    return [{"pattern-inside": f"{form}\n...\n"} for form in forms]
+    patterns = [{"pattern-inside": f"{form}\n...\n"} for form in forms]
+    if renamed:
+        # Semgrep also matches `const {x: y} = require(...)` with this pattern.
+        patterns.append({"patterns": [
+            {"pattern-inside": f"import {{..., $N as {binding}, ...}} from {quoted}\n...\n"},
+            {"metavariable-regex": {"metavariable": "$N", "regex": f"^(?:{'|'.join(map(re.escape, renamed))})$"}},
+        ]})
+    return patterns
 
 
-def build_template(package: str, callees: list) -> str:
-    """Semgrep rule text that matches calls to the callees when they come from the package's import."""
+def build_template(package: str, callees: list, apis: set[tuple[str, str]] = frozenset()) -> str:
+    """Semgrep rule text that matches calls to the callees when they come from the package's import.
+
+    A renamed import matches only if it is one of `apis`, from entry_apis.
+    """
     names = usable(callees)
     if not names:
         raise ValueError("no entry call that a template rule can match")
@@ -50,9 +79,10 @@ def build_template(package: str, callees: list) -> str:
         {"patterns": [
             {"pattern-either": [{"pattern": f"{name}(...)"}, {"pattern": f"new {name}(...)"},
                                 {"pattern": f"(0, {name})(...)"}]},
-            {"pattern-either": imports_of(name.split(".")[0], package)},
+            {"pattern-either": imports_of(root, package, sorted(api for api, path in apis if path == member))},
         ]}
         for name in names
+        for root, _, member in [name.partition(".")]
     ]
     rule = {
         "id": "ctpr-entry-" + re.sub(r"[^A-Za-z0-9_-]", "-", package).strip("-"),
@@ -201,7 +231,7 @@ def make_rule(package: str, cve_ids: list[str], callees: list, app: Path, entry:
     for attempt in range(1, MAX_ATTEMPTS + 1):
         source = "template" if attempt == 1 else "llm"
         try:
-            rule = (build_template(package, callees) if attempt == 1
+            rule = (build_template(package, callees, entry_apis(app, entry_calls, package)) if attempt == 1
                     else unfence(ask(repair_prompt(package, cve_ids, entry_calls, rule, reason))))
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             checks = {"valid": False, "jelly": "failed", "safeExample": "failed",
