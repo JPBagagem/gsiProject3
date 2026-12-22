@@ -14,7 +14,6 @@ from vf_extract.calls import call_at, callee_of, literal_args_of
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
 from vf_extract.compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
 from vf_extract.decide import decide
-from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.exploit import exploit
 from vf_extract.publish import publish
 from vf_extract.migrate import migrate
@@ -257,10 +256,15 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
-def unchecked_reason(finding: dict) -> str | None:
-    """Say why no path to the functions does not make the finding unreachable, if a reason applies."""
-    if finding.get("incomplete"):
-        return "The fix also changes code that the function check does not cover: " + "; ".join(finding["incomplete"])
+def unchecked_reason(finding: dict, loaded: bool = True) -> str | None:
+    """Say why no path to the functions does not make the finding unreachable, if a reason applies.
+
+    When the app no longer loads the package, none of its code runs except what package.json can start at install time.
+    """
+    notes = [note for note in finding.get("incomplete") or []
+             if loaded or note.partition(": ")[0].endswith("package.json")]
+    if notes:
+        return "The fix also changes code that the function check does not cover: " + "; ".join(notes)
     return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
 
 
@@ -394,30 +398,21 @@ def cli() -> int:
     agent.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
     agent.add_argument("--retry", action="store_true",
                        help="Skip the install and give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
-    fence = commands.add_parser("mitigate", help="Agent C: remove the usage that the Semgrep rule of each group to mitigate flags")
+    fence = commands.add_parser("mitigate", help="Agent C: remove the app calls that reach the vulnerable function of each group to mitigate")
     fence.add_argument("app", type=Path)
     fence.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     fence.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    fence.add_argument("--rules", type=Path, default=Path("rules"),
-                       help="Folder of the rules of ctpr rule (default: rules)")
     fence.add_argument("--retry", action="store_true",
                        help="Give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
     judge = commands.add_parser("exploit", help="Estimate whether each reachable CVE can happen in the app, to rank PR priority")
     judge.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
-    rule.add_argument("app", type=Path)
-    rule.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
-    rule.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
-    rule.add_argument("--rules-out", type=Path, default=Path("rules"),
-                      help="Folder for the validated rules (default: rules)")
     check_fix = commands.add_parser("validate", help="Build, test, scan and check the remediated app, up to three times")
     check_fix.add_argument("app", type=Path)
     check_fix.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     check_fix.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
     check_fix.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
-    check_fix.add_argument("--rules", type=Path, default=Path("rules"),
-                           help="Folder of the rules of ctpr rule, run for the groups to mitigate (default: rules)")
+    check_fix.add_argument("--reachability", required=True, type=Path,
+                           help="ctpr check JSON from before the remediation")
     check_fix.add_argument("--out", type=Path, default=Path("validation"),
                            help="Folder for the result and logs of each attempt (default: validation)")
     check_fix.add_argument("--revise", help="Shell command run in the app after a failed attempt, such as an agent. "
@@ -463,12 +458,8 @@ def cli() -> int:
                 raise ValueError("--retry needs CTPR_ATTEMPT_DIR, which ctpr validate sets for --revise")
             results = mitigate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                      for path in (args.decisions, args.reachability)),
-                               args.rules, Path(attempt) if attempt else None)
+                               Path(attempt) if attempt else None)
             succeeded = all(result["status"] == "mitigated" for result in results)
-        elif args.command == "rule":
-            results, succeeded = rule_command(
-                args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
-                                      for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
         elif args.command == "publish":
             results = publish(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                     for path in (args.decisions, args.validation)), args.dry_run,
@@ -481,8 +472,8 @@ def cli() -> int:
                               if args.exploitability else None)
         elif args.command == "validate":
             results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
-                                                     for path in (args.decisions, args.functions)),
-                               args.out, args.entry, args.revise, commands, args.rules, args.exclude_packages)
+                                                     for path in (args.decisions, args.functions, args.reachability)),
+                               args.out, args.entry, args.revise, commands, args.exclude_packages)
         elif args.command == "upgrade":
             results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
         elif args.command == "decide":
@@ -498,7 +489,7 @@ def cli() -> int:
                                      args.exclude_packages)
         print(json.dumps(results, indent=2))
         return 0 if succeeded else 1
-    except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError,
             AttributeError) as error:
         print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1

@@ -23,7 +23,7 @@ def decide(reachability: list, compat: list, releases=release_dates) -> tuple[li
     """
     if not isinstance(reachability, list) or not isinstance(compat, list):
         raise ValueError("Expected the JSON arrays of ctpr check and ctpr compat")
-    found = {(r["id"], r["package"], r["installedVersion"]): r["status"] for r in reachability}
+    found = {(r["id"], r["package"], r["installedVersion"]): r for r in reachability}
     decisions, deferred = [], []
     for group in compat:
         package, installed, target = group["package"], group["installedVersion"], group["targetVersion"]
@@ -34,7 +34,8 @@ def decide(reachability: list, compat: list, releases=release_dates) -> tuple[li
             if not ids:
                 continue
             # A CVE that ctpr check did not report was never checked, so it counts as inconclusive.
-            status = group_status([found.get((i, package, installed), "inconclusive") for i in ids])
+            rows = [found.get((i, package, installed), {"status": "inconclusive"}) for i in ids]
+            status = group_status([row["status"] for row in rows])
             compatibility = group["compatibility"]["status"] if version else None
             if compatibility == "compatible":
                 action, reason = "upgrade", "The tests passed after the upgrade"
@@ -43,6 +44,9 @@ def decide(reachability: list, compat: list, releases=release_dates) -> tuple[li
             else:
                 kind = "breaking-upgrade" if version else "no-fixed-version"
                 action, reason = NOT_COMPATIBLE[kind][status], kind
+                if action == "mitigate" and any(r["status"] == "reachable" and not r.get("entryCalls") for r in rows):
+                    # Only the tests showed that the CVE is reachable, so no app call is known to be removed.
+                    action, reason = "manual-review", "no-entry-call"
             # With no fix, a halted package will likely never get one, so it needs mitigation or replacement.
             release = None if version else estimate(releases(package))
             decisions.append({

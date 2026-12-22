@@ -1,6 +1,6 @@
 import unittest
 
-from vf_extract.calls import callee_at, literal_args_at, named_imports
+from vf_extract.calls import callee_at, literal_args_at
 
 
 class CalleeAtTest(unittest.TestCase):
@@ -48,27 +48,6 @@ class LiteralArgsAtTest(unittest.TestCase):
 
     def test_no_call_returns_none(self):
         self.assertIsNone(self.check("const x = 1;"))
-
-
-class NamedImportsTest(unittest.TestCase):
-    def names(self, code: str) -> list[tuple[str, str]]:
-        return sorted(found[:2] for found in named_imports(code.encode(), "pkg"))
-
-    def test_import_and_require(self):
-        for code in ('import d, {a, b as c} from "pkg";', "const {a, b: c} = require('pkg');",
-                     'var {a, "b": c = 1, d: {e}, ...rest} = require("pkg");'):
-            with self.subTest(code=code):
-                self.assertEqual(self.names(code), [("a", "a"), ("c", "b")])
-
-    def test_other_bindings_are_ignored(self):
-        for code in ('import {a as b} from "other";', 'const {a: b} = require("other");', "const {a: b} = pkg;",
-                     "const {a: b} = load('pkg');", "const {a: b} = require(pkg);", "const {a: b} = require();",
-                     'const b = require("pkg");', 'import b from "pkg";', "for (const {a: b} of pkg) {}"):
-            with self.subTest(code=code):
-                self.assertEqual(self.names(code), [])
-
-    def test_scope_lines(self):
-        self.assertEqual(named_imports(b'\nfunction f() {\n  const {a: b} = require("pkg");\n}\n', "pkg"), [("b", "a", 2, 4)])
 
 
 if __name__ == "__main__":

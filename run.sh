@@ -16,8 +16,6 @@ tries one upgrade per package, and chooses an action for each package.
   --decisions-out FILE     One action per package and installed version (default: decisions.json)
   --deferred-out FILE      Deferred CVEs (default: deferred-cves.json)
   --exploit-out FILE       ctpr exploit results, which set the PR priority (default: exploitability.json)
-  --rules-out DIR          Folder for the Semgrep rules of the CVEs to mitigate (default: rules)
-  --rules-result-out FILE  ctpr rule results, an empty array when no CVE is to be mitigated (default: rules.json)
   --apply-upgrades         Also install the compatible upgrades in the checkout, then validate them
   --upgrades-out FILE      ctpr upgrade results, with --apply-upgrades (default: upgrades.json)
   --migrations-out FILE    ctpr migrate results, with --apply-upgrades (default: migrations.json)
@@ -98,9 +96,6 @@ install_tool() {
       verify_download "$stage/jq" "$checksum"
       install -m 755 "$stage/jq" "$tools_dir/bin/jq"
       ;;
-    semgrep)
-      UV_TOOL_DIR="$tools_dir/uv-tools" UV_TOOL_BIN_DIR="$tools_dir/bin" uv tool install "semgrep==1.190.0"
-      ;;
     uv)
       download https://astral.sh/uv/install.sh "$stage/install-uv.sh"
       UV_UNMANAGED_INSTALL="$tools_dir/bin" sh "$stage/install-uv.sh"
@@ -136,8 +131,6 @@ compat_out=compat.json
 decisions_out=decisions.json
 deferred_out=deferred-cves.json
 exploit_out=exploitability.json
-rules_out=rules
-rules_result_out=rules.json
 upgrades_out=upgrades.json
 migrations_out=migrations.json
 mitigations_out=mitigations.json
@@ -160,7 +153,7 @@ while (($#)); do
     --apply-upgrades) apply=1; shift ;;
     --publish) publish=1; shift ;;
     --checkout|--cves-out|--functions-out|--reachability-out|--compat-out|--decisions-out|--deferred-out|\
-    --exploit-out|--rules-out|--rules-result-out|--upgrades-out|--migrations-out|--mitigations-out|--validation-out|--publish-out|--max-open-prs|--entry|--exclude-packages|--build|--test|--agent-command|--llm-command|--model)
+    --exploit-out|--upgrades-out|--migrations-out|--mitigations-out|--validation-out|--publish-out|--max-open-prs|--entry|--exclude-packages|--build|--test|--agent-command|--llm-command|--model)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Missing value for %s\n' "$1" >&2
         exit 2
@@ -174,8 +167,6 @@ while (($#)); do
         --decisions-out) decisions_out=$2 ;;
         --deferred-out) deferred_out=$2 ;;
         --exploit-out) exploit_out=$2 ;;
-        --rules-out) rules_out=$2 ;;
-        --rules-result-out) rules_result_out=$2 ;;
         --upgrades-out) upgrades_out=$2 ;;
         --migrations-out) migrations_out=$2 ;;
         --mitigations-out) mitigations_out=$2 ;;
@@ -203,7 +194,7 @@ if [[ -n "$publish" && -z "$apply" ]]; then
   printf -- '--publish needs --apply-upgrades, so that there is a validation to publish.\n' >&2
   exit 2
 fi
-outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$exploit_out" "$rules_result_out")
+outputs=("$cves_out" "$functions_out" "$reachability_out" "$compat_out" "$decisions_out" "$deferred_out" "$exploit_out")
 if [[ -n "$apply" ]]; then
   outputs+=("$upgrades_out" "$migrations_out" "$mitigations_out" "$validation_out")
 fi
@@ -329,20 +320,6 @@ cp -- "$stage/decisions.json" "$decisions_out"
 cp -- "$stage/deferred.json" "$deferred_out"
 printf 'Decisions: %s\nDeferred CVEs: %s\n' "$decisions_out" "$deferred_out"
 
-if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
-  start_stage rule
-  check_tool semgrep
-  "${run[@]}" ctpr rule "$checkout" --decisions "$decisions_out" --reachability "$reachability_out" \
-    --entry "$entry" --rules-out "$rules_out" > "$stage/rules.json" || failed=1
-  if [[ -s "$stage/rules.json" ]]; then
-    cp -- "$stage/rules.json" "$rules_result_out"
-    printf 'Semgrep rules: %s (results: %s)\n' "$rules_out" "$rules_result_out"
-  fi
-else
-  # An empty result, so that a file from an earlier run does not sit next to these decisions.
-  printf '[]\n' > "$rules_result_out"
-fi
-
 if [[ -n "$apply" ]]; then
   if jq -e 'any(.action == "migrate" or .action == "mitigate")' "$decisions_out" >/dev/null \
       && [[ -z "${VF_EXTRACT_AGENT_COMMAND:-}" ]]; then
@@ -373,9 +350,9 @@ if [[ -n "$apply" ]]; then
   fi
   if jq -e 'any(.action == "mitigate")' "$decisions_out" >/dev/null; then
     start_stage mitigate
-    # Agent C edits the code that Agent A's rule flags. validate runs it again on a failed attempt.
+    # Agent C removes the app calls that reach the vulnerable function. validate runs it again on a failed attempt.
     mitigate=("${run[@]}" ctpr mitigate "$(realpath -- "$checkout")" --decisions "$(realpath -- "$decisions_out")"
-              --reachability "$(realpath -- "$reachability_out")" --rules "$(realpath -- "$rules_out")")
+              --reachability "$(realpath -- "$reachability_out")")
     "${mitigate[@]}" > "$stage/mitigations.json" || failed=1
     cp -- "$stage/mitigations.json" "$mitigations_out"
     printf 'Mitigations: %s\n' "$mitigations_out"
@@ -390,7 +367,7 @@ if [[ -n "$apply" ]]; then
   mkdir -p -- "$validation_out"
   rm -rf -- "$validation_out"/attempt-[123]
   "${run[@]}" ctpr validate "$checkout" --decisions "$decisions_out" --functions "$functions_out" \
-    --entry "$entry" "${exclude[@]}" --rules "$(realpath -- "$rules_out")" --out "$validation_out" "${build[@]}" "${test[@]}" "${revise[@]}" > "$stage/validation.json"
+    --reachability "$reachability_out" --entry "$entry" "${exclude[@]}" --out "$validation_out" "${build[@]}" "${test[@]}" "${revise[@]}" > "$stage/validation.json"
   cp -- "$stage/validation.json" "$validation_out/validation.json"
   printf 'Validation: %s (%s)\n' "$validation_out/validation.json" "$(jq -r .status "$stage/validation.json")"
   if [[ "$(jq -r .status "$stage/validation.json")" == failed ]]; then
