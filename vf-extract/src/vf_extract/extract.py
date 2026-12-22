@@ -1,13 +1,15 @@
 """Identify candidate vulnerable functions for one normalized CVE."""
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from vf_extract.changed_fns import (
     changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
@@ -15,11 +17,31 @@ from vf_extract.changed_fns import (
 from vf_extract.compat import release_files
 from vf_extract.llm import LLMNotConfigured, llm_command, run_llm
 from vf_extract.scan import GITHUB_COMMIT
+from vf_extract.store import cache_file, read, save
+
+
+# Only a full SHA always names the same content.
+IMMUTABLE_URL = re.compile(
+    r"https://(?:api\.github\.com/repos/[^/]+/[^/]+/commits|raw\.githubusercontent\.com/[^/]+/[^/]+)/[0-9a-fA-F]{40}(?:/.*)?"
+)
 
 
 def read_url(url: str) -> bytes:
-    with urlopen(url, timeout=30) as response:
-        return response.read()
+    """Read a URL. Commits and their files are kept in the cache folder that run.sh also uses."""
+    cached = None
+    if IMMUTABLE_URL.fullmatch(url):
+        cached = cache_file("commits", hashlib.sha256(url.encode()).hexdigest())
+        if (body := read(cached)) is not None:
+            return body
+    request = Request(url)
+    if url.startswith("https://api.github.com/") and (token := os.environ.get("GH_TOKEN")):
+        # Unredirected, so that a redirect cannot send the token to another host.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=30) as response:
+        body = response.read()
+    if cached:
+        save(cached, body)
+    return body
 
 
 def is_test(path: str) -> bool:

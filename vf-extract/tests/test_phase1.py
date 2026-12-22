@@ -5,13 +5,14 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from vf_extract.changed_fns import fingerprint, function_nodes
 from vf_extract.check import check_findings
-from vf_extract.extract import extract, parse_names
+from vf_extract.extract import extract, parse_names, read_url
 from vf_extract.scan import add_installations, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -176,6 +177,43 @@ class PhaseOneTest(unittest.TestCase):
         with patch.dict(os.environ, {"VF_EXTRACT_LLM_COMMAND": "false", "VF_EXTRACT_LLM_MODEL": ""}):
             with self.assertRaises(subprocess.CalledProcessError):
                 extract(cve)
+
+    def test_commits_are_cached_and_the_token_goes_only_to_the_api(self):
+        api = "https://api.github.com/repos/lodash/lodash"
+        raw = "https://raw.githubusercontent.com/lodash/lodash"
+        sha = "1" * 40
+        requests = []
+
+        def answer(request, timeout):
+            requests.append(request)
+            return BytesIO(f"body {len(requests)}".encode())
+
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict(os.environ, {"XDG_CACHE_HOME": directory, "GH_TOKEN": "secret"}), \
+                patch("vf_extract.extract.urlopen", side_effect=answer):
+            for url in (f"{api}/commits/{sha}", f"{raw}/{sha}/lodash.js"):
+                self.assertEqual(read_url(url), read_url(url))
+            self.assertEqual(len(requests), 2)
+            # A short SHA, a branch and a tag can point to something else later.
+            for url in (f"{api}/commits/1111111", f"{raw}/main/lodash.js", f"{api}/releases/tags/v1"):
+                self.assertNotEqual(read_url(url), read_url(url))
+            for request in requests:
+                expected = "Bearer secret" if request.host == "api.github.com" else None
+                self.assertEqual(request.get_header("Authorization"), expected)
+                # urllib copies ordinary headers to the target of a redirect.
+                self.assertNotIn("Authorization", request.headers)
+            with patch.dict(os.environ, {"GH_TOKEN": ""}):
+                read_url(f"{api}/commits/2222222")
+            self.assertIsNone(requests[-1].get_header("Authorization"))
+            # An error is not cached.
+            with patch("vf_extract.extract.urlopen", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
+                with self.assertRaises(HTTPError):
+                    read_url(f"{api}/commits/{'2' * 40}")
+            self.assertTrue(read_url(f"{api}/commits/{'2' * 40}"))
+        # A cache that cannot be written does not stop the extraction.
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": "/dev/null"}), \
+                patch("vf_extract.extract.urlopen", side_effect=answer):
+            self.assertTrue(read_url(f"{api}/commits/{sha}"))
 
     def test_changes_outside_named_functions_are_incomplete(self):
         cve = {"id": "CVE-2099-0001", "package": "pkg", "installedVersion": "1.0.0", "patchLinks": [COMMIT]}
