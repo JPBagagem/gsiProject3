@@ -20,9 +20,8 @@ def llm_command(purpose: str) -> list[str]:
     return command
 
 
-def run_llm(prompt: str, command: list[str] | None = None) -> str:
+def run_llm(prompt: str, command: list[str]) -> str:
     """Send the prompt on stdin and return what the model prints."""
-    command = command or llm_command("to repair a Semgrep rule")
     return subprocess.run(
         command, input=prompt, text=True, stdout=subprocess.PIPE, check=True, timeout=120
     ).stdout

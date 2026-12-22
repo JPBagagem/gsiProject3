@@ -22,7 +22,8 @@ def group(compatibility, *cves, target="2.0.0"):
 
 
 def check(*statuses):
-    return [{"id": f"CVE-2099-{n:04}", "package": "pkg", "installedVersion": "1.0.0", "status": s}
+    return [{"id": f"CVE-2099-{n:04}", "package": "pkg", "installedVersion": "1.0.0", "status": s,
+             "entryCalls": [{"file": "dist/a.js", "line": 1}] if s == "reachable" else []}
             for n, s in enumerate(statuses, 1)]
 
 
@@ -48,6 +49,14 @@ class DecideTest(unittest.TestCase):
                 target = compatibility and "2.0.0"
                 compat = [group(compatibility, (1, bool(target)), target=target)]
                 self.assertEqual(actions(check(status), compat), [(["CVE-2099-0001"], status, expected)])
+
+    def test_mitigation_without_an_app_call_goes_to_manual_review(self):
+        # Dynamic evidence alone names no app call, so an agent would not know what to remove.
+        reachability = check("reachable", "reachable")
+        reachability[1]["entryCalls"] = []
+        [decision], deferred = decide(reachability, [group(None, (1, False), (2, False), target=None)])
+        self.assertEqual((decision["action"], decision["reason"], deferred), ("manual-review", "no-entry-call", []))
+        self.assertEqual(actions(reachability, [group("incompatible", (1, True), (2, True))])[0][2], "migrate")
 
     def test_untested_or_unjudged_upgrade_goes_to_manual_review(self):
         for compatibility in ("no-tests", "inconclusive"):
