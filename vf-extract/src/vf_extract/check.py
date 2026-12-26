@@ -12,16 +12,15 @@ from pathlib import Path
 
 from vf_extract.calls import call_at, callee_of, literal_args_of
 from vf_extract.changed_fns import fingerprint, function_nodes, source_position
-from vf_extract.compat import ROOT, check_upgrades, group_upgrades, release_files
+from vf_extract.compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
 from vf_extract.decide import decide
-from vf_extract.rule import SemgrepError, rule_command
 from vf_extract.exploit import exploit
 from vf_extract.publish import publish
 from vf_extract.migrate import migrate
 from vf_extract.mitigate import mitigate
 from vf_extract.upgrade import apply_upgrades
 from vf_extract.validate import validate
-from vf_extract.dynamic import executed_functions, v8_range
+from vf_extract.dynamic import executed_functions, executed_paths, v8_range
 
 
 COUNTERS = {
@@ -63,11 +62,13 @@ NO_CALL_CWES = {
 # Anything else, such as a warning or parse error, still goes to stderr.
 ROUTINE_LOG = re.compile(
     r"\s|Loading vulnerability|Analyzing module|Analyzed packages|Detected vulnerable|Call edges|Calls with"
-    r"|Functions with|Analysis (time|errors|diagnostics)|Vulnerability "
+    r"|Functions with|Analysis (time|errors|diagnostics)|Vulnerability |Call graph written"
 )
 
 
-def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, list, list[str]]:
+def run_jelly(app: Path, spec: Path, entry: Path = Path("dist"),
+              exclude: tuple[str, ...] = (), graph: Path | None = None) -> tuple[dict, list, list[str]]:
+    """Run Jelly with the vulnerability spec. It also writes its call graph to `graph`, if given."""
     target = (app / entry).resolve()
     if not target.is_relative_to(app):
         raise ValueError("The Jelly entry must be inside the app")
@@ -82,9 +83,10 @@ def run_jelly(app: Path, spec: Path, entry: Path = Path("dist")) -> tuple[dict, 
         stacks = Path(directory) / "stacks.json"
         process = subprocess.run(
             [
-                ROOT / "node_modules/.bin/jelly", "--basedir", app,
+                ROOT / "node_modules/.bin/jelly", "--basedir", app, *exclude_flag(exclude),
                 "--no-tty", "--loglevel", "info", "--vulnerabilities-full", "-v", spec,
                 "--diagnostics-json", diagnostics, "--callstacks-json", stacks,
+                *(["--callgraph-json", graph] if graph else []),
                 "--", target.relative_to(app),
             ],
             cwd=app,
@@ -254,25 +256,30 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
-def unchecked_reason(finding: dict) -> str | None:
-    """Say why no path to the functions does not make the finding unreachable, if a reason applies."""
-    if finding.get("incomplete"):
-        return "The fix also changes code that the function check does not cover: " + "; ".join(finding["incomplete"])
+def unchecked_reason(finding: dict, loaded: bool = True) -> str | None:
+    """Say why no path to the functions does not make the finding unreachable, if a reason applies.
+
+    When the app no longer loads the package, none of its code runs except what package.json can start at install time.
+    """
+    notes = [note for note in finding.get("incomplete") or []
+             if loaded or note.partition(": ")[0].endswith("package.json")]
+    if notes:
+        return "The fix also changes code that the function check does not cover: " + "; ".join(notes)
     return next((NO_CALL_CWES[cwe] for cwe in finding.get("cweIds", []) if cwe in NO_CALL_CWES), None)
 
 
 def check_findings(app: Path, findings: list, entry: Path, verify: bool = False, dynamic: bool = False,
-                   commands: dict | None = None) -> list[dict]:
+                   commands: dict | None = None, exclude: tuple[str, ...] = ()) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
     lock = app / "package-lock.json"
-    package_paths = []
+    packages = {}
     if lock.is_file():
-        package_paths = list(json.loads(lock.read_text(encoding="utf-8")).get("packages", {}))
+        packages = json.loads(lock.read_text(encoding="utf-8")).get("packages", {})
     prepared = []
     combined = {}
     for finding in findings:
-        specs, resolved, matches, located = installed_specs(app, finding, package_paths)
+        specs, resolved, matches, located = installed_specs(app, finding, list(packages))
         installed = None
         if verify:
             installed = compare_versions(app, finding["package"], finding["installedVersion"], matches)
@@ -285,26 +292,31 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             ids.add(shared["npm"]["url"])
         prepared.append((finding, ids, resolved, installed, located))
 
+    executed, paths = {}, {}
     if combined:
         with tempfile.TemporaryDirectory(prefix="ctpr-spec-") as directory:
             spec_file = Path(directory) / "spec.json"
             spec_file.write_text(json.dumps(list(combined.values())), encoding="utf-8")
-            _, stacks, log = run_jelly(app, spec_file, entry)
+            graph_file = Path(directory) / "graph.json" if dynamic else None
+            _, stacks, log = run_jelly(app, spec_file, entry, exclude, graph_file)
+            if dynamic and (executed := executed_functions(app, commands)):
+                paths = executed_paths(app, json.loads(graph_file.read_text(encoding="utf-8")), executed, packages)
         counts = count_by_vulnerability(log)
-    executed = executed_functions(app, commands) if dynamic and combined else {}
 
     results = []
     for finding, ids, resolved, installed, located in prepared:
         result = {key: finding[key] for key in ("id", "package", "installedVersion")}
         if verify:
             result["installedCode"] = installed
-        ran = []
+        ran, linked = [], []
         for function in located:
             offsets = function.pop("offsets")
+            if path := paths.get((function["file"], offsets)):
+                linked.append((path, function["name"]))
             if offsets in executed.get(function["file"], ()) and function not in ran:
                 ran.append(function)
         if dynamic:
-            result["executedFunctions"] = ran
+            result.update(executedFunctions=ran, pathStart=None)
         if not ids:
             results.append({
                 **result, "reachable": False, "status": "inconclusive", "evidence": None,
@@ -334,7 +346,18 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
             evidence = "combined" if evidence else "dynamic"
             status = "reachable"
             report.update(reachable=True, targetFunction=report["targetFunction"] or ran[0]["name"])
+        elif linked and not evidence:
+            # Neither method found the function alone, but Jelly has a path to it from a function that ran.
+            path, target = min(linked, key=lambda item: len(item[0]))
+            evidence = "dynamic-path"
+            status = "reachable"
+            report.update(reachable=True, targetFunction=target,
+                          path=[f"{step['file']}:{step['startLine']}" for step in path])
+            result["pathStart"] = path[0]
         result.update(report, status=status, evidence=evidence)
+        if exclude and status != "reachable":
+            # A path can go through a package that Jelly did not read, so no path proves nothing.
+            result.update(status="inconclusive", reason="No path found, but the analysis excluded " + ", ".join(exclude))
         if status != "reachable" and (reason := unchecked_reason(finding)):
             result.update(status="inconclusive", reason=reason)
         if installed in UNCONFIRMED:
@@ -375,30 +398,21 @@ def cli() -> int:
     agent.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
     agent.add_argument("--retry", action="store_true",
                        help="Skip the install and give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
-    fence = commands.add_parser("mitigate", help="Agent C: remove the usage that the Semgrep rule of each group to mitigate flags")
+    fence = commands.add_parser("mitigate", help="Agent C: remove the app calls that reach the vulnerable function of each group to mitigate")
     fence.add_argument("app", type=Path)
     fence.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     fence.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    fence.add_argument("--rules", type=Path, default=Path("rules"),
-                       help="Folder of the rules of ctpr rule (default: rules)")
     fence.add_argument("--retry", action="store_true",
                        help="Give the agent the failed attempt in CTPR_ATTEMPT_DIR, for validate --revise")
     judge = commands.add_parser("exploit", help="Estimate whether each reachable CVE can happen in the app, to rank PR priority")
     judge.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    rule = commands.add_parser("rule", help="Write a Semgrep rule for each group that ctpr decide chose to mitigate")
-    rule.add_argument("app", type=Path)
-    rule.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
-    rule.add_argument("--reachability", required=True, type=Path, help="ctpr check JSON")
-    rule.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
-    rule.add_argument("--rules-out", type=Path, default=Path("rules"),
-                      help="Folder for the validated rules (default: rules)")
     check_fix = commands.add_parser("validate", help="Build, test, scan and check the remediated app, up to three times")
     check_fix.add_argument("app", type=Path)
     check_fix.add_argument("--decisions", required=True, type=Path, help="ctpr decide JSON")
     check_fix.add_argument("--functions", required=True, type=Path, help="Phase 1 extraction JSON")
     check_fix.add_argument("--entry", type=Path, default=Path("dist"), help="App entry file or directory (default: dist)")
-    check_fix.add_argument("--rules", type=Path, default=Path("rules"),
-                           help="Folder of the rules of ctpr rule, run for the groups to mitigate (default: rules)")
+    check_fix.add_argument("--reachability", required=True, type=Path,
+                           help="ctpr check JSON from before the remediation")
     check_fix.add_argument("--out", type=Path, default=Path("validation"),
                            help="Folder for the result and logs of each attempt (default: validation)")
     check_fix.add_argument("--revise", help="Shell command run in the app after a failed attempt, such as an agent. "
@@ -421,6 +435,9 @@ def cli() -> int:
         command.add_argument("--build", help="Shell command that builds the app, in place of its npm build script")
     for command in (check, compat, check_fix):
         command.add_argument("--test", help="Shell command that runs the app's tests, in place of its npm test script")
+        command.add_argument("--exclude-packages", type=lambda names: tuple(filter(None, names.split(","))), default=(),
+                             metavar="NAMES", help="Comma-separated packages that Jelly does not analyze. "
+                                                   "A CVE with no path found is then inconclusive")
     args = parser.parse_args()
     commands = {"build": getattr(args, "build", None), "tests": getattr(args, "test", None)}
     succeeded = True
@@ -441,12 +458,8 @@ def cli() -> int:
                 raise ValueError("--retry needs CTPR_ATTEMPT_DIR, which ctpr validate sets for --revise")
             results = mitigate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                      for path in (args.decisions, args.reachability)),
-                               args.rules, Path(attempt) if attempt else None)
+                               Path(attempt) if attempt else None)
             succeeded = all(result["status"] == "mitigated" for result in results)
-        elif args.command == "rule":
-            results, succeeded = rule_command(
-                args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
-                                      for path in (args.decisions, args.reachability)), args.entry, args.rules_out)
         elif args.command == "publish":
             results = publish(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
                                                     for path in (args.decisions, args.validation)), args.dry_run,
@@ -459,8 +472,8 @@ def cli() -> int:
                               if args.exploitability else None)
         elif args.command == "validate":
             results = validate(args.app.resolve(), *(json.loads(path.read_text(encoding="utf-8"))
-                                                     for path in (args.decisions, args.functions)),
-                               args.out, args.entry, args.revise, commands, args.rules)
+                                                     for path in (args.decisions, args.functions, args.reachability)),
+                               args.out, args.entry, args.revise, commands, args.exclude_packages)
         elif args.command == "upgrade":
             results = apply_upgrades(args.app.resolve(), json.loads(args.decisions.read_text(encoding="utf-8")))
         elif args.command == "decide":
@@ -469,13 +482,14 @@ def cli() -> int:
             args.deferred_out.write_text(json.dumps(deferred, indent=2) + "\n", encoding="utf-8")
         elif args.command == "compat":
             cves = json.loads(args.cves.read_text(encoding="utf-8"))
-            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands)
+            results = check_upgrades(args.app.resolve(), group_upgrades(cves), args.entry, commands, args.exclude_packages)
         else:
             findings = json.loads(args.functions.read_text(encoding="utf-8"))
-            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands)
+            results = check_findings(args.app.resolve(), findings, args.entry, args.verify_code, args.dynamic, commands,
+                                     args.exclude_packages)
         print(json.dumps(results, indent=2))
         return 0 if succeeded else 1
-    except (OSError, subprocess.CalledProcessError, SemgrepError, ValueError, KeyError, TypeError,
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError,
             AttributeError) as error:
         print(f"ctpr {args.command} failed: {error}", file=sys.stderr)
         return 1

@@ -99,12 +99,24 @@ class PlanTest(unittest.TestCase):
                      "<summary>Release notes</summary>", "Fixed | things"):
             self.assertIn(text, pr["body"])
         self.assertNotIn("Release notes", pr["summary"])
+        self.assertIn("Tests of this upgrade alone:", pr["body"])
+        compat[0]["compatibility"]["testedWith"] = ["b@1.0.1"]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability, compat)
+        self.assertIn("Tests of this upgrade together with b@1.0.1:", pr["body"])
 
     def test_cve_without_path_or_reason_says_so(self):
         reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0",
                          "status": "inconclusive", "reason": None, "path": []}]
         [pr] = plan([group("a", "upgrade")], PASSED, reachability)
         self.assertIn("| CVE-2099-0001 | inconclusive | No call path found |", pr["body"])
+
+    def test_path_from_an_executed_function_says_where_it_starts(self):
+        reachability = [{"id": "CVE-2099-0001", "package": "a", "installedVersion": "1.0.0", "status": "reachable",
+                         "path": ["node_modules/a/x.js:7", "node_modules/a/y.js:3"],
+                         "pathStart": {"name": "run", "file": "node_modules/a/x.js", "startLine": 7}}]
+        [pr] = plan([group("a", "upgrade")], PASSED, reachability)
+        self.assertIn("| reachable | From a function that the tests ran, not from an app call:<br>"
+                      "`node_modules/a/x.js:7`<br>`node_modules/a/y.js:3` |", pr["body"])
 
     def test_metrics_say_why_they_are_missing(self):
         def risk(metrics):

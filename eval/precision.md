@@ -75,15 +75,19 @@ Of the 51 findings, 25 are `vulnerable`, 8 `published`, 1 `fixed`, 1 `unclear`, 
 
 ## With `--dynamic`
 
-[`--dynamic`](../README.md#add-evidence-from-the-apps-tests-optional) also runs the app's tests and counts the functions they execute as reachable:
+[`--dynamic`](../README.md#add-evidence-from-the-apps-tests-optional) also runs the app's tests and counts as reachable the functions they execute, and those that Jelly's call graph links to an executed function (`dynamic-path`):
 
-| Status | Default | With `--dynamic` |
-| --- | --- | --- |
-| `reachable` | 17, of which 12 correct | 20, of which 15 correct |
-| `unreachable` | 10, of which 7 correct | 9, of which 7 correct |
-| `inconclusive` | 24 | 22 |
+| Status | Default | Executed functions only | With `--dynamic` |
+| --- | --- | --- | --- |
+| `reachable` | 17, of which 12 correct | 20, of which 15 correct | 25, of which 17 correct |
+| `unreachable` | 10, of which 7 correct | 9, of which 7 correct | 5, all correct |
+| `inconclusive` | 24 | 22 | 21 |
 
-**It corrects one of the three wrong `unreachable` results and adds no false alarm in this sample.** The three changed findings are in `json-server`, all with dynamic evidence only: CVE-2026-111181 in `body-parser` was `unreachable`, and CVE-2024-29041 in `express` and CVE-2026-87776 in `compression`, the one labeled exploitable, were `inconclusive`. The wrong results for `serve-static` and `send` stay, because the tests never request a static directory without a trailing slash. The labels came partly from the same kind of coverage, so this is not independent evidence. The two lodash apps have no tests.
+**Executed functions correct one of the three wrong `unreachable` results and add no false alarm in this sample.** The three changed findings are in `json-server`, all with dynamic evidence only: CVE-2026-111181 in `body-parser` was `unreachable`, and CVE-2024-29041 in `express` and CVE-2026-87776 in `compression`, the one labeled exploitable, were `inconclusive`. The wrong results for `serve-static` and `send` stay, because the tests never request a static directory without a trailing slash.
+
+**Paths from executed functions correct the other two, and add three false alarms.** CVE-2024-43800 in `serve-static` and CVE-2024-43799 in `send` become `reachable`. So do CVE-2024-45590 and CVE-2026-111181 in `body-parser` 1.20.1 and CVE-2025-7339 in `on-headers`, which are labeled `unreachable`. Their paths start at functions that did run, in `on-finished` and `on-headers`, but then follow possible calls that do not happen in this app. No finding labeled `reachable` is reported as `unreachable` any more, at the cost of lower precision of `reachable`: 17/25 instead of 15/20. The evaluation took 44.3 s with the paths and 45.7 s without them (one run each), so the added time is within the noise.
+
+The labels came partly from the same kind of coverage, so this is not independent evidence. The two lodash apps have no tests.
 
 ## Second meaning: can the bug happen
 

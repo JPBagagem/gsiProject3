@@ -28,7 +28,7 @@ exports.other = () => demo.untested()
 
 
 class DynamicTest(unittest.TestCase):
-    def check(self, test_script, *names, commands=None):
+    def check(self, test_script, *names, commands=None, files=None, workspace=None):
         with TemporaryDirectory() as directory:
             app = Path(directory).resolve()
             package = app / "node_modules/demo"
@@ -43,6 +43,11 @@ class DynamicTest(unittest.TestCase):
             )
             (package / "package.json").write_text('{"name": "demo", "version": "1.0.0"}', encoding="utf-8")
             (package / "index.js").write_text(DEPENDENCY, encoding="utf-8")
+            for name, text in (files or {}).items():
+                (app / name).parent.mkdir(parents=True, exist_ok=True)
+                (app / name).write_text(text, encoding="utf-8")
+            if workspace:
+                (app / "node_modules/helper").symlink_to(Path("..") / workspace)  # Relative, as npm does.
             findings = [{
                 "id": name, "package": "demo", "installedVersion": "1.0.0",
                 "functions": [{"name": name, "file": "index.js"}],
@@ -83,6 +88,43 @@ class DynamicTest(unittest.TestCase):
     def test_given_test_command_replaces_the_npm_script(self):
         results, _ = self.check(None, "hidden", commands={"tests": "node test.js 0"})
         self.assertEqual(results["hidden"]["evidence"], "dynamic")
+
+    def test_path_from_an_executed_function(self):
+        # Jelly misses the call to `hidden`, and the tests do not make the call from `hidden` to `deep`.
+        results, _ = self.check("node test.js 0", "deep", "unused", files={
+            "node_modules/demo/index.js": DEPENDENCY.replace(
+                "function hidden() { return 2 }", "function hidden(on) { if (on) deep(); return 2 }"
+            ) + "function deep() {}\n",
+        })
+        deep = results["deep"]
+        self.assertEqual((deep["status"], deep["evidence"], deep["reachable"]), ("reachable", "dynamic-path", True))
+        self.assertEqual(deep["targetFunction"], "deep")
+        self.assertEqual(deep["pathStart"], {"name": "hidden", "file": "node_modules/demo/index.js", "startLine": 3})
+        self.assertEqual(deep["path"], ["node_modules/demo/index.js:3", "node_modules/demo/index.js:9"])
+        self.assertEqual((deep["executedFunctions"], deep["entryCalls"]), ([], []))
+        self.assertEqual((results["unused"]["status"], results["unused"]["pathStart"]), ("unreachable", None))
+
+    def helper_status(self, root, lock, workspace=None):
+        """The status of `unused`, which only a function of the helper calls. The tests run it, and the app does not."""
+        results, _ = self.check("node test.js 0", "unused", files={
+            "dist/index.js": 'require("helper")',
+            "test.js": 'require("helper").help()',
+            f"{root}/index.js": 'const demo = require("demo"); exports.help = on => { if (on) demo.unused() }',
+            f"{root}/package.json": '{"name": "helper", "version": "1.0.0"}',
+            "package-lock.json": json.dumps({"packages": lock}),
+        }, workspace=workspace)
+        return results["unused"]["status"]
+
+    def test_dev_only_packages_are_not_starting_points(self):
+        for dev, status in ((False, "reachable"), (True, "unreachable")):
+            with self.subTest(dev=dev):
+                lock = {"node_modules/helper": {"version": "1.0.0", **({"dev": True} if dev else {})}}
+                self.assertEqual(self.helper_status("node_modules/helper", lock), status)
+
+    def test_test_files_are_not_starting_points(self):
+        for root, status in (("packages/helper", "reachable"), ("packages/test", "unreachable")):
+            with self.subTest(root=root):
+                self.assertEqual(self.helper_status(root, {}, workspace=root), status)
 
     def test_functions_run_by_jest(self):
         # Jest wraps each file, and Jelly misses both functions. See issue #14.

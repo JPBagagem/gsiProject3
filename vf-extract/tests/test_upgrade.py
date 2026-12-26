@@ -60,6 +60,15 @@ class UpgradeTest(unittest.TestCase):
         self.assertEqual(manifest["dependencies"]["minimist"], "1.2.8")
         self.assertEqual(self.versions(app, "minimist"), ["0.2.4", "1.2.8"])
 
+    def test_package_that_an_earlier_upgrade_replaced_is_upgraded(self):
+        # mkdirp 0.5.6 depends on a fixed minimist, so no copy of 0.0.8 is left for the second upgrade.
+        app = self.app("minimist-transitive")
+        minimist = decision("minimist", "0.0.8", "0.2.4")
+        results = apply_upgrades(app, [decision("mkdirp", "0.5.1", "0.5.6"), minimist])
+        self.assertEqual([(r["status"], len(r["steps"])) for r in results], [("upgraded", 1), ("upgraded", 0)])
+        # Not in the lockfile when the run starts: the decisions are for another state of the app.
+        self.assertEqual(apply_upgrades(app, [minimist])[0]["status"], "failed")
+
     def test_direct_major_upgrade(self):
         app = self.app("jsonwebtoken-breaking")
         [result] = apply_upgrades(app, [decision("jsonwebtoken", "8.5.1", "9.0.0")])

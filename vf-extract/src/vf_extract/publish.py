@@ -65,6 +65,8 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
         result = found.get(cve, {})
         path = ("<br>".join(f"`{cell(hop)}`" for hop in result.get("path") or [])
                 or cell(result.get("reason") or ("No call path found" if result else "")))
+        if result.get("pathStart"):
+            path = f"From a function that the tests ran, not from an app call:<br>{path}"
         rows.append(f"| {cve} | {result.get('status', 'not checked')} | {path} |")
     text = [f"### `{describe(group)}`: {group['action']}", "", *rows]
     upgrade = next((c for c in compat if (c["package"], c["installedVersion"]) == key), None)
@@ -88,10 +90,12 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
                     + (f"{metrics['reachableBodyStability']} over {reached} reachable functions" if reached
                        else "none, no reachable function") + ".")
         tested = upgrade.get("compatibility") or {}
+        others = tested.get("testedWith")
+        scope = f"this upgrade together with {', '.join(others)}" if others else "this upgrade alone"
         text += [
             "", f"**Upgrade:** {upgrade['changeType']} change.",
             risk,
-            f"**Tests of this upgrade alone:** {tested.get('status')}, build {tested.get('build')},"
+            f"**Tests of {scope}:** {tested.get('status')}, build {tested.get('build')},"
             f" tests {tested.get('tests')}.",
         ]
     if key in notes:

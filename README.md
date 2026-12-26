@@ -4,7 +4,7 @@ This proof of concept (PoC) scans Node.js repositories for vulnerable dependenci
 
 ## Current status: manual pipeline
 
-Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, and Semgrep rule generation (Agent A) are available through the CLI. The other remediation agents and validation in the diagram describe the target manual workflow. Their CLI arguments and agent entry points are **TBD**. A GitHub Actions workflow [runs the pipeline daily](#run-the-pipeline-daily).
+Scan, function extraction, Jelly reachability analysis, upgrade compatibility, the decision step, the remediation agents (Agents B and C) and validation are available through the CLI. A GitHub Actions workflow [runs the pipeline daily](#run-the-pipeline-daily).
 
 ## Pipeline
 
@@ -35,12 +35,11 @@ flowchart TD
     subgraph remediation["Remediation"]
         install["Install pkg at target version"]
         migrate["Agent B migrates code for the upgrade"]
-        rule["Agent A generates a Semgrep rule and validates it with Jelly"]
-        rule --> mitigate["Agent C applies the mitigation"]
+        mitigate["Agent C removes the app calls that reach the function"]
     end
 
     subgraph validation["Validation"]
-        validate["Build, test, recheck reachability and compatibility, and run Semgrep when required"]
+        validate["Build, test, and recheck reachability and compatibility"]
         validate --> passed{"Validation passed?"}
         passed -->|No| attempts{"Three attempts used?"}
         attempts -->|No| retry["Revise remediation"]
@@ -60,7 +59,7 @@ flowchart TD
     breakingReach -->|reachable| migrate
     breakingReach -->|unreachable| defer
     breakingReach -->|inconclusive| issue
-    noFixReach -->|reachable| rule
+    noFixReach -->|reachable| mitigate
     noFixReach -->|unreachable| defer
     noFixReach -->|inconclusive| issue
     install --> validate
@@ -77,16 +76,16 @@ flowchart TD
     classDef failure fill:#fee2e2,stroke:#b91c1c,color:#450a0a
 
     class clone,trivy,extract,diff,check,group,compat,install,validate,retry deterministic
-    class fallback,migrate,rule,mitigate agent
+    class fallback,migrate,mitigate agent
     class patch,fixed,compatible,breakingReach,noFixReach,passed,attempts choice
     class defer deferred
     class pr success
     class issue failure
 ```
 
-A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent A generates the Semgrep rule and Agent C applies a mitigation. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
+A compatible fix for a direct dependency is applied with `npm install pkg@targetVersion`. For a transitive one, update the nearest parent first and use npm `overrides` as the fallback, because installing the package directly can leave a nested vulnerable copy in place. For a breaking fix, Agent B migrates the application to the fixed version when the vulnerable function is reachable. With no fixed version and a reachable function, Agent C applies a mitigation, or the group goes to `manual-review` if Jelly found no app call that reaches the function. Defer a CVE only when its status is `unreachable` and the fix is breaking or no fixed version is available. In the same situation, an `inconclusive` CVE goes to `manual-review`.
 
-`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). `ctpr validate` also runs the Semgrep rule when there is no patch. Rule selection for paths that do not run Agent A is **TBD**. Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, `medium-priority` if it was `reachable` but `ctpr exploit` found it not exploitable, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
+`ctpr validate` runs the build, the tests, a new scan, `ctpr check` and `ctpr compat` on each validation attempt, as described in [Validate the remediations](#validate-the-remediations). Allow at most three attempts per CVE, including the initial attempt. After a pass, create a branch, commit the change, and open a PR labeled `high-priority` if the original analysis was `reachable` or `inconclusive`, `medium-priority` if it was `reachable` but `ctpr exploit` found it not exploitable, or `low-priority` if it was `unreachable`. After three failed attempts, open an Issue labeled `manual-review`.
 
 ### Reachability rule
 
@@ -94,7 +93,7 @@ Always read `status`. The `reachable` boolean is `false` for both `unreachable` 
 
 | Status | Compatible upgrade | Breaking upgrade | No fixed version |
 | --- | --- | --- | --- |
-| `reachable` | Install it | Agent B migrates the code | Agents A and C mitigate |
+| `reachable` | Install it | Agent B migrates the code | Agent C mitigates |
 | `unreachable` | Install it | Defer | Defer |
 | `inconclusive` | Install it | `manual-review` | `manual-review` |
 
@@ -254,13 +253,19 @@ Example projection of the result for `CVE-2021-23337`:
 }
 ```
 
-`entryCalls` lists the app's calls that start a path to the function, one for each distinct call site that Jelly reports, not only the shortest path. `callee` is the called expression, or `null` when the site is not a call, such as an `import` line. `literalArgs` is `true` when every argument of the call is a literal, and `null` when the site is not a call. It is empty when no path was found, and for dynamic evidence alone. [`ctpr rule`](#generate-a-semgrep-rule-for-a-mitigation) and [`ctpr exploit`](#judge-whether-a-reachable-cve-can-be-exploited) use it.
+`entryCalls` lists the app's calls that start a path to the function, one for each distinct call site that Jelly reports, not only the shortest path. `callee` is the called expression, or `null` when the site is not a call, such as an `import` line. `literalArgs` is `true` when every argument of the call is a literal, and `null` when the site is not a call. It is empty when no path was found, and for dynamic evidence alone. [`ctpr mitigate`](#mitigate-a-cve-that-has-no-fix) and [`ctpr exploit`](#judge-whether-a-reachable-cve-can-be-exploited) use it.
 
 Install, build, and check `eval/apps/lodash-unreachable` in the same way to obtain `"reachable": false` and `"status": "unreachable"` for this CVE. Check `status` alongside the boolean. An extraction failure, ambiguous function name, or missing Jelly match can yield `"reachable": false` with `"status": "inconclusive"`.
 
 The check locates named functions in the installed JavaScript to derive the coordinates Jelly needs. It uses the candidate file when available and searches by name when extraction only provided a name. It checks the installed version from Phase 1 and discovers nested npm installs listed in `package-lock.json`.
 
 `targetFunction` names the Phase 1 candidate at the end of the reported call path. Jelly reports possible calls, including indirect calls, and can overestimate targets of dynamic calls. CVE-specific inputs and exploitability require separate evidence. The two evaluation apps contrast reachability for `lodash.template`. Other lodash CVEs can still have reachable candidates in either app. Some of these are false positives: `ctpr check` reports `baseUnset` (CVE-2025-13465) as reachable in both apps, but neither app calls it. `eval/expected.json` explains why. [Other Jelly options](eval/jelly-options.md) do not remove them safely.
+
+### Leave packages out when Jelly runs out of memory
+
+Large packages, such as UI libraries, can make Jelly run out of memory. `--exclude-packages react-dom,lucide-react` leaves them out of the analysis. `ctpr check`, `ctpr compat` and `ctpr validate` accept it, and `run.sh` passes it to all three.
+
+A call path can go through a package that was left out. So a CVE with no path found is `inconclusive` with this option, never `unreachable`, and a `mitigate` group whose CVE the scan still reports cannot pass validation. A path that Jelly does find still counts as `reachable`. Leave out as few packages as possible, and not the vulnerable ones.
 
 ### Check the installed code (optional)
 
@@ -285,7 +290,7 @@ By default, `ctpr check` trusts the version number and finds functions by name a
 
 ### Add evidence from the app's tests (optional)
 
-Jelly can miss calls that are only decided at run time, and then reports `unreachable` for a function that does run. With `--dynamic`, `ctpr check` also runs the app's `test` script and records which of the candidate functions it executes. A function that ran makes the CVE `reachable`, whatever Jelly found. **Use it before you defer a CVE as `unreachable`.** Pass the flag to `ctpr check` or to the Bash script:
+Jelly can miss calls that are only decided at run time, and then reports `unreachable` for a function that does run. With `--dynamic`, `ctpr check` also runs the app's `test` script and records which of the candidate functions it executes. A function that ran makes the CVE `reachable`, whatever Jelly found. So does a path in Jelly's call graph from any function that ran to the vulnerable one, as in Ponta et al. (2020), section 2.5. **Use it before you defer a CVE as `unreachable`.** Pass the flag to `ctpr check` or to the Bash script:
 
 ```sh
 uv run --locked --project vf-extract ctpr check eval/apps/json-server --entry lib \
@@ -302,6 +307,7 @@ Example projection of one result, which is `unreachable` without the flag:
   "executedFunctions": [
     {"name": "read", "file": "node_modules/body-parser/lib/read.js", "startLine": 40}
   ],
+  "pathStart": null,
   "reachable": true,
   "status": "reachable",
   "evidence": "dynamic",
@@ -316,13 +322,19 @@ Example projection of one result, which is `unreachable` without the flag:
 | --- | --- |
 | `static` | Jelly found a possible call. With `--dynamic`, the tests did not execute the function |
 | `dynamic` | The tests executed the function, but Jelly found no call |
-| `combined` | Both |
-| `null` | Neither |
+| `combined` | Both, each on its own |
+| `dynamic-path` | Neither found the function alone, but Jelly's call graph has a path to it from a function that the tests executed |
+| `null` | None of these |
+
+For `dynamic-path`, `pathStart` is the executed function where the path starts, with the same fields as `executedFunctions`. Its `name` is `null` for a function without a name or for the code of a whole file. `path` then lists the line where each function on the way starts, not the call sites, and `entryCalls` is empty, because Jelly found no call from the app. With no fixed version, `ctpr decide` therefore sends the group to `manual-review`, as for `dynamic`. `pathStart` is only present with `--dynamic`, and is `null` for other evidence.
 
 - The tests run in a temporary copy of the app, for at most 10 minutes, so the checkout does not change. Install and build the app first. The copy is not a sandbox: the tests run with your permissions.
 - If some tests fail, the functions that ran still count. If the app has no test script, only static evidence remains. Both cases print a message on stderr.
 - A function that the tests do not execute can still be reachable, so missing dynamic evidence never changes a status.
 - Coverage does not show who called a function. A test tool or test helper that shares a package with the app can therefore make it `reachable`.
+- Functions in the app's test files, and in packages marked `"dev": true` in `package-lock.json`, do not start a path. A package that both the app and a test tool use is not marked `dev`, so its functions do.
+- A path from an executed function can contain calls that never happen, so `dynamic-path` is weaker evidence than `dynamic`. In [the evaluation](eval/precision.md#with---dynamic), 2 of its 5 results were correct.
+- A path cannot start in a file that Jelly did not load, such as a plugin found through a computed `require(name)`.
 - Some executions are missed: in a process that a signal stops, in code that a bundler or another tool rewrites, and in functions that could not be located by a unique name.
 - With `--verify-code`, a result that the code comparison makes `inconclusive` stays so, and keeps its `evidence` and `executedFunctions`.
 
@@ -353,7 +365,7 @@ The lodash apps need no download, so their differences are noise. Jelly does not
 
 ### Check whether each upgrade is compatible
 
-`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then tries each upgrade on its own in a temporary copy of the app, so the checkout does not change. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
+`ctpr compat` groups the CVEs that share a package and installed version, and chooses one target version for each group. It then installs all the upgrades together in a temporary copy of the app, so the checkout does not change, and builds and tests them once. If that passes, every upgrade is `compatible`. If not, it tries each one on its own. It needs Node.js, npm, a `package-lock.json` and access to the npm registry. The risk metrics also need Jelly, installed as in Phase 2, and `--entry PATH` if the built app is not in `dist`.
 
 ```sh
 uv run --locked --project vf-extract ctpr compat eval/apps/jsonwebtoken-breaking \
@@ -408,6 +420,10 @@ A CVE with no listed fix above the installed version has `"fixedByTarget": false
 
 In the copy, the check edits `package.json` and `package-lock.json` so that everything using the old version asks for the target, including transitive dependencies. It then confirms that no copy of the old version is left. It runs the `build` and `test` scripts, each for at most 10 minutes. Install scripts are disabled, so an app that needs them, for example to compile native modules, can be `inconclusive`. The copy protects the checkout, but it is not a sandbox: the build and tests run with your permissions.
 
+An upgrade that passed together with others has `testedWith`, the list of those others. It was not tested on its own, so a problem that another upgrade hides is not seen. This matters if you apply only some of the upgrades. `ctpr validate` still builds and tests what was applied.
+
+An upgraded package can ask for a version of another one that is below its target. The check then asks for the target there too, so that no such copy is left. It can also bring in a version above the target. That counts as upgraded, so the tested version can be newer than `targetVersion`.
+
 #### Reuse of passed upgrades
 
 An upgrade with status `compatible` is saved with its metrics in `${XDG_CACHE_HOME:-$HOME/.cache}/ctpr/compat`. The next run reuses it, and prints `Reusing the passed check`, if all of these are the same:
@@ -416,6 +432,8 @@ An upgrade with status `compatible` is saved with its metrics in `${XDG_CACHE_HO
 - The app's files, including the lockfile and build output, but not `.git` or `node_modules`
 - The entry and the build and test commands
 - Node.js, npm, the operating system and the code of this pipeline
+
+An upgrade that passed together with others (`testedWith`) is reused only if the same upgrades are to be tried together again. One that passed on its own is always reused.
 
 Every other status is tried again, so a flaky failure does not stay. An upgrade without metrics is also tried again, because Jelly may have failed. When all upgrades are reused, the app itself is not installed or tested either. A saved pass can be out of date if npm would now install newer transitive packages, or if the tests depend on something outside the app, such as a server or the date. `ctpr validate` still builds and tests the upgraded app on every run. Delete the folder to try everything again.
 
@@ -436,7 +454,7 @@ SemVer and the app's tests do not always reveal a breaking change. `metrics` add
 - A function is identified by its file and name. If the file is gone, the same name in any other file counts, except for `module.exports`. Functions without a name are left out of the first two metrics. For the third, one is unchanged if the same file has a nameless function with the same code. Comments and formatting do not count as changes.
 - Jelly can report calls that never happen, so `developmentEffort` can be too high. It can also miss calls. The metrics do not cover changed parameters, options or return values, or a removed file that the app loads by its path.
 
-The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took about 4.5 minutes for the 15 upgrades of `json-server`, mostly to install and test them.
+The metrics add one Jelly run per app, and a comparison for each upgrade. Jelly took 7.1 s for `json-server` and 0.5 s to 2.9 s for the other apps (median of three runs). The comparison took about 4 s for lodash, which is one large file. The whole `ctpr compat` took 50 s for the 15 upgrades of `json-server` tested together, and about 4.5 minutes when each one was tested on its own (one run each).
 
 **Good values do not prove that an upgrade is safe.** In `jsonwebtoken-breaking`, every function that the app calls still exists, but version 9.0.0 rejects the app's small RSA key and the tests fail. Only `reachableBodyStability`, at 0.65, shows that much of the code changed. Low values do not prove a problem either: in `json-server`, `compression` has 0 because its only reachable function changed, and the tests pass.
 
@@ -470,6 +488,7 @@ uv run --locked --project vf-extract ctpr decide \
 - A group is `reachable` if one of its CVEs is, and `unreachable` only if all of them are. Otherwise it is `inconclusive`. A CVE that `ctpr check` did not report counts as `inconclusive`.
 - CVEs that the target version does not fix form a separate group with `targetVersion: null`, decided as having no fixed version.
 - An upgrade with compatibility `no-tests` or `inconclusive` goes to `manual-review`, because nothing shows whether it is breaking.
+- A group that would be `mitigate` goes to `manual-review` with `reason` `no-entry-call` if one of its reachable CVEs has no `entryCalls`. Only the app's tests showed that it is reachable, so no app call is known to be removed.
 
 For a group with no fixed version, `release` estimates when the package will next be released, from its npm release dates (`npm view PKG time`). The method comes from Pashchenko et al. (2018), section 4.2. The expected date is the last release plus a weighted mean of the gaps between releases, where recent gaps count more (smoothing factor 0.6). With fewer than 3 releases, the gap is 3 months. `halted` is `true` when that date has passed. A halted package will probably never get a fix, so plan to mitigate or replace it, whatever its `action`. For `request`, the last release was on 2020-02-11 and the next was expected by 2021-01-30.
 
@@ -482,7 +501,7 @@ For a group with no fixed version, `release` estimates when the package will nex
 
 ### Apply the compatible upgrades
 
-`ctpr upgrade` installs each group whose `action` is `upgrade` in the app's own checkout. It changes `package.json`, `package-lock.json` and `node_modules`, so run it on a clean working tree.
+`ctpr upgrade` installs each group whose `action` is `upgrade` in the app's own checkout. It changes `package.json`, `package-lock.json` and `node_modules`, so run it on a clean working tree. A package that an earlier upgrade of the same run already replaced counts as `upgraded`, with no steps. `ctpr migrate` does the same, and still runs the agent.
 
 ```sh
 uv run --locked --project vf-extract ctpr upgrade eval/apps/minimist-transitive \
@@ -536,41 +555,6 @@ uv run --locked --project vf-extract ctpr exploit --reachability reachability.js
 
 The check is a heuristic. A literal argument proves nothing when the literal itself is the dangerous value, such as an option set to the unsafe setting, and Jelly can miss calls. A wrong `not-exploitable` lowers a PR to `medium-priority`, and never defers a CVE. It does not read the advisory or the fix to find the condition that the bug needs. [The precision evaluation](eval/precision.md#priority-ctpr-exploit) measures it: it lowers 2 of 41 findings, and none that is labeled exploitable.
 
-### Generate a Semgrep rule for a mitigation
-
-`ctpr rule` is Agent A. For each group that `ctpr decide` marks `mitigate`, it writes one Semgrep rule that flags the app's calls into the package that Jelly says reach the vulnerable function (`entryCalls`). It does not look at the arguments. A call that reaches the function counts as the vulnerable usage, even with a constant input. It needs [Semgrep](https://semgrep.dev/docs/getting-started/) on your `PATH` (`uv tool install semgrep==1.190.0`), and `run.sh` installs it when it is needed.
-
-```sh
-uv run --locked --project vf-extract ctpr rule eval/apps/request-no-fix \
-  --decisions decisions.json --reachability reachability.json --rules-out rules
-```
-
-```json
-[
-  {
-    "package": "request",
-    "installedVersion": "2.88.2",
-    "cves": ["CVE-2023-28155"],
-    "rule": "rules/request-2.88.2.yml",
-    "source": "template",
-    "attempts": 1,
-    "checks": {"valid": true, "jelly": "passed", "safeExample": "passed", "reason": null},
-    "status": "validated",
-    "reason": null
-  }
-]
-```
-
-The rule is built from a template, one pattern for each entry callee. A call matches only if its callee comes from an `import` or `require` of the package in the same file, so a local function or another package with the same name does not match. Three checks must pass:
-
-- Semgrep accepts the rule.
-- The rule hits every entry call that Jelly reported, run on the Jelly entry (`dist` by default, because Jelly reports compiled files).
-- The rule does not match a safe example that the tool writes: the same names without the package, and the package's other members.
-
-If a check fails, or the template cannot be built, the LLM repairs the rule, with the same `VF_EXTRACT_LLM_COMMAND` as the [function fallback](#phase-1--scan-and-extract-vulnerable-functions). There are at most three attempts, including the template. A group with no entry call has `status` `failed` and `reason` `no entry call`, and the LLM is not asked. Only a validated rule is written to `--rules-out`, as `<package>-<version>.yml`. The command exits with status 1 if any group failed. `run.sh` runs it when a decision is `mitigate`, and writes the results to `rules.json` (`--rules-result-out`, an empty array when nothing is to be mitigated) and the rules to `rules/` (`--rules-out`). A group that fails removes its own rule file from an earlier run.
-
-The template also matches `new x(...)`, `(0, x.default)(...)` and the `__importDefault(require(...))` and `_interopRequireDefault(require(...))` forms that tsc and Babel emit for CommonJS. It matches a renamed import, `const {template: tpl} = require("lodash")` or `import {template as tpl} from "lodash"`, only if an entry call that Jelly reported uses that imported name, so `const {get: request} = require("request")` does not match unless `get` is an entry call. A call to a parameter named like the import (`function f(request) { request(x); }`) does not match. It can still match a call that it should not: a local redeclaration (`const request = () => 1` in a function), a destructured parameter (`function f({request})`) or a rest parameter (`function f(...request)`) also hides the import. It misses a call when a function has such a parameter and imports the package again under that name. A call in an app file outside `--entry` is checked too, when Jelly reports it, and Semgrep reads files of any size. The rule is as good as Jelly's call graph. It misses a call that Jelly misses, such as dynamic code, and flags a call that Jelly invents. It also flags a call that reaches the function with safe input, so it finds the usage to mitigate and does not judge exploitability.
-
 ### Migrate the code for a breaking upgrade
 
 `ctpr migrate` is Agent B. For each group that `ctpr decide` marks `migrate`, it installs the target version in the checkout, as `ctpr upgrade` does, and runs an agent that edits the app's source. It needs an agent CLI that reads the prompt on stdin and edits files in its working directory, set in `VF_EXTRACT_AGENT_COMMAND` (or `run.sh --agent-command`). This is not the LLM command of the other steps, which only returns text. For example, with Claude Code:
@@ -591,14 +575,14 @@ Each result has `status` `migrated` or `failed` (the install left a vulnerable c
 
 ### Mitigate a CVE that has no fix
 
-`ctpr mitigate` is Agent C. For each group that `ctpr decide` marks `mitigate`, it runs the same kind of agent as Agent B (`VF_EXTRACT_AGENT_COMMAND`) on the app's source. The prompt holds the validated Semgrep rule of [`ctpr rule`](#generate-a-semgrep-rule-for-a-mitigation), the call paths and `entryCalls` of the reachable CVEs, and the failed attempt on a retry. The agent must stop using the package where the rule flags it, with Node.js built-ins or another installed package, or by removing the call. Guarding the arguments is not enough, because the rule flags the call and not its arguments. It must not edit `node_modules`, the lockfile, `package.json`, the compiled output or the tests.
+`ctpr mitigate` is Agent C. For each group that `ctpr decide` marks `mitigate`, it runs the same kind of agent as Agent B (`VF_EXTRACT_AGENT_COMMAND`) on the app's source. The prompt holds the call paths and `entryCalls` of the reachable CVEs, and the failed attempt on a retry. The agent must remove the calls in `entryCalls`, with Node.js built-ins or another installed package instead, or without a replacement. Guarding the arguments is not enough, because validation checks whether the app can still reach the function, not with which arguments. It must not edit `node_modules`, the lockfile, `package.json`, the compiled output or the tests.
 
 ```sh
 uv run --locked --project vf-extract ctpr mitigate APP \
-  --decisions decisions.json --reachability reachability.json --rules rules
+  --decisions decisions.json --reachability reachability.json
 ```
 
-Each result has `status` `mitigated` or `failed`. A group with no validated rule in `--rules` fails without running the agent. The command exits with status 1 if a group failed. It does not build or test: `ctpr validate` does, and it runs the rule on the app (see below). `--retry` gives the agent the logs of the failed attempt in `CTPR_ATTEMPT_DIR`, so it works as `ctpr validate --revise`. `run.sh --apply-upgrades` runs it when a decision is `mitigate`, writes `mitigations.json` (`--mitigations-out`), and, like Agent B, needs an agent command. **The agent can write to the checkout and to anything your account can reach**, so run it on a checkout you can discard.
+Each result has `status` `mitigated` or `failed`. A group with no `entryCalls` fails with `no entry call`, without running the agent. The command exits with status 1 if a group failed. It does not build or test: `ctpr validate` does. `--retry` gives the agent the logs of the failed attempt in `CTPR_ATTEMPT_DIR`, so it works as `ctpr validate --revise`. `run.sh --apply-upgrades` runs it when a decision is `mitigate`, writes `mitigations.json` (`--mitigations-out`), and, like Agent B, needs an agent command. **The agent can write to the checkout and to anything your account can reach**, so run it on a checkout you can discard.
 
 ### Validate the remediations
 
@@ -606,15 +590,20 @@ Each result has `status` `mitigated` or `failed`. A group with no validated rule
 
 1. Runs the `build` script, if there is one, and the `test` script. An app without a test script fails, because nothing shows that it still works. See [Build and test commands](#build-and-test-commands) for apps that build or test another way.
 2. Scans the checkout again with Trivy.
-3. Runs `ctpr check` on the group's CVEs that the scan still reports. Each one must now be `unreachable`. A CVE with no extraction result counts as `inconclusive`.
+3. Runs `ctpr check` on the group's CVEs that the scan still reports. Each one must now be `unreachable`. A CVE with no extraction result counts as `inconclusive`. For a `mitigate` group, or if the evidence before the remediation was `dynamic`, `combined` or `dynamic-path`, it runs with `--dynamic`, so a function that the tests still execute, or can still reach, fails the group.
 4. Runs `ctpr compat` on the CVEs that are left and saves the result as evidence. It does not decide the result.
-5. For a `mitigate` group, runs the Semgrep rule of `ctpr rule` (from `--rules`, default `rules`) on the app's JavaScript and TypeScript files, without `node_modules`. It must report nothing. The group's `semgrep` lists the matches as `file:line`, and is `null` when the rule file is missing, which fails the group.
 
-An attempt passes when the build and tests pass, every CVE is fixed or `unreachable`, and the rule of each `mitigate` group has no match. After a failed attempt, `--revise CMD` runs a shell command in the app, such as an agent that changes the code. `CTPR_ATTEMPT_DIR` gives it the failed attempt's folder. With no `--revise`, there is nothing to change, so the first failure ends the loop. There are at most three attempts, including the first.
+For a `mitigate` group, `not-loaded` also passes: Jelly found the function before the mitigation, and now the app no longer loads the package. This needs `--reachability`, the `ctpr check` results from before the remediation. It counts only if Jelly alone could see the package then: it matched the function, and the evidence was `static` or `combined`, or the CVE was `unreachable`. It never counts with `--exclude-packages`, or when the vulnerability can act without loading the package, as with malicious code (CWE-506) or a fix that changes `package.json`.
+
+The group's `callsLeft` lists the app calls that still reach the function, as `file:line`, for the next attempt.
+
+**Review every mitigation PR.** Validation misses a call that both Jelly and the tests miss, such as a computed `require(name)` in code that the tests do not run.
+
+An attempt passes when the build and tests pass, and every CVE is fixed, `unreachable` or, for a mitigation, `not-loaded`. After a failed attempt, `--revise CMD` runs a shell command in the app, such as an agent that changes the code. `CTPR_ATTEMPT_DIR` gives it the failed attempt's folder. With no `--revise`, there is nothing to change, so the first failure ends the loop. There are at most three attempts, including the first.
 
 ```sh
 uv run --locked --project vf-extract ctpr validate eval/apps/minimist-transitive \
-  --decisions decisions.json --functions functions.json --out validation
+  --decisions decisions.json --functions functions.json --reachability reachability.json --out validation
 ```
 
 `status` is `passed`, `failed` or `nothing-to-validate`. Each attempt saves its files in `validation/attempt-N/`: `result.json`, `build.log`, `tests.log`, `scan.json`, `reachability.json`, `compat.json` and, after a revision, `revise.log`. The logs keep the last 40 lines of each command.
@@ -638,7 +627,7 @@ With `--reachability reachability.json --compat compat.json`, the PR shows the e
 
 - Each CVE with its reachability, and the call path from Jelly or the reason
 - The SemVer change and the [risk metrics](#estimate-the-risk-of-each-upgrade), with the number of functions or calls behind each one. When Jelly finds no call from the app to the package and no function that the app can reach, the PR says so instead of showing empty metrics
-- The tests of the upgrade on its own from `ctpr compat`, and the build and tests of the last validation attempt
+- The tests of the upgrade from `ctpr compat`, on its own or together with the others, and the build and tests of the last validation attempt
 - The GitHub release notes of the target version, cut to 2,000 characters, or links to the releases page and the npm page when there is no GitHub release. They need no login, but they count toward the [GitHub rate limit](#github-rate-limit-and-commit-cache). Past it, the PR links to the npm page
 
 The commit message keeps only the summary. `run.sh --publish` passes both files.
@@ -662,10 +651,10 @@ The commit holds the changed tracked files. It holds new untracked files only wi
 | extract | 127.9 s | 11.7 s |
 | check | 7.9 s | not measured |
 | exploit | under 0.1 s | not measured |
-| compat | 248.7 s | under 0.2 s |
+| compat | 50.0 s | under 0.2 s |
 | decide | under 0.1 s | not measured |
 
-The empty-cache times come from one run, with the tools already installed. The filled-cache times come from three runs of that stage alone, with the same results as the first run: the median for `extract`, and the limit that all three stayed under for `compat`. `extract` reads the [commit cache](#github-rate-limit-and-commit-cache). `compat` reuses [passed upgrades](#reuse-of-passed-upgrades), and here the app had not changed and all 15 had passed. The other stages use neither cache.
+The empty-cache times come from one run, with the tools already installed. The `compat` time is from a later run of that stage alone, with downloads already in the npm cache. The filled-cache times come from three runs of that stage alone, with the same results as the first run: the median for `extract`, and the limit that all three stayed under for `compat`. `extract` reads the [commit cache](#github-rate-limit-and-commit-cache). Both `extract` times are from before `run.sh` extracted 8 CVEs at once. That change cut `extract` with filled caches from 14.4 s to 5.0 s in a later comparison (median of three runs each, with identical results). `compat` reuses [passed upgrades](#reuse-of-passed-upgrades), and here the app had not changed and all 15 had passed. The other stages use neither cache.
 
 ### Build and test commands
 
@@ -683,7 +672,7 @@ You can also pass the commands as flags, which take priority over the file. The 
 
 ```sh
 uv run --locked --project vf-extract ctpr validate APP --decisions decisions.json --functions functions.json \
-  --build "make build" --test "npm run test:unit"
+  --reachability reachability.json --build "make build" --test "npm run test:unit"
 ```
 
 `ctpr check` takes only `--test`, because it does not build the app. `run.sh` takes both and passes them on.
@@ -700,15 +689,15 @@ Set it up once:
 4. In the app's repository, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
 5. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY` in the app's repository.
 
-Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs with no recognized commit link are then `inconclusive`, and a Semgrep rule that fails its checks is not repaired, so that run fails.
+Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs with no recognized commit link are then `inconclusive`.
 
-**Failures:** a failed run is red in the app's **Actions** tab, and GitHub notifies the user who last changed the schedule, depending on their notification settings. Each run saves its JSON results, rules and validation logs in the `results` artifact, also when it fails.
+**Failures:** a failed run is red in the app's **Actions** tab, and GitHub notifies the user who last changed the schedule, depending on their notification settings. Each run saves its JSON results and validation logs in the `results` artifact, also when it fails.
 
 The app's build, tests and dependencies run in the same job as the API key and a GitHub token that can write to the app's repository, and can read both. Use a separate API key with a low spend limit, and run the workflow only on an app that you trust. PRs that this token opens do not start the app's other workflows automatically.
 
 The workflow keeps the [commit cache](#github-rate-limit-and-commit-cache) and the [passed upgrades](#reuse-of-passed-upgrades) between runs, also after a failed run, and passes the job's token as `GH_TOKEN`. The page of each run shows the [time per stage](#time-per-stage).
 
-To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`.
+To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`, and [`--exclude-packages`](#leave-packages-out-when-jelly-runs-out-of-memory) if Jelly runs out of memory.
 
 ## Evaluation apps
 
@@ -724,13 +713,13 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
-[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, two of 9 are.
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, none of 5 are, but 8 of the 25 `reachable` results are wrong.
 
 Set `GH_TOKEN` before the first scan of `json-server`, because it can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache).
 
 ## Run the tests
 
-With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built. The rule tests need Semgrep and skip without it. The compatibility tests download packages from the npm registry.
+With Node.js 22 or later, npm, and uv installed, run from this repository's root. The reachability tests need the lodash evaluation apps installed and built. The compatibility tests download packages from the npm registry.
 
 ```sh
 npm ci
@@ -755,12 +744,10 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |
 | `ctpr upgrade` | Installs the target version of each compatible upgrade in the app, through the nearest parent or npm `overrides` for transitive dependencies. |
 | `ctpr exploit` | Rates each CVE `not-exploitable` or `unknown` from the app's calls, and lowers the PR priority of a reachable CVE that passes only literal arguments. |
-| `ctpr rule` (Agent A) | Generates a Semgrep rule for the app calls that reach the vulnerable function, and validates it with Jelly and a safe example. A template builds the rule and the LLM repairs it when a check fails. |
 | `ctpr validate` | Builds, tests, scans and checks the remediated app, with at most three attempts, and saves the logs of each one. |
 | `ctpr publish` | Opens a labeled PR for a validated remediation, or a `manual-review` Issue, without duplicates. |
 | `ctpr migrate` (Agent B) | Installs the fixed version of a breaking upgrade, then runs an agent that migrates the application code, given the call paths and the affected calls. |
-| `ctpr mitigate` (Agent C) | Runs an agent that removes the vulnerable usage that Agent A's rule flags, when the CVE has no fix. |
-| Semgrep | Validates the generated rule, and runs it to check for vulnerable usage during validation. |
+| `ctpr mitigate` (Agent C) | Runs an agent that removes the app calls that reach the vulnerable function, when the CVE has no fix. |
 | `deferred-cves.json` | Records unreachable CVEs whose upgrade is breaking or whose fixed version is unavailable. |
 
 `legacy/audit` holds an older approach that the pipeline does not use. [Its document](legacy/audit/AUDIT.md) explains how it works and why it was replaced.
