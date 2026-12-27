@@ -13,7 +13,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from vf_extract.changed_fns import old_hunk_lines, source_functions
+from vf_extract.helpers.changed_fns import old_hunk_lines, source_functions
 
 
 def changed_lines(old_file: str, new_file: str) -> list[int]:

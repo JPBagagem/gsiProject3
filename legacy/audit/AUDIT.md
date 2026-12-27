@@ -79,4 +79,4 @@ A cache and parallel downloads would make it faster, but the results would still
 
 ## If the team removes it later
 
-Delete the `legacy/audit` folder, its paragraph in the main README, and the second command in the `test` script in `package.json`. It only imports `changed_fns.py` from the pipeline, and the pipeline imports nothing from it.
+Delete the `legacy/audit` folder, its paragraph in the main README, and the second command in the `test` script in `package.json`. It only imports `helpers/changed_fns.py` from the pipeline, and the pipeline imports nothing from it.

@@ -11,13 +11,13 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from vf_extract.changed_fns import (
+from vf_extract.helpers.changed_fns import (
     changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
 )
-from vf_extract.compat import release_files
-from vf_extract.llm import LLMNotConfigured, llm_command, run_llm
-from vf_extract.scan import GITHUB_COMMIT
-from vf_extract.store import cache_file, read, save
+from vf_extract.pipeline.s05_compat import release_files
+from vf_extract.helpers.llm import LLMNotConfigured, llm_command, run_llm
+from vf_extract.pipeline.s01_scan import GITHUB_COMMIT
+from vf_extract.helpers.store import cache_file, read, save
 
 
 # Only a full SHA always names the same content.

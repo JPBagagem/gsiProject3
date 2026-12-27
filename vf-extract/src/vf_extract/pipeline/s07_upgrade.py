@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from vf_extract.compat import NPM_FLAGS, installed_copies, run, version_key
-from vf_extract.scan import add_installations
+from vf_extract.pipeline.s05_compat import NPM_FLAGS, installed_copies, run, version_key
+from vf_extract.pipeline.s01_scan import add_installations
 
 
 def read_lock(app: Path) -> dict:

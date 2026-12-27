@@ -1,8 +1,8 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from vf_extract.decide import decide
-from vf_extract.halted import estimate, release_dates
+from vf_extract.pipeline.s06_decide import decide
+from vf_extract.helpers.halted import estimate, release_dates
 
 NOW = datetime(2026, 12, 21, tzinfo=timezone.utc)
 

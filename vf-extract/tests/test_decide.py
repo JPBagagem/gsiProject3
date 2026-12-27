@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from vf_extract.decide import decide as decide_with_registry
+from vf_extract.pipeline.s06_decide import decide as decide_with_registry
 
 
 def decide(reachability, compat, releases=lambda package: None):
@@ -105,7 +105,7 @@ class DecideTest(unittest.TestCase):
             (folder / "check.json").write_text(json.dumps(check("unreachable")))
             (folder / "compat.json").write_text(json.dumps([group(None, (1, False), target=None)]))
             result = subprocess.run(
-                [sys.executable, "-c", "import sys; from vf_extract.check import cli; sys.exit(cli())",
+                [sys.executable, "-c", "import sys; from vf_extract.pipeline.s03_check import cli; sys.exit(cli())",
                  "decide", "--reachability", "check.json", "--compat", "compat.json"],
                 cwd=folder, capture_output=True, text=True,
             )

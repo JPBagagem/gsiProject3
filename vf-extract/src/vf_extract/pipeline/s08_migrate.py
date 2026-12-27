@@ -6,8 +6,8 @@ import shlex
 import subprocess
 from pathlib import Path
 
-from vf_extract.compat import package_versions, version_key
-from vf_extract.upgrade import apply_upgrade, read_lock
+from vf_extract.pipeline.s05_compat import package_versions, version_key
+from vf_extract.pipeline.s07_upgrade import apply_upgrade, read_lock
 
 TIMEOUT = 1800
 LOGS = ("build.log", "tests.log", "result.json")

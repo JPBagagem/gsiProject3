@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from vf_extract.upgrade import apply_upgrades, read_lock
+from vf_extract.pipeline.s07_upgrade import apply_upgrades, read_lock
 
 EVAL = Path(__file__).resolve().parents[2] / "eval"
 

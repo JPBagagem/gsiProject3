@@ -7,9 +7,9 @@ import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from vf_extract.compat import run, step_command
-from vf_extract.extract import is_test
-from vf_extract.metrics import in_app, parse_functions
+from vf_extract.pipeline.s05_compat import run, step_command
+from vf_extract.pipeline.s02_extract import is_test
+from vf_extract.helpers.metrics import in_app, parse_functions
 
 # Jest runs each file as `({"Object.<anonymous>":function(...){` + code + this, which moves every offset.
 JEST_SUFFIX = len("\n}});")

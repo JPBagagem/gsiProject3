@@ -14,11 +14,11 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
-from vf_extract.metrics import upgrade_metrics
-from vf_extract.scan import add_installations, own_packages, resolve
-from vf_extract.store import cache_file, read, save
+from vf_extract.helpers.metrics import upgrade_metrics
+from vf_extract.pipeline.s01_scan import add_installations, own_packages, resolve
+from vf_extract.helpers.store import cache_file, read, save
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 TIMEOUT = 600
 NPM_FLAGS = ["--ignore-scripts", "--include=dev", "--no-audit", "--no-fund"]
 
@@ -323,7 +323,7 @@ def app_state(app: Path, entry: Path, commands: dict | None, exclude: tuple[str,
     versions = [subprocess.run([tool, "--version"], cwd=app, capture_output=True, text=True, check=True).stdout
                 for tool in ("node", "npm")]
     add(*versions, platform.system(), platform.machine(), entry, sorted((commands or {}).items()), exclude)
-    for file in (*sorted(Path(__file__).parent.glob("*.py")), ROOT / "package-lock.json"):
+    for file in (*sorted(Path(__file__).parents[1].rglob("*.py")), ROOT / "package-lock.json"):
         add(file.name, hashlib.sha256(file.read_bytes()).hexdigest())
     for folder, folders, files in os.walk(app):
         # .git changes with every commit, and the check installs its own node_modules.

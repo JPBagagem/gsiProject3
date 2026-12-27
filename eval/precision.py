@@ -10,7 +10,7 @@ from math import sqrt
 from pathlib import Path
 
 from bench_jelly_options import check_with
-from vf_extract.exploit import exploit
+from vf_extract.pipeline.s04_exploit import exploit
 
 EVAL = Path(__file__).resolve().parent
 STATUSES = ["reachable", "unreachable", "inconclusive"]

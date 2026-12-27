@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.compat import change_type, check_upgrades, declare_target, group_upgrades, outdated_copies, replacement
+from vf_extract.pipeline.s05_compat import change_type, check_upgrades, declare_target, group_upgrades, outdated_copies, replacement
 
 EVAL = Path(__file__).resolve().parents[2] / "eval"
 
@@ -42,9 +42,9 @@ class CompatTest(unittest.TestCase):
                 failed = [s for group in groups if (s := statuses[group["package"]]) != "compatible"]
                 return {**passed, "status": failed[0] if failed else "compatible", "reason": "x"}
 
-            with patch("vf_extract.compat.run", return_value=(True, "")), \
-                    patch("vf_extract.compat.call_graph", return_value={"functions": {}} if graph else None), \
-                    patch("vf_extract.compat.try_upgrades", side_effect=attempt), redirect_stderr(StringIO()):
+            with patch("vf_extract.pipeline.s05_compat.run", return_value=(True, "")), \
+                    patch("vf_extract.pipeline.s05_compat.call_graph", return_value={"functions": {}} if graph else None), \
+                    patch("vf_extract.pipeline.s05_compat.try_upgrades", side_effect=attempt), redirect_stderr(StringIO()):
                 results = check_upgrades(app, groups, entry, commands)
             return list(tried), results
 

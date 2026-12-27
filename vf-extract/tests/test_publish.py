@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.publish import GITHUB_REPO, covered, plan, publish, release_notes
+from vf_extract.pipeline.s11_publish import GITHUB_REPO, covered, plan, publish, release_notes
 
 # Stands in for git and gh: records each call and answers the queries from environment variables.
 FAKE = f"""#!{sys.executable}
@@ -167,10 +167,10 @@ class ReleaseNotesTest(unittest.TestCase):
                 raise HTTPError(url, 404, "Not Found", {}, None)
             return b'{"body": "Fixed it"}'
 
-        with patch("vf_extract.publish.read_url", side_effect=answer):
+        with patch("vf_extract.pipeline.s11_publish.read_url", side_effect=answer):
             self.assertIn("Fixed it\n\nSource: https://github.com/lodash/lodash/releases/tag/4.18.0",
                           release_notes("lodash", "4.18.0"))
-        with patch("vf_extract.publish.read_url", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
+        with patch("vf_extract.pipeline.s11_publish.read_url", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
             self.assertIn("could not be read", release_notes("lodash", "4.18.0"))
 
 
@@ -186,7 +186,7 @@ class PublishTest(unittest.TestCase):
             (root / tool).write_text(FAKE)
             (root / tool).chmod(0o755)
         self.env = {"PATH": f"{root}:{os.environ['PATH']}", "FAKE_LOG": str(self.log)}
-        notes = patch("vf_extract.publish.release_notes", return_value="Notes")
+        notes = patch("vf_extract.pipeline.s11_publish.release_notes", return_value="Notes")
         self.addCleanup(notes.stop)
         notes.start()
 

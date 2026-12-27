@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.compat import call_graph
-from vf_extract.metrics import parse_functions, upgrade_metrics
+from vf_extract.pipeline.s05_compat import call_graph
+from vf_extract.helpers.metrics import parse_functions, upgrade_metrics
 
 APP = b"""const lib = require('lib');
 lib.kept();
@@ -112,6 +112,6 @@ class MetricsTest(unittest.TestCase):
             (app / "dist").mkdir()
             for result in ({"return_value": (False, "out of memory")}, {"return_value": (True, "")},
                            {"side_effect": FileNotFoundError("jelly")}):
-                with patch("vf_extract.compat.run", **result):
+                with patch("vf_extract.pipeline.s05_compat.run", **result):
                     self.assertIsNone(call_graph(app, Path("dist")))
         self.assertEqual(log.getvalue().count("No risk metrics"), 5)

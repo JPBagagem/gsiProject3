@@ -5,7 +5,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from vf_extract.check import check_findings
+from vf_extract.pipeline.s03_check import check_findings
 
 ROOT = Path(__file__).resolve().parents[2]
 DEPENDENCY = """// é😀 takes a different number of bytes, characters and UTF-16 units

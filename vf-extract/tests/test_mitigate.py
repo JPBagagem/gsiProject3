@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.mitigate import mitigate, mitigate_prompt
+from vf_extract.pipeline.s09_mitigate import mitigate, mitigate_prompt
 
 GROUP = {"package": "req", "installedVersion": "1.0.0", "cves": ["CVE-1"], "action": "mitigate"}
 REACH = [{"id": "CVE-1", "package": "req", "installedVersion": "1.0.0", "status": "reachable",

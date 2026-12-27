@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from vf_extract.migrate import agent_command, read_logs, run_agent
+from vf_extract.pipeline.s08_migrate import agent_command, read_logs, run_agent
 
 
 def reachable_rows(group: dict, reachability: list) -> list[dict]:

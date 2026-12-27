@@ -10,10 +10,10 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.check import check_findings
-from vf_extract.extract import extract, parse_names, read_url
-from vf_extract.scan import add_installations, normalize
+from vf_extract.helpers.changed_fns import fingerprint, function_nodes
+from vf_extract.pipeline.s03_check import check_findings
+from vf_extract.pipeline.s02_extract import extract, parse_names, read_url
+from vf_extract.pipeline.s01_scan import add_installations, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "https://github.com/lodash/lodash/commit/" + "1" * 40
@@ -40,7 +40,7 @@ class PhaseOneTest(unittest.TestCase):
             for name in ("lodash-reachable", "lodash-unreachable"):
                 with self.subTest(app=name):
                     output = subprocess.check_output(
-                        [sys.executable, "-m", "vf_extract.scan", ROOT / "eval/apps" / name],
+                        [sys.executable, "-m", "vf_extract.pipeline.s01_scan", ROOT / "eval/apps" / name],
                         env=env,
                     )
                     self.assertEqual(json.loads(output), [{
@@ -133,8 +133,8 @@ class PhaseOneTest(unittest.TestCase):
         }
         source = b"function template() {\noldCall();\n}\nfunction chunk() {}\n"
         fixed = source.replace(b"oldCall", b"newCall")
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read, \
-                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}) as release:
+        with patch("vf_extract.pipeline.s02_extract.read_url", side_effect=[json.dumps(commit), source, fixed]) as read, \
+                patch("vf_extract.pipeline.s02_extract.release_files", return_value={"lodash.js": source}) as release:
             report = extract({**cve, "patchLinks": [COMMIT]}, verify=True)
         release.assert_called_once_with(Path.cwd(), "lodash", "4.17.20")
         self.assertIn("1" * 40, read.call_args.args[0])
@@ -145,8 +145,8 @@ class PhaseOneTest(unittest.TestCase):
              "commit": COMMIT, "preFix": fingerprint(before), "postFix": [fingerprint(after)]}
         ])
         # Without the flag, the functions have no hashes.
-        with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), source, fixed]), \
-                patch("vf_extract.extract.release_files", return_value={"lodash.js": source}):
+        with patch("vf_extract.pipeline.s02_extract.read_url", side_effect=[json.dumps(commit), source, fixed]), \
+                patch("vf_extract.pipeline.s02_extract.release_files", return_value={"lodash.js": source}):
             function, = extract({**cve, "patchLinks": [COMMIT]})["functions"]
         self.assertEqual(function.keys(), {"commit", "name", "file", "startLine", "endLine"})
         with tempfile.TemporaryDirectory() as directory:
@@ -190,7 +190,7 @@ class PhaseOneTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, \
                 patch.dict(os.environ, {"XDG_CACHE_HOME": directory, "GH_TOKEN": "secret"}), \
-                patch("vf_extract.extract.urlopen", side_effect=answer):
+                patch("vf_extract.pipeline.s02_extract.urlopen", side_effect=answer):
             for url in (f"{api}/commits/{sha}", f"{raw}/{sha}/lodash.js"):
                 self.assertEqual(read_url(url), read_url(url))
             self.assertEqual(len(requests), 2)
@@ -206,13 +206,13 @@ class PhaseOneTest(unittest.TestCase):
                 read_url(f"{api}/commits/2222222")
             self.assertIsNone(requests[-1].get_header("Authorization"))
             # An error is not cached.
-            with patch("vf_extract.extract.urlopen", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
+            with patch("vf_extract.pipeline.s02_extract.urlopen", side_effect=HTTPError("u", 403, "rate limit exceeded", {}, None)):
                 with self.assertRaises(HTTPError):
                     read_url(f"{api}/commits/{'2' * 40}")
             self.assertTrue(read_url(f"{api}/commits/{'2' * 40}"))
         # A cache that cannot be written does not stop the extraction.
         with patch.dict(os.environ, {"XDG_CACHE_HOME": "/dev/null"}), \
-                patch("vf_extract.extract.urlopen", side_effect=answer):
+                patch("vf_extract.pipeline.s02_extract.urlopen", side_effect=answer):
             self.assertTrue(read_url(f"{api}/commits/{sha}"))
 
     def test_changes_outside_named_functions_are_incomplete(self):
@@ -220,8 +220,8 @@ class PhaseOneTest(unittest.TestCase):
 
         def run(files, sources, published=None):
             commit = {"parents": [{"sha": "2" * 40}], "files": files}
-            with patch("vf_extract.extract.read_url", side_effect=[json.dumps(commit), *sources]), \
-                    patch("vf_extract.extract.release_files", return_value=published), redirect_stderr(StringIO()):
+            with patch("vf_extract.pipeline.s02_extract.read_url", side_effect=[json.dumps(commit), *sources]), \
+                    patch("vf_extract.pipeline.s02_extract.release_files", return_value=published), redirect_stderr(StringIO()):
                 return extract(cve)
 
         def apply(source, diff):
@@ -285,7 +285,7 @@ class PhaseOneTest(unittest.TestCase):
                 sources = [json.dumps(manifest).encode(), json.dumps({**manifest, **changed}).encode()]
                 self.assertEqual(run(files, sources)["incomplete"], ["lib/new.js: adds a JavaScript file", *incomplete])
         # The LLM fallback has no diff to check, so it does not report the field.
-        with patch("vf_extract.extract.ask_llm", return_value="[]"):
+        with patch("vf_extract.pipeline.s02_extract.ask_llm", return_value="[]"):
             self.assertNotIn("incomplete", extract({**cve, "patchLinks": [], "description": "x"}))
 
     def test_the_published_package_tells_which_files_are_installed(self):
@@ -311,8 +311,8 @@ class PhaseOneTest(unittest.TestCase):
             (None, [old, old], [], "Telling test files apart by their names only\n"),
         ):
             with self.subTest(published=published), \
-                    patch("vf_extract.extract.read_url", side_effect=[commit, *sources]), \
-                    patch("vf_extract.extract.release_files", return_value=published), \
+                    patch("vf_extract.pipeline.s02_extract.read_url", side_effect=[commit, *sources]), \
+                    patch("vf_extract.pipeline.s02_extract.release_files", return_value=published), \
                     redirect_stderr(StringIO()) as stderr:
                 self.assertEqual(extract(cve)["incomplete"], incomplete)
             self.assertEqual(stderr.getvalue(), message)

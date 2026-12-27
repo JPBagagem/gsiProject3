@@ -8,8 +8,8 @@ from pathlib import Path
 
 from urllib.error import HTTPError
 
-from vf_extract.compat import CONFIG
-from vf_extract.extract import read_url
+from vf_extract.pipeline.s05_compat import CONFIG
+from vf_extract.pipeline.s02_extract import read_url
 
 LABELS = {
     "medium-priority": ("ff9f1c", "ctpr: the vulnerable code was reachable, but its call passes only literal arguments"),
