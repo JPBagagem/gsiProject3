@@ -12,9 +12,10 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from vf_extract.changed_fns import (
-    changed_lines, fingerprint, function_nodes, lines_outside_functions, old_hunk_lines, source_functions,
+    changed_functions, changed_lines, fingerprint, function_nodes, is_assigned, source_functions,
 )
 from vf_extract.compat import release_files
+from vf_extract.release import JAVASCRIPT, release_diff, runtime_fields
 from vf_extract.llm import LLMNotConfigured, llm_command, run_llm
 from vf_extract.scan import GITHUB_COMMIT
 from vf_extract.store import cache_file, read, save
@@ -52,22 +53,6 @@ def is_test(path: str) -> bool:
     ) is not None
 
 
-# Changes to other fields, such as the version or the test script, do not change the installed code.
-RUNTIME_FIELDS = ("dependencies", "optionalDependencies", "peerDependencies", "bundleDependencies",
-                  "bundledDependencies", "main", "exports", "module", "browser", "bin", "type")
-INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
-
-
-def runtime_fields(manifest: bytes) -> object:
-    """Keep the package.json fields that change what is installed or what runs, without any call."""
-    try:
-        data = json.loads(manifest)
-        scripts = data.get("scripts") or {}
-        return {key: data.get(key) for key in RUNTIME_FIELDS} | {key: scripts.get(key) for key in INSTALL_SCRIPTS}
-    except (ValueError, AttributeError):
-        return manifest  # A file that is not valid JSON counts as changed.
-
-
 def is_published(path: str, published: dict[str, bytes]) -> bool:
     """Tell whether a file of the repository is in the package, whose files can sit in a subfolder, as in a monorepo."""
     # shortcut: a suffix can match the wrong file, which then gets checked rather than skipped
@@ -78,7 +63,7 @@ def patch_functions(link: str, verify: bool = False, published: dict[str, bytes]
                     ) -> tuple[list[dict], list[str]]:
     """Return the changed named functions, and the changes that a check of those functions would miss.
 
-    `published` holds the JavaScript files of the installed release, or None if it could not be read.
+    `published` holds the files of the installed release, or None if it could not be read.
     """
     match = GITHUB_COMMIT.fullmatch(link)
     if match is None:
@@ -94,7 +79,7 @@ def patch_functions(link: str, verify: bool = False, published: dict[str, bytes]
     unchecked = []
     for file in commit["files"]:
         path = file.get("previous_filename", file["filename"])
-        javascript = path.endswith((".js", ".cjs", ".mjs")) and not path.endswith(".min.js")
+        javascript = path.endswith(JAVASCRIPT) and not path.endswith(".min.js")
         # A file added by the fix cannot be in the release from before it, so only its name can tell.
         installed = javascript and published is not None and file["status"] != "added" and is_published(path, published)
         if not installed and is_test(file["filename"]):
@@ -120,27 +105,21 @@ def patch_functions(link: str, verify: bool = False, published: dict[str, bytes]
             continue
         if not file.get("patch"):
             raise ValueError(f"GitHub did not return the diff for {path}")
-        lines = old_hunk_lines(file["patch"])
-        removed, added = changed_lines(file["patch"])
+        _, added = changed_lines(file["patch"])
         source = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{parent}/{quote(path)}")
         fixed = None
         if file["status"] != "removed" and (added or verify):
             fixed = read_url(f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{quote(file['filename'])}")
-        if lines_outside_functions(source, removed) or fixed and lines_outside_functions(fixed, added):
+        ordered, outside = changed_functions(source, fixed, file["patch"])
+        if outside:
             unchecked.append(f"{path}: changes code outside a named function")
-        ranges = source_functions(source)
-        candidates = set()
-        for line in lines:
-            containing = [item for item in ranges if item[1] <= line <= item[2]]
-            if containing:
-                candidates.add(min(containing, key=lambda item: item[2] - item[1]))
-        ordered = sorted(candidates, key=lambda item: (item[1], item[0], item[2]))
-        found = [{"name": name, "file": path, "startLine": start, "endLine": end} for name, start, end in ordered]
+        found = [{"name": name, "file": path, "startLine": start, "endLine": end, **({"assigned": True} if assigned else {})}
+                 for name, start, end, assigned in ordered]
         functions.extend(found)
         if not verify or not found:
             continue
         before = {
-            (name, declaration.start_point.row + 1, declaration.end_point.row + 1): node
+            (name, declaration.start_point.row + 1, declaration.end_point.row + 1, is_assigned(declaration)): node
             for name, declaration, node in function_nodes(source)
         }
         after = list(function_nodes(fixed)) if fixed else []
@@ -176,7 +155,29 @@ def parse_names(answer: str) -> list[str]:
     raise ValueError("the LLM must return a JSON array of non-empty function names")
 
 
+def is_checkable(result: dict, published: dict[str, bytes] | None) -> bool:
+    """Tell whether a check of the functions covers the whole fix, so that it can show that the fix is unreachable."""
+    names = {file: {name for name, *_ in source_functions(source)} for file, source in (published or {}).items()
+             if file in {function.get("file") for function in result["functions"]}}
+    return bool(result["functions"]) and not result.get("incomplete") and all(
+        function["name"] in names.get(function.get("file"), ()) for function in result["functions"]
+    )
+
+
 def extract(cve: dict, verify: bool = False) -> dict:
+    """Find the vulnerable functions.
+
+    When they do not cover the fix, `release` has the functions that the fixed release changes, if those do.
+    """
+    result = extract_functions(cve, verify)
+    app, fixes = Path.cwd(), cve.get("fixedVersions")
+    if not fixes or is_checkable(result, published := release_files(app, cve["package"], cve["installedVersion"])):
+        return result
+    release = release_diff(app, cve["package"], cve["installedVersion"], fixes)
+    return {**result, "release": release} if release and is_checkable(release, published) else result
+
+
+def extract_functions(cve: dict, verify: bool = False) -> dict:
     if not isinstance(cve, dict) or any(
         not isinstance(cve.get(key), str) or not cve[key]
         for key in ("id", "package", "installedVersion")

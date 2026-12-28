@@ -119,6 +119,28 @@ def source_functions(source: bytes) -> list[tuple[str, int, int]]:
     ]
 
 
+def is_assigned(declaration) -> bool:
+    """Tell whether a function has its name only from what it is assigned to. Such a name is more often repeated."""
+    return declaration.type in ("assignment_expression", "pair", "field_definition")
+
+
+def changed_functions(source: bytes, fixed: bytes | None, diff: str) -> tuple[list[tuple[str, int, int, bool]], bool]:
+    """Return the innermost named functions that a diff changes, and whether it changes code outside all of them.
+
+    Each function has its name, its first and last line, and whether the name comes from an assignment.
+    """
+    removed, added = changed_lines(diff)
+    outside = lines_outside_functions(source, removed) or fixed and lines_outside_functions(fixed, added)
+    ranges = [(name, node.start_point.row + 1, node.end_point.row + 1, is_assigned(node))
+              for name, node, _ in function_nodes(source)]
+    candidates = set()
+    for line in old_hunk_lines(diff):
+        containing = [item for item in ranges if item[1] <= line <= item[2]]
+        if containing:
+            candidates.add(min(containing, key=lambda item: item[2] - item[1]))
+    return sorted(candidates, key=lambda item: (item[1], item[0], item[2])), bool(outside)
+
+
 def source_position(source: bytes, point, offset: int) -> dict:
     prefix = source[offset - point.column:offset].decode("utf-8")
     return {"line": point.row + 1, "column": len(prefix.encode("utf-16-le")) // 2}
@@ -140,22 +162,44 @@ def fingerprint(node) -> str:
     return hashlib.sha256(b"\0".join(tokens)).hexdigest()
 
 
+ANONYMOUS = ("arrow_function", "function_expression", "generator_function")
+# The nodes that give a name to a function without its own, with the fields of the name and the function.
+NAMING = {"variable_declarator": ("name", "value"), "assignment_expression": ("left", "right"),
+          "pair": ("key", "value"), "field_definition": ("property", "value")}
+
+
+def target_name(target) -> str | None:
+    """Name the target of an assignment or a key, such as `verify` for `exports.verify` and `exports` for `module.exports`."""
+    if target.type == "member_expression":
+        target = target.child_by_field_name("property")
+    if target.type == "string":
+        return target.text.decode("utf-8", errors="replace")[1:-1]
+    if target.type in ("identifier", "property_identifier", "private_property_identifier"):
+        return target.text.decode("utf-8", errors="replace")
+    return None
+
+
 def function_nodes(source: bytes):
+    """Yield the name, the declaration and the function node of each function that has a name or is assigned to one."""
     tree = Parser(JS).parse(source)
     nodes = [tree.root_node]
     while nodes:
         node = nodes.pop()
         nodes.extend(node.named_children)
-        if node.type == "variable_declarator":
-            value = node.child_by_field_name("value")
-            if value is None or value.type not in ("arrow_function", "function_expression"):
+        if node.type in NAMING:
+            target, value = map(node.child_by_field_name, NAMING[node.type])
+            if value is None or value.type not in ANONYMOUS:
                 continue
-        elif node.type not in (
-            "function_declaration", "generator_function_declaration", "function_expression", "method_definition"
-        ):
-            continue
-        else:
+            # A function with its own name is found by that name, except in a variable, which gives it both.
+            if node.type != "variable_declarator" and value.child_by_field_name("name") is not None:
+                continue
+            name = target_name(target)
+        elif node.type in ("function_declaration", "generator_function_declaration", "function_expression",
+                           "generator_function", "method_definition"):
             value = node
-        name = node.child_by_field_name("name")
+            name = node.child_by_field_name("name")
+            name = name and name.text.decode("utf-8", errors="replace")
+        else:
+            continue
         if name is not None:
-            yield name.text.decode("utf-8", errors="replace"), node, value
+            yield name, node, value
