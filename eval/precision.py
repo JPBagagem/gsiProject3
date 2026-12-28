@@ -4,12 +4,14 @@ Pass --verify-code or --dynamic to run ctpr check with that option.
 """
 
 import json
+import re
 import sys
 from collections import Counter
 from math import sqrt
 from pathlib import Path
 
 from bench_jelly_options import check_with
+from vf_extract.check import run_jelly
 from vf_extract.exploit import exploit
 
 EVAL = Path(__file__).resolve().parent
@@ -32,6 +34,14 @@ def share(successes: int, total: int) -> str:
     return f"{successes}/{total} = {successes / total:.1%} ({max(low, 0.0):.1%} to {min(high, 1.0):.1%})"
 
 
+def loaded_packages(app: str) -> set[tuple[str, str]]:
+    """The (package, version) pairs of which Jelly reads at least one file from the app's entry."""
+    # Jelly needs a specification to run. Any will do, because only the list of files is used.
+    spec = EVAL / "specs/jelly/lodash-template-4.17.20.json"
+    _, _, log = run_jelly(EVAL / "apps" / app, spec, Path("lib" if app == "json-server" else "dist"))
+    return {match.groups() for line in log if (match := re.match(r"Analyzing module (.+?)@([^:@]+):", line))}
+
+
 def main() -> None:
     labels = {
         (case["app"], case["package"], case["installedVersion"], cve["id"]): cve
@@ -41,8 +51,10 @@ def main() -> None:
     # Each entry in functions.json is one Trivy finding.
     functions = json.loads((EVAL / "functions.json").read_text(encoding="utf-8"))
     counts, labeled, verdicts, apps, wrong = Counter(), Counter(), Counter(), {}, []
+    loaded = Counter()
     for app, findings in functions.items():
         apps[app] = Counter()
+        packages = loaded_packages(app)
         for result in check_with([], app, findings, "--verify-code" in sys.argv, "--dynamic" in sys.argv):
             key = (app, result["package"], result["installedVersion"], result["id"])
             cve, status = labels.get(key), result["status"]
@@ -50,6 +62,7 @@ def main() -> None:
                 raise SystemExit(f"Label this finding in expected.json first: {' '.join(key)}")
             label = cve["expectedStatus"]
             counts[label, status] += 1
+            loaded[label, (result["package"], result["installedVersion"]) in packages] += 1
             labeled[cve["expectedExploitable"], status] += 1
             if status != "unreachable":
                 verdicts[cve["expectedExploitable"], exploit([result])[0]["exploitable"]] += 1
@@ -72,6 +85,10 @@ def main() -> None:
         ("Trivy only: alerts labeled `reachable`", sum(reachable.values()), findings),
         ("Precision of `reachable`", reachable["reachable"], total["reachable"]),
         ("Precision of `unreachable`", counts["unreachable", "unreachable"], total["unreachable"]),
+        ("Recall: findings labeled `reachable` that are reported `reachable`",
+         reachable["reachable"], sum(reachable.values())),
+        ("Findings labeled `reachable` that stay visible", sum(reachable.values()) - reachable["unreachable"],
+         sum(reachable.values())),
         ("`inconclusive` findings labeled `reachable`", reachable["inconclusive"], total["inconclusive"]),
         ("`reachable` or `inconclusive` findings labeled `reachable`",
          reachable["reachable"] + reachable["inconclusive"], kept),
@@ -79,6 +96,12 @@ def main() -> None:
         ("Findings labeled `reachable` that this would hide", reachable["unreachable"], sum(reachable.values())),
     ]:
         print(f"| {name} | {share(successes, size)} |")
+
+    print("\n| Filter | Alerts hidden | Of these, labeled `reachable` |\n| --- | --- | --- |")
+    print("| None (Trivy only) | 0 | 0 |")
+    print(f"| Hide packages that the app never loads | {loaded['reachable', False] + loaded['unreachable', False]} "
+          f"| {loaded['reachable', False]} |")
+    print(f"| Hide `unreachable` (function level) | {total['unreachable']} | {reachable['unreachable']} |")
 
     # Second meaning: a finding "matters" only when the bug can actually happen in the app.
     # Jelly cannot judge this, so compare each ctpr status with the by-hand exploitability label.

@@ -36,12 +36,26 @@ Two meanings of "the alert matters" are reported:
 | Trivy only: alerts labeled `reachable` | 25/51 = 49.0% (35.9% to 62.3%) |
 | Precision of `reachable` | 12/17 = 70.6% (46.9% to 86.7%) |
 | Precision of `unreachable` | 7/10 = 70.0% (39.7% to 89.2%) |
+| Recall: findings labeled `reachable` that are reported `reachable` | 12/25 = 48.0% (30.0% to 66.5%) |
+| Findings labeled `reachable` that stay visible | 22/25 = 88.0% (70.0% to 95.8%) |
 | `inconclusive` findings labeled `reachable` | 10/24 = 41.7% (24.5% to 61.2%) |
 | `reachable` or `inconclusive` findings labeled `reachable` | 22/41 = 53.7% (38.7% to 67.9%) |
 | Alerts removed by hiding `unreachable` | 10/51 = 19.6% (11.0% to 32.5%) |
 | Findings labeled `reachable` that this would hide | 3/25 = 12.0% (4.2% to 30.0%) |
 
+A cheaper filter only asks whether the app loads the package at all:
+
+| Filter | Alerts hidden | Of these, labeled `reachable` |
+| --- | --- | --- |
+| None (Trivy only) | 0 | 0 |
+| Hide packages that the app never loads | 2 | 0 |
+| Hide `unreachable` (function level) | 10 | 3 |
+
 ## What the results mean
+
+**The tool finds about half of the reachable findings.** It reports 12 of 25 as `reachable` (48.0%), leaves 10 `inconclusive`, and gets 3 wrong. The first 22 stay visible.
+
+**The function level hides more than the package level, with errors.** The app loads the package of 49 of the 51 findings, so the cheaper filter hides only 2, both correctly.
 
 **A `reachable` result is more precise than a Trivy alert in this sample**, 70.6% against 49.0%, but the intervals overlap. Four of the five false alarms are in lodash. The other is CVE-2025-15284 in `qs` 6.5.6.
 
@@ -58,6 +72,27 @@ The pipeline would not defer these three, because it only defers a CVE when its 
 A fourth one, CVE-2024-29041 in `express` 4.18.2, is now `inconclusive`. Its fix also adds `require('url').parse` outside any function, so `vf-extract` lists it in `incomplete`, and no path to `res.location` is no longer enough.
 
 **Almost half of the findings are `inconclusive`** (24 of 51), and 10 of them are labeled `reachable`. They must stay visible, so the alerts left to handle drop from 51 to 41.
+
+## Without labels: functions that the tests execute
+
+The labels above are partly made by an AI assistant. A function that runs during the app's own tests is reachable whatever the label says, so this check needs none. It counts the findings with an executed vulnerable function, and looks at what static analysis alone says about them:
+
+| App | Findings | Executed by the tests | Static: `reachable` | Static: `unreachable` | Static: `inconclusive` |
+| --- | --- | --- | --- | --- | --- |
+| `json-server` | 31 | 11 | 8 | 1 | 2 |
+| `request-no-fix` | 7 | 1 | 1 | 0 | 0 |
+| `paper_test` | 51 | 28 | 26 | 1 | 1 |
+
+The other four apps have no executed vulnerable function. `paper_test` is a React front end in its own repository, to which some vulnerable packages were added on purpose. It is not part of the 51 findings of this evaluation, although it also has 51.
+
+- **Evaluation apps:** static analysis finds 9 of 12 (75.0%, 46.8% to 91.1%), and calls 1 `unreachable`.
+- **`paper_test`:** it finds 26 of 28 (92.9%, 77.4% to 98.0%), and calls 1 `unreachable`: CVE-2026-111755 in `follow-redirects`. 22 of the 28 are in `axios`, so they are not independent.
+- **Limits:** this only covers code that the tests run, which is probably easier to find. It says nothing about false alarms. The tests of `paper_test` run in Node.js, where `axios` uses `follow-redirects`. In a browser it does not.
+
+```sh
+uv run --locked --project vf-extract python eval/executed.py
+uv run --locked --project vf-extract python eval/executed.py paper_test ../paper_test src/App.jsx eval/paper-test-functions.json
+```
 
 ## With `--verify-code`
 

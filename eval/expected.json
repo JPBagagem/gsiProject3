@@ -461,7 +461,7 @@
           "5.0.0-beta.3"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "unreachable",
+        "ctprStatus": "inconclusive",
         "expectedExploitable": "no",
         "exploitCondition": "res.location runs when a resource is created, but only with the app's own resource URL, not an untrusted redirect target."
       },
@@ -477,7 +477,7 @@
         "exploitCondition": "Not reachable."
       }
     ],
-    "reason": "Creating a resource calls res.location, so the unreachable result from ctpr for CVE-2024-29041 is wrong. Nothing in the app calls res.redirect, which the fix for CVE-2024-43796 changes."
+    "reason": "Creating a resource calls res.location, so CVE-2024-29041 is reachable. ctpr finds no path to it, and reports it as inconclusive because the fix also changes code outside a function. Nothing in the app calls res.redirect, which the fix for CVE-2024-43796 changes."
   },
   {
     "app": "json-server",

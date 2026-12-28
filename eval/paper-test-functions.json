@@ -1,0 +1,4696 @@
+[
+  {
+    "id": "CVE-2026-101898",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-918"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101901",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-400"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101905",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-441",
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101906",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-400",
+      "CWE-1333"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101909",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 770
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "request",
+        "file": "lib/core/Axios.js",
+        "startLine": 31,
+        "endLine": 135
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 30,
+        "endLine": 104
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "parseIPv4Octets",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 43,
+        "endLine": 57
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 95,
+        "endLine": 107
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "testNoProxyEntry",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 152,
+        "endLine": 186
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 210
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d29be181f85f6fe93397a07b1f69606d9622637b",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 61,
+        "endLine": 64
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-139876",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 80,
+        "endLine": 686
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "getBodyLength",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 183,
+        "endLine": 211
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "getFetch",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 690,
+        "endLine": 711
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "dispatchBeforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 208,
+        "endLine": 221
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 435
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 568,
+        "endLine": 1485
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 83,
+        "endLine": 256
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 266,
+        "endLine": 277
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "httpMethod",
+        "file": "lib/core/Axios.js",
+        "startLine": 281,
+        "endLine": 294
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "ownEnumerableKeys",
+        "file": "lib/core/mergeConfig.js",
+        "startLine": 8,
+        "endLine": 17
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "mergeConfig",
+        "file": "lib/core/mergeConfig.js",
+        "startLine": 28,
+        "endLine": 174
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "_transform",
+        "file": "lib/helpers/AxiosTransformStream.js",
+        "startLine": 62,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "transformChunk",
+        "file": "lib/helpers/AxiosTransformStream.js",
+        "startLine": 94,
+        "endLine": 140
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "unsubscribe",
+        "file": "lib/helpers/composeSignals.js",
+        "startLine": 36,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "estimateDataURLBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 98,
+        "endLine": 140
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 148,
+        "endLine": 156
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "estimateDataURLBufferAllocation",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 164,
+        "endLine": 166
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 75,
+        "endLine": 123
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 76,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 313,
+        "endLine": 332
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "merge",
+        "file": "lib/utils.js",
+        "startLine": 581,
+        "endLine": 629
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/2498c233438eb72c9a9ee8540ded19c6ef4224fa",
+        "name": "toArray",
+        "file": "lib/utils.js",
+        "startLine": 771,
+        "endLine": 781
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/fetch.js: changes code outside a named function",
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/assertParamsAcyclic.js: adds a JavaScript file",
+      "lib/core/createMultipartBody.js: adds a JavaScript file",
+      "lib/core/mergeConfig.js: changes code outside a named function",
+      "lib/helpers/formDataToBlob.js: adds a JavaScript file",
+      "lib/helpers/isURLSameOrigin.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67320",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-200"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function",
+      "lib/env/data.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101899",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-693"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101900",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-74",
+      "CWE-693",
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101902",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101904",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-74",
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-101908",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 614
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isNodeEnvProxyEnabled",
+        "file": "lib/adapters/http.js",
+        "startLine": 118,
+        "endLine": 130
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getProxyEnvAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 132,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getTunnelingAgent",
+        "file": "lib/adapters/http.js",
+        "startLine": 138,
+        "endLine": 171
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 258,
+        "endLine": 421
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "beforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 409,
+        "endLine": 420
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 517,
+        "endLine": 1402
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 1060,
+        "endLine": 1245
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "_request",
+        "file": "lib/core/Axios.js",
+        "startLine": 82,
+        "endLine": 251
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "dispatchRequest",
+        "file": "lib/core/dispatchRequest.js",
+        "startLine": 34,
+        "endLine": 89
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "getSession",
+        "file": "lib/helpers/Http2Sessions.js",
+        "startLine": 16,
+        "endLine": 116
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "fromDataURI",
+        "file": "lib/helpers/fromDataURI.js",
+        "startLine": 21,
+        "endLine": 68
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 25,
+        "endLine": 103
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeIPAddress",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 51,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isIPv6Unspecified",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 122,
+        "endLine": 145
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "normalizeNoProxyHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 253,
+        "endLine": 272
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 274,
+        "endLine": 329
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 94,
+        "endLine": 284
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "defined",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 111,
+        "endLine": 114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "convertValue",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 131,
+        "endLine": 157
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "hasOwnInPrototypeChain",
+        "file": "lib/utils.js",
+        "startLine": 30,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 186,
+        "endLine": 202
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/core/dispatchRequest.js: changes code outside a named function",
+      "lib/helpers/Http2Sessions.js: is not in the published package, so it may be built into another file",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-144616",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-918"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/644097e2222d092c3cff5690bd6170f12f0f7303",
+        "name": "combineURLs",
+        "file": "lib/helpers/combineURLs.js",
+        "startLine": 10,
+        "endLine": 14
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "dispatchBeforeRedirect",
+        "file": "lib/adapters/http.js",
+        "startLine": 300,
+        "endLine": 320
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 674,
+        "endLine": 1626
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "use",
+        "file": "lib/core/InterceptorManager.js",
+        "startLine": 77,
+        "endLine": 102
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "combineURLs",
+        "file": "lib/helpers/combineURLs.js",
+        "startLine": 11,
+        "endLine": 23
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "shouldBypassProxy",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 453,
+        "endLine": 520
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/7c281d8f7a054a5a1527a50cbe444e217599274a",
+        "name": "nodeCjsExternal",
+        "file": "rollup.config.js",
+        "startLine": 67,
+        "endLine": 77
+      }
+    ],
+    "incomplete": [
+      "lib/adapters/http.js: changes code outside a named function",
+      "lib/helpers/proxyFromEnv.js: adds a JavaScript file",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "package.json: changes dependencies, entry points or install scripts",
+      "rollup.config.js: is not in the published package, so it may be built into another file"
+    ]
+  },
+  {
+    "id": "CVE-2026-67312",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-400"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67313",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-400"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67314",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67315",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-183"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67316",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67317",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-770"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67318",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-400"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67319",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-67321",
+    "package": "axios",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-674"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 195,
+        "endLine": 766
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "dispatchXhrRequest",
+        "file": "lib/adapters/xhr.js",
+        "startLine": 17,
+        "endLine": 299
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 144,
+        "endLine": 153
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 24,
+        "endLine": 55
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "formDataToJSON",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 28,
+        "endLine": 72
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "isLoopbackHost",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 125,
+        "endLine": 127
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 48,
+        "endLine": 188
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 105,
+        "endLine": 139
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "factory",
+        "file": "lib/adapters/fetch.js",
+        "startLine": 68,
+        "endLine": 523
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "setProxy",
+        "file": "lib/adapters/http.js",
+        "startLine": 213,
+        "endLine": 368
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "dispatchHttpRequest",
+        "file": "lib/adapters/http.js",
+        "startLine": 464,
+        "endLine": 1321
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "own",
+        "file": "lib/adapters/http.js",
+        "startLine": 465,
+        "endLine": 465
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "createTimeoutError",
+        "file": "lib/adapters/http.js",
+        "startLine": 531,
+        "endLine": 544
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleResponse",
+        "file": "lib/adapters/http.js",
+        "startLine": 976,
+        "endLine": 1161
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "handleStreamData",
+        "file": "lib/adapters/http.js",
+        "startLine": 1096,
+        "endLine": 1114
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "getUri",
+        "file": "lib/core/Axios.js",
+        "startLine": 235,
+        "endLine": 239
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "forEachMethodNoData",
+        "file": "lib/core/Axios.js",
+        "startLine": 243,
+        "endLine": 254
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "set",
+        "file": "lib/core/AxiosHeaders.js",
+        "startLine": 85,
+        "endLine": 136
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildFullPath",
+        "file": "lib/core/buildFullPath.js",
+        "startLine": 16,
+        "endLine": 22
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildURL",
+        "file": "lib/helpers/buildURL.js",
+        "startLine": 31,
+        "endLine": 66
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "estimateDataURLDecodedBytes",
+        "file": "lib/helpers/estimateDataURLDecodedBytes.js",
+        "startLine": 10,
+        "endLine": 100
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "parsePropPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 12,
+        "endLine": 20
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "buildPath",
+        "file": "lib/helpers/formDataToJSON.js",
+        "startLine": 50,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "resolveConfig",
+        "file": "lib/helpers/resolveConfig.js",
+        "startLine": 38,
+        "endLine": 110
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isLoopback",
+        "file": "lib/helpers/shouldBypassProxy.js",
+        "startLine": 41,
+        "endLine": 46
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "toFormData",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 89,
+        "endLine": 247
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "defaultVisitor",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 157,
+        "endLine": 201
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "build",
+        "file": "lib/helpers/toFormData.js",
+        "startLine": 211,
+        "endLine": 238
+      },
+      {
+        "commit": "https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2",
+        "name": "isPlainObject",
+        "file": "lib/utils.js",
+        "startLine": 135,
+        "endLine": 148
+      }
+    ],
+    "incomplete": [
+      "lib/helpers/formDataToJSON.js: changes code outside a named function",
+      "lib/core/buildFullPath.js: changes code outside a named function",
+      "lib/helpers/shouldBypassProxy.js: changes code outside a named function",
+      "lib/helpers/toFormData.js: changes code outside a named function",
+      "lib/utils.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-102276",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-674"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/0bcbfc0a5928c3073d48f42999d1ce4fc1c42fbc",
+        "name": "parseCommaParts",
+        "file": "index.js",
+        "startLine": 52,
+        "endLine": 77
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/316359e6019c39b3254c8ba8e25dc586a480652c",
+        "name": "parseCommaParts",
+        "file": "index.js",
+        "startLine": 61,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/5171e681c0922b7ae8bfaf9a331e309107be6edc",
+        "name": "parseCommaParts",
+        "file": "index.js",
+        "startLine": 51,
+        "endLine": 76
+      }
+    ],
+    "incomplete": [
+      "test/index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-102278",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-674"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/1efee7c397c191da6287a78ec19512476a966a7b",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 99,
+        "endLine": 118
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/1efee7c397c191da6287a78ec19512476a966a7b",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 237,
+        "endLine": 402
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/de84f144e9816f30e25fc8179e2e1249ab6df0db",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 113,
+        "endLine": 129
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/de84f144e9816f30e25fc8179e2e1249ab6df0db",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 254,
+        "endLine": 363
+      }
+    ],
+    "incomplete": [
+      "test/index.js: changes code outside a named function",
+      "index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-13149",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-407"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/835d6be91201122d9adffb0c0c8c094189ace265",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 98,
+        "endLine": 205
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/d74e63030c012e3b7ae81657b8d665619cd51b95",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 103,
+        "endLine": 203
+      }
+    ],
+    "incomplete": [
+      "test/index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-14257",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-770"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 72,
+        "endLine": 86
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 122,
+        "endLine": 225
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 65,
+        "endLine": 83
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 103,
+        "endLine": 209
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/d13ff455a58b0d56704f0111e3c2a0b16ceb06eb",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 64,
+        "endLine": 82
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/d13ff455a58b0d56704f0111e3c2a0b16ceb06eb",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 98,
+        "endLine": 217
+      }
+    ],
+    "incomplete": [
+      "index.js: changes code outside a named function",
+      "test/index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-69152",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-770"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 72,
+        "endLine": 86
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 122,
+        "endLine": 225
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/1e30c930238d7162802d88a94189182def178dac",
+        "name": "expandSequence",
+        "file": "index.js",
+        "startLine": 145,
+        "endLine": 198
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/1e30c930238d7162802d88a94189182def178dac",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 200,
+        "endLine": 312
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 65,
+        "endLine": 83
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 103,
+        "endLine": 209
+      }
+    ],
+    "incomplete": [
+      "index.js: changes code outside a named function",
+      "test/index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-102277",
+    "package": "brace-expansion",
+    "installedVersion": "1.1.14",
+    "cweIds": [
+      "CWE-400",
+      "CWE-407"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/bdff773f98e5988616b7039cc9b508df5d640b22",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 108,
+        "endLine": 128
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/bdff773f98e5988616b7039cc9b508df5d640b22",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 235,
+        "endLine": 378
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/c55e67d8d8b1c56a2474afff15c2891166b2d364",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 123,
+        "endLine": 143
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/c55e67d8d8b1c56a2474afff15c2891166b2d364",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 270,
+        "endLine": 384
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/ffdfa3e3806bed17c0874b8f1439b084de354a7e",
+        "name": "expandTop",
+        "file": "index.js",
+        "startLine": 109,
+        "endLine": 129
+      },
+      {
+        "commit": "https://github.com/juliangruber/brace-expansion/commit/ffdfa3e3806bed17c0874b8f1439b084de354a7e",
+        "name": "expand",
+        "file": "index.js",
+        "startLine": 248,
+        "endLine": 422
+      }
+    ],
+    "incomplete": [
+      "test/index.js: changes code outside a named function",
+      "index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2020-7716",
+    "package": "deeps",
+    "installedVersion": "1.4.5",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "llm",
+    "functions": [
+      {
+        "name": "set"
+      }
+    ]
+  },
+  {
+    "id": "CVE-2019-10793",
+    "package": "dot-object",
+    "installedVersion": "1.9.0",
+    "cweIds": [
+      "CWE-74"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/rhalff/dot-object/commit/f76cff5fe6d01d30ce110d8f454db2e5bd28a7de",
+        "name": "parsePath",
+        "file": "index.js",
+        "startLine": 48,
+        "endLine": 53
+      },
+      {
+        "commit": "https://github.com/rhalff/dot-object/commit/f76cff5fe6d01d30ce110d8f454db2e5bd28a7de",
+        "name": "parsePath",
+        "file": "src/dot-object.js",
+        "startLine": 48,
+        "endLine": 53
+      }
+    ],
+    "incomplete": [
+      "index.js: changes code outside a named function",
+      "src/dot-object.js: changes code outside a named function",
+      "test/array_notation.js: changes code outside a named function",
+      "test/dot-json.js: changes code outside a named function",
+      "test/str.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2020-36632",
+    "package": "flat",
+    "installedVersion": "5.0.0",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/hughsk/flat/commit/20ef0ef55dfa028caddaedbcb33efbdb04d18e13",
+        "name": "unflatten",
+        "file": "index.js",
+        "startLine": 49,
+        "endLine": 149
+      }
+    ],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-111755",
+    "package": "follow-redirects",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-185",
+      "CWE-200"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/follow-redirects/follow-redirects/commit/080a76d0e125b37bf81717368a61d5dc37aa56c8",
+        "name": "escapeRegex",
+        "file": "index.js",
+        "startLine": 703,
+        "endLine": 705
+      }
+    ],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-111756",
+    "package": "follow-redirects",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-200",
+      "CWE-212"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": [
+      "index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-116689",
+    "package": "follow-redirects",
+    "installedVersion": "1.16.0",
+    "cweIds": [
+      "CWE-201"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/follow-redirects/follow-redirects/commit/b0a7751e9cd64cd8eeb6ec67d2f206a9cc88d3f8",
+        "name": "isArray",
+        "file": "index.js",
+        "startLine": 692,
+        "endLine": 694
+      }
+    ],
+    "incomplete": [
+      "index.js: changes code outside a named function"
+    ]
+  },
+  {
+    "id": "CVE-2026-12143",
+    "package": "form-data",
+    "installedVersion": "4.0.5",
+    "cweIds": [
+      "CWE-93"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-63402",
+    "package": "i18next",
+    "installedVersion": "25.8.13",
+    "cweIds": [
+      "CWE-471",
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/i18next/i18next/commit/642137b7786d83661ec3ee53027798dc4b81d30a",
+        "name": "deepExtend",
+        "file": "src/utils.js",
+        "startLine": 110,
+        "endLine": 131
+      }
+    ],
+    "incomplete": [
+      "src/utils.js: is not in the published package, so it may be built into another file"
+    ]
+  },
+  {
+    "id": "CVE-2020-8203",
+    "package": "lodash.set",
+    "installedVersion": "4.3.2",
+    "cweIds": [
+      "CWE-770",
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/lodash/lodash/commit/c84fe82760fb2d3e03a63379b297a1cc1a2fce12",
+        "name": "baseSet",
+        "file": "lodash.js",
+        "startLine": 3978,
+        "endLine": 4006
+      }
+    ],
+    "incomplete": [
+      "lodash.js: is not in the published package, so it may be built into another file"
+    ]
+  },
+  {
+    "id": "CVE-2021-23700",
+    "package": "merge-deep2",
+    "installedVersion": "3.0.6",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "llm",
+    "functions": [
+      {
+        "name": "mergeDeep"
+      }
+    ]
+  },
+  {
+    "id": "CVE-2020-36649",
+    "package": "papaparse",
+    "installedVersion": "5.1.0",
+    "cweIds": [
+      "CWE-1333"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/mholt/PapaParse/commit/235a12758cd77266d2e98fd715f53536b34ad621",
+        "name": "ParserHandle",
+        "file": "papaparse.js",
+        "startLine": 1004,
+        "endLine": 1381
+      }
+    ],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-127056",
+    "package": "papaparse",
+    "installedVersion": "5.1.0",
+    "cweIds": [
+      "CWE-407"
+    ],
+    "source": "commit-diff",
+    "functions": [
+      {
+        "commit": "https://github.com/mholt/PapaParse/commit/a50fe19aae08b966de444119333fe4a8b7aa6b2f",
+        "name": "Parser",
+        "file": "papaparse.js",
+        "startLine": 1356,
+        "endLine": 1760
+      }
+    ],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139995",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-400",
+      "CWE-407"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139996",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-1321"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139998",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-400",
+      "CWE-1333"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-55685",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-400",
+      "CWE-407"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "GHSA-qwww-vcr4-c8h2",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139994",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-79"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139997",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-601"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-139999",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-352"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-53666",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-470"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-53667",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-79"
+    ],
+    "source": "commit-diff",
+    "functions": [],
+    "incomplete": []
+  },
+  {
+    "id": "CVE-2026-53669",
+    "package": "react-router",
+    "installedVersion": "7.15.1",
+    "cweIds": [
+      "CWE-601"
+    ],
+    "source": "llm",
+    "functions": [
+      {
+        "name": "Link"
+      },
+      {
+        "name": "useNavigate"
+      }
+    ]
+  }
+]

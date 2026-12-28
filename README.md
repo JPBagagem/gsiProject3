@@ -636,7 +636,9 @@ To avoid notification fatigue, ctpr opens no new PR while 5 of its PRs are open:
 
 The branch name and the titles depend only on the packages, versions and actions, so a second run finds what the first one opened. It skips an open PR with the same title, and an open Issue with the same title, and reports them as `exists`. It still rewrites the body of that PR if the evidence changed. A closed PR or Issue is opened again.
 
-A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
+GitHub limits titles to 256 characters. When the package names do not fit, the title gives their number and a hash instead, such as `ctpr: remediate 10 packages (3f2a9c1b7e)`. The PR body and the commit message still list them.
+
+A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title, or in its body if the title was shortened), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
 
 The commit holds the changed tracked files. It holds new untracked files only with `--untracked-before FILE`, the output of `git ls-files -z --others --exclude-standard` saved before the remediation. A file that was untracked before, such as a local `.env`, stays out, and so do files that `.gitignore` excludes. Each result lists the committed new files in `added` and the other untracked files in `leftOut`. `run.sh --apply-upgrades --publish` saves this list before `ctpr upgrade` and runs this step after validation.
 
@@ -713,7 +715,9 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
-[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, none of 5 are, but 8 of the 25 `reachable` results are wrong.
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 10 as `unreachable` and 24 as `inconclusive`. Three of the 10 `unreachable` results are wrong. With `--dynamic`, none of 5 are, but 8 of the 25 `reachable` results are wrong. It reports 12 of the 25 findings labeled `reachable` as `reachable`, and hides 3.
+
+[The extraction evaluation](eval/extraction.md) checks the extracted functions against the published npm releases. They confirm the linked fix for 55 of 84 CVEs in a random sample from real apps. Only 28 of the 149 sampled CVEs give functions that `ctpr check` can fully use, so the others can never be `unreachable`.
 
 Set `GH_TOKEN` before the first scan of `json-server`, because it can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache).
 
