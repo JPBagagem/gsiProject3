@@ -695,15 +695,17 @@ uv run --locked --project vf-extract ctpr validate APP --decisions decisions.jso
 
 ## Run the pipeline daily
 
-The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. The test app is [`JPBagagem/ctpr-test`](https://github.com/JPBagagem/ctpr-test), with the workflow in `.github/workflows/daily.yml`. It checks out this repository's `dev` branch and runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the app's default branch, and can start them late. To start a run by hand, run `gh workflow run daily.yml` in the app's repository.
+The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. [`examples/ctpr.yml`](examples/ctpr.yml) is a workflow to copy. It is for npm apps on GitHub with `package.json` and `package-lock.json` at the root of the repository.
 
-Set it up once:
+Set it up once, in the app's repository:
 
-1. Create a key pair without a passphrase: `ssh-keygen -t ed25519 -N '' -f ctpr-deploy-key`.
-2. An admin of this repository adds `ctpr-deploy-key.pub` under **Settings > Deploy keys**, without write access. The workflow needs it because this repository is private.
-3. In the app's repository, save the private key: `gh secret set CTPR_DEPLOY_KEY < ctpr-deploy-key`. Then delete both local files.
-4. In the app's repository, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
-5. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY` in the app's repository.
+1. Copy `examples/ctpr.yml` to `.github/workflows/ctpr.yml` on the default branch. Check each part marked `CHANGE`: the schedule, the Node.js version, the build command and the `run.sh` options.
+2. Turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+3. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY`.
+
+The workflow runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the default branch, and can start them late. To start a run by hand, run `gh workflow run ctpr.yml`.
+
+It checks out a fixed commit of this repository, so later changes here do not reach the app by themselves. To update, review the changes and replace `ref`.
 
 Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs with no recognized commit link are then `inconclusive`.
 
@@ -713,7 +715,7 @@ The app's build, tests and dependencies run in the same job as the API key and a
 
 The workflow keeps the [commit cache](#github-rate-limit-and-commit-cache) and the [passed upgrades](#reuse-of-passed-upgrades) between runs, also after a failed run, and passes the job's token as `GH_TOKEN`. The page of each run shows the [time per stage](#time-per-stage).
 
-To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`, and [`--exclude-packages`](#leave-packages-out-when-jelly-runs-out-of-memory) if Jelly runs out of memory.
+The workflow sets no [agent command](#migrate-the-code-for-a-breaking-upgrade). If a decision is `migrate` or `mitigate`, the run fails before it applies any upgrade or opens any PR. To support those decisions, install an agent CLI in the job and pass `--agent-command` to `run.sh`.
 
 ## Evaluation apps
 

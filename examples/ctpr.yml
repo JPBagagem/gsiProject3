@@ -1,0 +1,100 @@
+# Example: copy this file to .github/workflows/ctpr.yml in the repository of your app.
+# Setup and limits: https://github.com/JPBagagem/gsiProject3#run-the-pipeline-daily
+# "CHANGE" marks the parts that depend on the app.
+name: Daily pipeline
+
+on:
+  schedule:
+    # CHANGE: when to run, in UTC.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: daily-pipeline
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+      - name: Check out the pipeline
+        uses: actions/checkout@v7
+        with:
+          repository: JPBagagem/gsiProject3
+          # A fixed commit, because this job can write to the app's repository. Review the changes before you update it.
+          ref: c475fb5316c39a899080805a6be7b06918682276
+          path: ctpr
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          # CHANGE: the version that the app needs, 22 or later.
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            ctpr/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # CHANGE: how to build the app. Pass the same build command to run.sh with --build if it is not the npm build script.
+      - name: Install and build the app
+        run: |
+          npm ci --ignore-scripts --prefix app
+          npm run build --if-present --prefix app
+      # Two steps, because actions/cache alone does not save after a failed run.
+      - name: Restore the pipeline cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/ctpr/commits
+            ~/.cache/ctpr/compat
+          key: ctpr-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ctpr-
+      - name: Run the pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$ANTHROPIC_API_KEY" ]]; then
+            # Reads the prompt on stdin and prints the answer. curl and jq come with the runner.
+            cat > "$RUNNER_TEMP/llm.sh" <<'EOF'
+          set -euo pipefail
+          jq -Rs '{model: "claude-haiku-5-5", max_tokens: 8000, messages: [{role: "user", content: .}]}' |
+            curl --silent --show-error --fail --max-time 110 https://api.anthropic.com/v1/messages \
+              --header @<(printf 'x-api-key: %s' "$ANTHROPIC_API_KEY") \
+              --header "anthropic-version: 2023-06-01" --header "content-type: application/json" --data-binary @- |
+            jq -er 'if .stop_reason == "end_turn" then [.content[] | select(.type == "text").text] | add
+                    else error("Claude stopped early: \(.stop_reason)") end'
+          EOF
+            export VF_EXTRACT_LLM_COMMAND="bash $RUNNER_TEMP/llm.sh"
+          else
+            echo "::notice::ANTHROPIC_API_KEY is not set, so the pipeline runs without the LLM steps."
+          fi
+          git -C app config user.name "github-actions[bot]"
+          git -C app config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # CHANGE: add --entry PATH if the app does not build to dist, --test CMD if its tests are not the npm test
+          # script, and --exclude-packages NAMES if Jelly runs out of memory.
+          ./ctpr/run.sh --checkout app --apply-upgrades --publish
+      - name: Save the pipeline cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/ctpr/commits
+            ~/.cache/ctpr/compat
+          key: ctpr-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: |
+            *.json
+            rules/
+            validation/
