@@ -1,0 +1,814 @@
+[
+  {
+    "app": "restify/node-restify",
+    "package": "qs",
+    "installedVersion": "6.15.3",
+    "cves": [
+      {
+        "id": "CVE-2026-110816",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The entry, bin/report-latency, does not load restify or this package. It only requires nopt, which is not a dependency, so it stops when it starts."
+      },
+      {
+        "id": "CVE-2026-82417",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The entry, bin/report-latency, does not load restify or this package. It only requires nopt, which is not a dependency, so it stops when it starts."
+      },
+      {
+        "id": "CVE-2026-82562",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The entry, bin/report-latency, does not load restify or this package. It only requires nopt, which is not a dependency, so it stops when it starts."
+      }
+    ]
+  },
+  {
+    "app": "restify/node-restify",
+    "package": "semver",
+    "installedVersion": "7.8.5",
+    "cves": [
+      {
+        "id": "CVE-2026-137201",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The entry, bin/report-latency, does not load restify or this package. It only requires nopt, which is not a dependency, so it stops when it starts."
+      }
+    ]
+  },
+  {
+    "app": "janus-sh/Janus",
+    "package": "cross-spawn",
+    "installedVersion": "7.0.6",
+    "cves": [
+      {
+        "id": "CVE-2026-137197",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Needs Windows and untrusted arguments. The commands come from the user's own configuration.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with an MCP server configured shows a call to parseNonShell, which the fix changes. On Linux it returns early. On Windows, which the app supports, it continues."
+      },
+      {
+        "id": "CVE-2026-137198",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Needs Windows and untrusted arguments. The commands come from the user's own configuration.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with an MCP server configured shows a call to parseNonShell, which the fix changes. On Linux it returns early. On Windows, which the app supports, it continues."
+      },
+      {
+        "id": "CVE-2026-137199",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Needs Windows and untrusted arguments. The commands come from the user's own configuration.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with an MCP server configured shows a call to parseNonShell, which the fix changes. On Linux it returns early. On Windows, which the app supports, it continues."
+      }
+    ]
+  },
+  {
+    "app": "janus-sh/Janus",
+    "package": "minimatch",
+    "installedVersion": "11.0.3",
+    "cves": [
+      {
+        "id": "CVE-2026-140006",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The patterns come from the user's own options and settings, and the app never calls escape().",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with --models shows a call to braceExpand, which the fix changes."
+      },
+      {
+        "id": "CVE-2026-140007",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Needs many unique patterns from an attacker. They come from the user's own options and settings.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with --models shows a call to cachedMinimatch, which the fix changes."
+      },
+      {
+        "id": "CVE-2026-140008",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "unknown",
+        "exploitCondition": "on Windows the find tool compiles patterns written by the model, which untrusted text could influence. Not tried.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of a run with --models shows a call to mergeRows, which the fix changes."
+      }
+    ]
+  },
+  {
+    "app": "janus-sh/Janus",
+    "package": "semver",
+    "installedVersion": "7.8.5",
+    "cves": [
+      {
+        "id": "CVE-2026-137201",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The range comes from the user's own command.",
+        "reason": "The engine that the app starts is a bundle with a copy of the package, and that copy counts. V8 coverage of `janus install npm:left-pad@^1.0.0` shows a call to parseRange, which the fix changes."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "@modelcontextprotocol/sdk",
+    "installedVersion": "1.25.3",
+    "cves": [
+      {
+        "id": "CVE-2026-111771",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The fix changes the bearer authentication of the HTTP server. The app only loads the stdio server."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "protobufjs",
+    "installedVersion": "7.5.4",
+    "cves": [
+      {
+        "id": "CVE-2026-44294",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "hono",
+    "installedVersion": "4.11.5",
+    "cves": [
+      {
+        "id": "CVE-2026-44457",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the streamable HTTP server of the MCP SDK uses it. The app only loads the stdio server."
+      },
+      {
+        "id": "CVE-2026-29086",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the streamable HTTP server of the MCP SDK uses it. The app only loads the stdio server."
+      },
+      {
+        "id": "CVE-2026-126357",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the streamable HTTP server of the MCP SDK uses it. The app only loads the stdio server."
+      },
+      {
+        "id": "CVE-2026-24472",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the streamable HTTP server of the MCP SDK uses it. The app only loads the stdio server."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "uuid",
+    "installedVersion": "10.0.0",
+    "cves": [
+      {
+        "id": "CVE-2026-41907",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "@grpc/grpc-js",
+    "installedVersion": "1.7.3",
+    "cves": [
+      {
+        "id": "CVE-2026-48069",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "@xmldom/xmldom",
+    "installedVersion": "0.7.13",
+    "cves": [
+      {
+        "id": "CVE-2026-83616",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-83611",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "undici",
+    "installedVersion": "7.19.1",
+    "cves": [
+      {
+        "id": "CVE-2026-1528",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      },
+      {
+        "id": "CVE-2026-9679",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      },
+      {
+        "id": "CVE-2026-2581",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "picomatch",
+    "installedVersion": "3.0.1",
+    "cves": [
+      {
+        "id": "CVE-2026-33671",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-33672",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "tar",
+    "installedVersion": "6.2.1",
+    "cves": [
+      {
+        "id": "CVE-2026-140119",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "joi",
+    "installedVersion": "17.13.3",
+    "cves": [
+      {
+        "id": "CVE-2026-84367",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "ajv",
+    "installedVersion": "8.17.1",
+    "cves": [
+      {
+        "id": "CVE-2025-69873",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The MCP server creates an Ajv instance, but only compiles a schema in elicitInput, which the app never calls. V8 coverage of a session with a tool call shows no call to the code function of the pattern keyword."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "@xmldom/xmldom",
+    "installedVersion": "0.8.11",
+    "cves": [
+      {
+        "id": "CVE-2026-83615",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-83607",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-83608",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "lodash",
+    "installedVersion": "4.17.21",
+    "cves": [
+      {
+        "id": "CVE-2026-4800",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "node-forge",
+    "installedVersion": "1.3.3",
+    "cves": [
+      {
+        "id": "CVE-2026-119186",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-125332",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-125335",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "@babel/core",
+    "installedVersion": "7.28.5",
+    "cves": [
+      {
+        "id": "CVE-2026-49356",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "react-router",
+    "installedVersion": "7.13.0",
+    "cves": [
+      {
+        "id": "CVE-2026-139997",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "ws",
+    "installedVersion": "8.18.3",
+    "cves": [
+      {
+        "id": "CVE-2026-140009",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-45736",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "cross-spawn",
+    "installedVersion": "7.0.6",
+    "cves": [
+      {
+        "id": "CVE-2026-137199",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the stdio client of the MCP SDK uses it. The app only loads the server."
+      },
+      {
+        "id": "CVE-2026-137197",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only the stdio client of the MCP SDK uses it. The app only loads the server."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "i18next",
+    "installedVersion": "23.16.8",
+    "cves": [
+      {
+        "id": "CVE-2026-63402",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "axios",
+    "installedVersion": "1.13.2",
+    "cves": [
+      {
+        "id": "CVE-2026-67318",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      },
+      {
+        "id": "CVE-2026-42039",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "js-yaml",
+    "installedVersion": "4.1.1",
+    "cves": [
+      {
+        "id": "CVE-2026-53550",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "js-yaml",
+    "installedVersion": "3.14.2",
+    "cves": [
+      {
+        "id": "GHSA-5p4m-2wfm-xmqj",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "parse5",
+    "installedVersion": "7.3.0",
+    "cves": [
+      {
+        "id": "CVE-2026-133245",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The command line tool never loads it: its search and storage are in a native module. V8 coverage of eight commands and an MCP session shows no file of this package."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "image-size",
+    "installedVersion": "1.2.1",
+    "cves": [
+      {
+        "id": "CVE-2025-71330",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "0xranx/OpenContext",
+    "package": "minimatch",
+    "installedVersion": "3.1.2",
+    "cves": [
+      {
+        "id": "CVE-2026-27903",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      },
+      {
+        "id": "CVE-2026-26996",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only src-ios/package-lock.json has this version. That is a separate app, and the entry does not load it."
+      }
+    ]
+  },
+  {
+    "app": "ericrisco/rsc-harness",
+    "package": "fast-uri",
+    "installedVersion": "3.1.7",
+    "cves": [
+      {
+        "id": "CVE-2026-110095",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only ajv uses it, and only scripts/build-manifest.js uses ajv. The entry, scripts/rsc.js, does not load that file. V8 coverage of six commands shows no file of node_modules."
+      },
+      {
+        "id": "CVE-2026-110180",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only ajv uses it, and only scripts/build-manifest.js uses ajv. The entry, scripts/rsc.js, does not load that file. V8 coverage of six commands shows no file of node_modules."
+      },
+      {
+        "id": "CVE-2026-110306",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only ajv uses it, and only scripts/build-manifest.js uses ajv. The entry, scripts/rsc.js, does not load that file. V8 coverage of six commands shows no file of node_modules."
+      },
+      {
+        "id": "CVE-2026-110725",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only ajv uses it, and only scripts/build-manifest.js uses ajv. The entry, scripts/rsc.js, does not load that file. V8 coverage of six commands shows no file of node_modules."
+      },
+      {
+        "id": "CVE-2026-86472",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only ajv uses it, and only scripts/build-manifest.js uses ajv. The entry, scripts/rsc.js, does not load that file. V8 coverage of six commands shows no file of node_modules."
+      }
+    ]
+  },
+  {
+    "app": "sheerun/graphqlviz",
+    "package": "graphql",
+    "installedVersion": "16.4.0",
+    "cves": [
+      {
+        "id": "CVE-2023-26144",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The only query that the app validates is its own fixed introspection query.",
+        "reason": "The app calls graphql() on a schema file, which validates the query. V8 coverage shows calls to the functions of OverlappingFieldsCanBeMergedRule."
+      }
+    ]
+  },
+  {
+    "app": "sheerun/graphqlviz",
+    "package": "lodash",
+    "installedVersion": "4.17.21",
+    "cves": [
+      {
+        "id": "CVE-2025-13465",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The app does not call _.omit or _.unset. V8 coverage of one run shows no call to baseUnset."
+      },
+      {
+        "id": "CVE-2026-4800",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The app passes static strings and no options.imports.",
+        "reason": "index.js calls _.template when it loads."
+      }
+    ]
+  },
+  {
+    "app": "sheerun/graphqlviz",
+    "package": "semver",
+    "installedVersion": "5.7.1",
+    "cves": [
+      {
+        "id": "CVE-2022-25883",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only read-pkg loads this version in the app, to normalize a package.json, and meow calls it with normalize: false. The other copies belong to development tools. V8 coverage shows that it is never loaded."
+      },
+      {
+        "id": "CVE-2026-137201",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "Only read-pkg loads this version in the app, to normalize a package.json, and meow calls it with normalize: false. The other copies belong to development tools. V8 coverage shows that it is never loaded."
+      }
+    ]
+  },
+  {
+    "app": "sheerun/graphqlviz",
+    "package": "semver",
+    "installedVersion": "7.3.7",
+    "cves": [
+      {
+        "id": "CVE-2022-25883",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The app never parses a range. It only checks the version in its own package.json.",
+        "reason": "meow calls normalize-package-data, which loads semver/functions/valid. V8 coverage shows calls to createToken, which the fix changes, and to SemVer."
+      },
+      {
+        "id": "CVE-2026-137201",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "normalize-package-data only loads functions/valid and functions/clean, which do not load the Range class."
+      }
+    ]
+  },
+  {
+    "app": "only-cli/oc",
+    "package": "css-what",
+    "installedVersion": "8.0.0",
+    "cves": [
+      {
+        "id": "CVE-2026-141399",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "The fix changes stringify, and neither css-select nor linkedom calls it. V8 coverage of distill, toMarkdown and toHTML shows no call."
+      },
+      {
+        "id": "CVE-2026-141400",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The selectors are fixed in the code of the app.",
+        "reason": "querySelector calls css-select, which calls parse. V8 coverage shows a call to parseSelector, which the fix changes."
+      },
+      {
+        "id": "CVE-2026-141401",
+        "expectedStatus": "reachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "The app never calls stringify, and its selectors are fixed in its code.",
+        "reason": "The fix changes the characters that stringify escapes and the regular expression that getName uses in parse. V8 coverage shows a call to getName."
+      }
+    ]
+  },
+  {
+    "app": "only-cli/oc",
+    "package": "domutils",
+    "installedVersion": "3.2.2",
+    "cves": [
+      {
+        "id": "CVE-2026-145158",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145164",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145165",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145166",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145167",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145168",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "htmlparser2 only exports this copy again, and linkedom does not use those exports. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      }
+    ]
+  },
+  {
+    "app": "only-cli/oc",
+    "package": "domutils",
+    "installedVersion": "4.0.2",
+    "cves": [
+      {
+        "id": "CVE-2026-145158",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145164",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145165",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145166",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145167",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      },
+      {
+        "id": "CVE-2026-145168",
+        "expectedStatus": "unreachable",
+        "expectedExploitable": "no",
+        "exploitCondition": "Not reachable.",
+        "reason": "css-select only uses it as its default adapter, and linkedom always passes its own. V8 coverage of distill, toMarkdown and toHTML shows no call to any function of the package."
+      }
+    ]
+  }
+]

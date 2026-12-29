@@ -1,4 +1,5 @@
 import json
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -54,6 +55,31 @@ class ExpectedResultsTest(unittest.TestCase):
                     # A finding that is not reachable cannot be exploitable through the function.
                     if cve["expectedStatus"] != "reachable":
                         self.assertEqual(cve["expectedExploitable"], "no")
+
+    def test_every_new_finding_is_labeled(self):
+        functions = json.loads((EVAL / "new-functions.json").read_text(encoding="utf-8"))
+        findings = sorted(
+            (finding["package"], finding["installedVersion"], finding["id"], app)
+            for app, found in functions.items()
+            for finding in found
+        )
+        labels = {
+            (case["package"], case["installedVersion"], cve["id"], case["app"]): cve
+            for case in json.loads((EVAL / "new-expected.json").read_text(encoding="utf-8"))
+            for cve in case["cves"]
+        }
+        self.assertEqual(findings, sorted(labels))
+        for cve in labels.values():
+            self.assertIn(cve["expectedStatus"], {"reachable", "unreachable"})
+            self.assertIn(cve["expectedExploitable"], {"yes", "no", "unknown"})
+            if cve["expectedStatus"] == "unreachable":
+                self.assertEqual(cve["expectedExploitable"], "no")
+        # The person gets the findings that the selection rule draws.
+        human = json.loads((EVAL / "human-labels.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [(item["package"], item["installedVersion"], item["id"], item["app"]) for item in human],
+            random.Random(86).sample(findings, 30),
+        )
 
     def test_wilson_interval_matches_ponta_2020(self):
         # Table 2 gives each interval as center and margin.

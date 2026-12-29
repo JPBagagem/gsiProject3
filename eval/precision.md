@@ -39,6 +39,14 @@ The first 51 findings come from few applications, and `json-server` was not chos
 
 **What is reported.** Every candidate that was tried, with the reason if it was skipped, and every selected application. `ctpr check` runs with its default settings and at most 10 minutes per application. If it fails, the application stays in the sample and its findings count as `inconclusive`, with the failure stated. The new applications have their own results, next to those of the first 51 findings and the total.
 
+**Details settled while applying the rule**, all before `ctpr check` ran on any new application:
+
+- `start` is read as Node.js does, so `node server` and `node .` also name a file. When `bin` names a file that does not exist, as with a build output, the candidate is skipped.
+- The containers set `CI=true`, so that test runners do not wait for changes, and have 2.5 GB of memory. Two ran at a time. One candidate, `xiufengsun/TokenTracker`, reached that limit, but its tests also failed for other reasons.
+- A finding is labeled for what the entry of the rule runs, not for what the package offers to other programs that import it.
+- Code of a package that is bundled into another file still counts as that package. This decides the seven labels of `janus-sh/Janus`.
+- The labels are in `eval/new-expected.json`, one reason per CVE. Claude Code assigned them, from the fixes, the code and runs with V8 coverage in containers without network. The 30 findings for a person are in `eval/human-labels.json`.
+
 ## Results
 
 | App | Trivy alerts | Reachable | Unreachable | Inconclusive |

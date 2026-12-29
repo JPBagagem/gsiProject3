@@ -1,0 +1,1916 @@
+[
+  {
+    "repository": "Ebony-Vinyl/dsh-our-free-model",
+    "stars": 102676,
+    "commit": "f129b04a09442b6ca5b4aecf0f263fdd97993ebc",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "louislam/uptime-kuma",
+    "stars": 96025,
+    "commit": "45eaf9d33836029ea6376b68468a2e744824db23",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "expressjs/express",
+    "stars": 69956,
+    "commit": "e03a2190838207846d5e62001d5b3757bba1eb02",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "google/zx",
+    "stars": 45895,
+    "commit": "3b04a6ae3e34b1a7ee6b925f1efcceb901f0d8a5",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "gethomepage/homepage",
+    "stars": 34304,
+    "commit": "ebe8c3f0836651c592057bdf89e254f8ef5cd3b3",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "jackwener/OpenCLI",
+    "stars": 33904,
+    "commit": "58cef043024beae4396624d38f22d8dc098c64e1",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "jarrodwatts/claude-hud",
+    "stars": 29454,
+    "commit": "34bd955b6d42937ab6f34e3bee7c6b3deeade1a7",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "DuarteSantos8/openGym",
+    "stars": 28037,
+    "commit": "1160bc003c7f568482331a089dcba18e6a472036",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "qeeqbox/social-analyzer",
+    "stars": 24781,
+    "commit": "c585f429dcd08f390a47b5817946b880df0cc534",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "goldbergyoni/javascript-testing-best-practices",
+    "stars": 24617,
+    "commit": "63a2bb07bb718d0a34a9c1249ef0df9b1266dad8",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "vercel/pkg",
+    "stars": 24275,
+    "commit": "9066ceeb391d9c7ba6aba650109c2fa3f8e088eb",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "jaredhanson/passport",
+    "stars": 23507,
+    "commit": "217018dbc46dcd4118dd6f2c60c8d97010c587f8",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "chalk/chalk",
+    "stars": 23343,
+    "commit": "96a79b9fd859b1d0b9e2d2a6ea53803262f22a7f",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "svg/svgo",
+    "stars": 22899,
+    "commit": "8b555c50e2e53be34d99afa1db61c6be5d9d1311",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "avajs/ava",
+    "stars": 20821,
+    "commit": "7ca1ded24e6bc67c9ad6d83977e3c2385443c917",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ersinkoc/phonebox",
+    "stars": 20659,
+    "commit": "9cc18567d448781a19bc693e355b192a6d579bf7",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "JoeanAmier/TikTokDownloader",
+    "stars": 18410,
+    "commit": "c2028c7fb9d0ba01b047198b5cb01770ad980ab9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "alam00000/bentopdf",
+    "stars": 16880,
+    "commit": "e31d002bd77b953e9cda04061751bb9b0eba6eb1",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "audiobookshelf/audiobookshelf",
+    "stars": 15497,
+    "commit": "9d005176c705f6d7bc6df0a0eb1533583acb93ff",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "nswbmw/N-blog",
+    "stars": 15343,
+    "commit": "c842ec496fd90667bcb1acd8c9dd42aa3985526d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "HabitRPG/habitica",
+    "stars": 14398,
+    "commit": "cf2457b35e3102af31e25ec55dffef6862238d5b",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "automatisch/automatisch",
+    "stars": 14066,
+    "commit": "41f3c56a163103cae761bb44f03638cb84e859ee",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "FormidableLabs/webpack-dashboard",
+    "stars": 13941,
+    "commit": "9333a27e4b8f784fee13132df4f88e73aca3ca31",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "JoeanAmier/XHS-Downloader",
+    "stars": 13798,
+    "commit": "798efad312117471105b017c96b8010f3bc0ddc7",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "pomber/git-history",
+    "stars": 13674,
+    "commit": "a20f6085cf9055b350a4db13cea6e013936da9cd",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "bailicangdu/node-elm",
+    "stars": 12298,
+    "commit": "32ea999c63f59db4f6fb05e3227bc305663782f0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "PipedreamHQ/pipedream",
+    "stars": 11827,
+    "commit": "0241cc942c3ae807a6383fe31b340bf2d46268e6",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "HarnessMD/munder-difflin",
+    "stars": 10782,
+    "commit": "81233680c0c988f3a82cce1b2426ead48d611c17",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "restify/node-restify",
+    "stars": 10695,
+    "commit": "71e09da528112619ec42b600a2bbab240e3eff60",
+    "entry": "bin/report-latency",
+    "findings": 4
+  },
+  {
+    "repository": "tariqbuilds/linux-dash",
+    "stars": 10572,
+    "commit": "186a802ea76e8bfcab7e8e7ebc533b74f80306fc",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "mdiri-ai/SoduWork",
+    "stars": 10361,
+    "commit": "504733c751a795d9ddbb9d0af50d11fab20d8856",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "goofychris/art-template",
+    "stars": 9831,
+    "commit": "d09a96dd85ef3671286157d8a0c75948b90a3ebb",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "grocy/grocy",
+    "stars": 9821,
+    "commit": "363b771d62f4af5fb567aa8c8ed3c9d407af67cd",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "klaudiosinani/taskbook",
+    "stars": 9351,
+    "commit": "49b760a76c5b96caf4a3abd821fffa9b819092a0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "terkelg/prompts",
+    "stars": 9309,
+    "commit": "58771d2911fc2a9c3751a0143ed66cf4321c8514",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "klaudiosinani/signale",
+    "stars": 9167,
+    "commit": "a0119bb6b3b4d63b51318585c06d519c54897333",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "release-it/release-it",
+    "stars": 9091,
+    "commit": "12c6a5923eb8f68d8427e6e72e4a1b39d2fdaf46",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "GetStream/Winds",
+    "stars": 9069,
+    "commit": "23c0e6d44cf57d65960094c5b238820e502b16b1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/morgan",
+    "stars": 8202,
+    "commit": "b1272e70812dbc504321eeb5a43d14b0822c150d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "hotheadhacker/no-as-a-service",
+    "stars": 8048,
+    "commit": "e6b4218394f3ab6c513caaf2ec2e3e88d03d124c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "conventional-changelog/standard-version",
+    "stars": 7984,
+    "commit": "d70752c463991d34fa192e0332d7e4efacad78ba",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "enquirer/enquirer",
+    "stars": 7953,
+    "commit": "70bdb0fedc3ed355d9d8fe4f00ac9b3874f94f61",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "webpack/webpack-dev-server",
+    "stars": 7850,
+    "commit": "aedfd38df5d29caf1d585431537cccca3ccd52fc",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "sindresorhus/np",
+    "stars": 7708,
+    "commit": "5ca53e9a04158b2fa544fb9523ecb7e6b2db7ddc",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "plopjs/plop",
+    "stars": 7690,
+    "commit": "0c90e7ef93ffa5f40b10fe8f53d3cc23adee5a8e",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "hagopj13/node-express-boilerplate",
+    "stars": 7663,
+    "commit": "179ae84efec61b14206d0305d941daed6c6d07f9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "OpenSignLabs/OpenSign",
+    "stars": 7479,
+    "commit": "e0b8490506baa5b8a7c7a30a85e7dbd790e5e3be",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "QingYunA/answer-me-with-html",
+    "stars": 7154,
+    "commit": "0cb929d89232ab64a70c96620410f026a43b087a",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "sandstorm-org/sandstorm",
+    "stars": 7107,
+    "commit": "0283d2a309d4bfb62c02eea91a1b9abc14045cd6",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "sindresorhus/fkill-cli",
+    "stars": 7008,
+    "commit": "2afe64c9110612ef377d0aa8fdcf8c0ba8d940a1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "janus-sh/Janus",
+    "stars": 6561,
+    "commit": "d986b349ea73e48a93cf7b905e48a678e2dc674e",
+    "entry": "bin/janus.mjs",
+    "findings": 7
+  },
+  {
+    "repository": "nikolaeu/numi",
+    "stars": 6555,
+    "commit": "da6d4165144fa7ec9efae550d49cd4058c9813b5",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/session",
+    "stars": 6357,
+    "commit": "6f32312b6fcec056db7566e8d4f56cf8c1df87f3",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/cors",
+    "stars": 6200,
+    "commit": "5317ebe670db2aaebc1d496eb5d33493deefb3ed",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "jondot/hygen",
+    "stars": 5921,
+    "commit": "26f76d8dede565b2bf38d0b9e9f3009ee2c8f9ae",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "darkzOGx/youtube-automation-agent",
+    "stars": 5880,
+    "commit": "81e0d5474d734f2fca85d297756c4b9db259d3a7",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "mysticatea/npm-run-all",
+    "stars": 5829,
+    "commit": "bf91f94ce597aa61da37d2e4208ce8c48bc86673",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "dthree/vorpal",
+    "stars": 5614,
+    "commit": "51f5e2b545631b6a86c9781c274a1b0916a67ee8",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/body-parser",
+    "stars": 5506,
+    "commit": "3767560e6de1fa7f981590545d4b1190890f5391",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Manavarya09/design-extract",
+    "stars": 5439,
+    "commit": "a6e441460743aa0db478f01363b2c6876bbd761e",
+    "skipped": "4: npm test timed out after 10 minutes"
+  },
+  {
+    "repository": "sindresorhus/create-dmg",
+    "stars": 5399,
+    "commit": "0da89d104885daf019498a17da6e1c0203c2a9ed",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "CodeGenieApp/serverless-express",
+    "stars": 5251,
+    "commit": "68a1ac211094375a53eb56336593380a40ef90fe",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "mermaid-js/mermaid-cli",
+    "stars": 5240,
+    "commit": "1423a0d7967d275a9d360ba0617f569550827c8b",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "adrianhajdin/project_mern_memories",
+    "stars": 5119,
+    "commit": "9c2c4166ea359ef07417d112cb4b892ef47cb198",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Javis603/token-monitor",
+    "stars": 5104,
+    "commit": "6cb5f8884ac232eefbf229f478418322d85dee8a",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "madhums/node-express-mongoose-demo",
+    "stars": 5081,
+    "commit": "8a134ab5deeef553d6de51d91d4ed8ee378acace",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "krakenjs/kraken-js",
+    "stars": 4908,
+    "commit": "01656bf883acf05ecf81a91aa5ccd4ba13c73a95",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "carloscuesta/gitmoji-cli",
+    "stars": 4828,
+    "commit": "c201c69cea1c26e7c7d062918851fd6fc5256c3b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "danburzo/percollate",
+    "stars": 4706,
+    "commit": "40f23db39396e8d3248a6bd3a11e955bfd2de262",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "jsonresume/resume-cli",
+    "stars": 4698,
+    "commit": "6e06ccff389f9ef75970f9b8fd703e769f107a99",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "preactjs/preact-cli",
+    "stars": 4653,
+    "commit": "e826f7caab0d07a27188aab04ca6e9d7d7c35314",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Yomguithereal/react-blessed",
+    "stars": 4489,
+    "commit": "b686438af2726111637ef17b998f0f6967623640",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "goldbergyoni/nodejs-testing-best-practices",
+    "stars": 4418,
+    "commit": "21178757151ffa91bc126150b2b2d079304730ef",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "lirantal/nodejs-cli-apps-best-practices",
+    "stars": 4164,
+    "commit": "6a3735f18eca55a0712aef9d3d6017b6b8346f7f",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "simov/grant",
+    "stars": 4163,
+    "commit": "500ab2066e177f14856fd50bf0b507651111692b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "nklayman/vue-cli-plugin-electron-builder",
+    "stars": 4052,
+    "commit": "b51147fa865b8c90d3bb59d43f2bb2045ee3fb41",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "panva/node-oidc-provider",
+    "stars": 3879,
+    "commit": "189b5b9aa9096e71ec83276af93c40f20bbbd5e3",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "huangxd-/danmu_api",
+    "stars": 3860,
+    "commit": "81c7bb17c7fb27c6f58a8236e7b0a8bd771fc719",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "john-smilga/node-express-course",
+    "stars": 3860,
+    "commit": "4744007e271d3956c51a0fa5062029987d2709a9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "redfin/react-server",
+    "stars": 3858,
+    "commit": "572ff229d51d25515ab4b8f13cd15a87cd787f61",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "async-labs/builderbook",
+    "stars": 3783,
+    "commit": "a71c72e21d8aeb9f00da33d5199b47dd90b7aef0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "azat-co/practicalnode",
+    "stars": 3767,
+    "commit": "be292d1a31bfb71c355fded6ba15b0333dc5c7be",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "flow-typed/flow-typed",
+    "stars": 3753,
+    "commit": "f229a4c26ef4fed7dd6812607f232f27865e5175",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "rohan-paul/Awesome-JavaScript-Interviews",
+    "stars": 3740,
+    "commit": "893557c58670b13867069dbb1c2d3d880b73bf01",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "biolend83/tubehaus",
+    "stars": 3729,
+    "commit": "8059fed7bac491369fbbc4da9f438616d7723f66",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "sindresorhus/meow",
+    "stars": 3722,
+    "commit": "1f3ec6cfd29a2df43ad637023be57001db49c410",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "homerchen19/nba-go",
+    "stars": 3718,
+    "commit": "4d390c388d347bdf118093af97e67142765e9ec3",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "chrisvel/tududi",
+    "stars": 3638,
+    "commit": "bb25a1623f82b9442e133eeb212cfb312056c09d",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "chuspeeism/dashi-taskboard",
+    "stars": 3620,
+    "commit": "7ac760164be7737669f58017efe4b494f153393c",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "animir/node-rate-limiter-flexible",
+    "stars": 3615,
+    "commit": "dd34f0d7eafc6a95f79d8e8f8e52bd9a3e417387",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "RafalWilinski/express-status-monitor",
+    "stars": 3605,
+    "commit": "8ff29e7c4a98e2adffa27689b3b80b2f33ea8b0f",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "ssbc/patchwork",
+    "stars": 3565,
+    "commit": "55fc93a9190c25f467ead205ab8d676b5191dbd4",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "jaredhanson/oauth2orize",
+    "stars": 3531,
+    "commit": "89d1b285b6e9c9a7d8a42793c8992ae7e324ad5c",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "miroslavpejic85/mirotalksfu",
+    "stars": 3196,
+    "commit": "9f9e2a953963cf7a68276e17e4ca5c7a3cadff6c",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "SynkraAI/aiox-core",
+    "stars": 3161,
+    "commit": "4ef6530ff03b83aea953e4a426f95e012b8b70c5",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "dwgx/WindsurfAPI",
+    "stars": 3161,
+    "commit": "f261a2dad2f1e5a274bdec7e486fbb520362e507",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "NaturalIntelligence/fast-xml-parser",
+    "stars": 3154,
+    "commit": "dc3217395312da9b4707f96f9b43d73f4b8e4fd1",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "ExpressGateway/express-gateway",
+    "stars": 3025,
+    "commit": "a294cac39c98d66f5750c424a24e0bb8ce351c1c",
+    "skipped": "4: npm test failed with exit code 31"
+  },
+  {
+    "repository": "tellform/tellform",
+    "stars": 3016,
+    "commit": "d5c94ce67fbd5edfc6674703ff799ef330a872a0",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "konstantinruge/notion-clone",
+    "stars": 2953,
+    "commit": "091d0c3d163a97a15af5ed659bcd486fdc5a8f86",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "gamosoft/NoteDiscovery",
+    "stars": 2921,
+    "commit": "2fb85d68871d6383599c1f1c2f7b409f1700a9e8",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kunalkapadia/express-mongoose-es6-rest-api",
+    "stars": 2915,
+    "commit": "247fedde56e380fae720ce65ff65a7d0b034b3e2",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ryanlelek/Raneto",
+    "stars": 2902,
+    "commit": "f105a7e2e0b34fe39ec2d2582e5e88a7eb0c0950",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "mrwill84/DOClever",
+    "stars": 2891,
+    "commit": "6ea659bb3057810967854c878a804c9681ee45db",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "Kritt-ai/open-kritt",
+    "stars": 2885,
+    "commit": "ab240adc8d5731a45f8a8218ff03a6a3ac382e6e",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "icebob/vue-express-mongo-boilerplate",
+    "stars": 2816,
+    "commit": "fd48e4af64ec76cb03ccb0c86d3919732f149938",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/compression",
+    "stars": 2809,
+    "commit": "0f9707417bd53d41a319fce8bdb80dfa08b435c8",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "junedomingo/react-native-rename",
+    "stars": 2771,
+    "commit": "3563c146d422988ce042225cf94ef40f7bbc5ece",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "stoatchat/self-hosted",
+    "stars": 2717,
+    "commit": "0c740a74062b0d0a082e8977c2e3302ccb2b9251",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "pod4g/hiper",
+    "stars": 2710,
+    "commit": "761cb97ee628b9da63910c2e509794c0ab357378",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "webpack/webpack-cli",
+    "stars": 2622,
+    "commit": "569ec6f5cba91c118b3af5e9981bfe1d46d86bcd",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "zkat/npx",
+    "stars": 2606,
+    "commit": "52ffdbbaa5c7057ffbfe4652fc52f7eddc215be3",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "sequelize/cli",
+    "stars": 2552,
+    "commit": "679054aea251572ac7f6fa152f5d9eff9dbbbe9c",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "mostafa-wahied/portracker",
+    "stars": 2551,
+    "commit": "d356529f4c6cb80ca79ee9f8b43a37e2bf3a83ef",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "dutiyesh/chrome-extension-cli",
+    "stars": 2457,
+    "commit": "83cb2f1cfa598a017f0cb9e010810f7adc744445",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "IrosTheBeggar/mStream",
+    "stars": 2455,
+    "commit": "17fc5fe7e7b6d480e60bb5bad9b885c0282fb35e",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "developit/express-es6-rest-api",
+    "stars": 2432,
+    "commit": "9b8c005a38a0de820eac7e319e81b4318c320630",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "nz-m/SocialEcho",
+    "stars": 2426,
+    "commit": "4dc6c7822bfff5c0b13e1b8098e8d7ae0084939a",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "atulmy/crate",
+    "stars": 2417,
+    "commit": "80402df9234d40f5c0cb8ccffabc62f1ee3bd1e9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "xiufengsun/TokenTracker",
+    "stars": 2412,
+    "commit": "1a4962ab940b1b64eaed94badbab5867f1f9030b",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "form-data/form-data",
+    "stars": 2365,
+    "commit": "60dc6455e468bb0ffc560daf460153a7f51c5ef7",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "danielfsousa/express-rest-boilerplate",
+    "stars": 2352,
+    "commit": "b8bed6d7cfce3cf2ef89ec1b5e47b52dfc50e874",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kgretzky/pwndrop",
+    "stars": 2295,
+    "commit": "385ba70248fa234e27cdb7ccf1745233a2f6b9f0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "apconw/Aix-DB",
+    "stars": 2273,
+    "commit": "619b4089bbf786f0f1f704461b41d5c65385f066",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "postalsys/emailengine",
+    "stars": 2264,
+    "commit": "9602262ecb68aac8b9ab6db72439485dfcdb326f",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "BaldissaraMatheus/Tasks.md",
+    "stars": 2235,
+    "commit": "8f43374183fb4f1f7bd465b04b85ae4bde834827",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "klaudiosinani/qoa",
+    "stars": 2043,
+    "commit": "299f3879f871c59966727f9937c044bbb92f4e67",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/cookie-parser",
+    "stars": 2036,
+    "commit": "1f2a3a2037c4efe01605e064e7cc326008be7287",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kartikk221/hyper-express",
+    "stars": 2036,
+    "commit": "04ea6b4118606ba2cdc486299a81c7c81c1edc08",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "hua1995116/webchat",
+    "stars": 2024,
+    "commit": "d3f37273bff43b297148846c5122384d618149fc",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Tencent/cloudbase-framework",
+    "stars": 1992,
+    "commit": "b3fb72025129787f920bbbe970b2954b23dc6763",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "akhilrex/podgrab",
+    "stars": 1990,
+    "commit": "032248091294dbf5b6a439a5afd93788a7cc647f",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "luoxue-victor/workflow",
+    "stars": 1988,
+    "commit": "721bd0e869beddb1473c79de541517af1294162c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "polius/FileSync",
+    "stars": 1985,
+    "commit": "cf51fe49be86cece7d53892cf81eae45f54122a3",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "mohamedsamara/mern-ecommerce",
+    "stars": 1972,
+    "commit": "7f73dfbd68a27b6945fe7fbf654067004816d09e",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "f2e-awesome/knowledge",
+    "stars": 1968,
+    "commit": "81ca0902aa98fb60c83067e312924bfa28c3ba72",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "gildas-lormeau/SingleFileZ",
+    "stars": 1953,
+    "commit": "dc7f42ea9405705e05773a89ee7d7712055c348f",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "RD17/ambar",
+    "stars": 1941,
+    "commit": "2bdd0c32e89ecd562c7a97dfe9503086ba7f7475",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "webtorrent/bittorrent-tracker",
+    "stars": 1940,
+    "commit": "bd09d7c0fe2474f4163b7ed0b4ff58b521213d10",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "alexpinel/Dot",
+    "stars": 1916,
+    "commit": "db2728c905386cdbcb7d3e640b80aa9527903c15",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "DialmasterOrg/Youtarr",
+    "stars": 1908,
+    "commit": "e4df4f79427d1a1c3aa03f135efb8b1781ec47fa",
+    "skipped": "4: npm ci failed with exit code 1"
+  },
+  {
+    "repository": "ishtms/learn-nodejs-hard-way",
+    "stars": 1890,
+    "commit": "d2b072a2d144a7011bd51d0dd67ffbaba7db7e6b",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "marclou/mailcheap",
+    "stars": 1879,
+    "commit": "283fde026df1fe2a82e3f655dd743315dca0dcb9",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "inlife/nexrender",
+    "stars": 1869,
+    "commit": "91efc9c8af38721f2eadcc370b1fdfdbfbc96fce",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "kanishka-linux/reminiscence",
+    "stars": 1859,
+    "commit": "64cb91cdb77007350efa2d14a19f2686871355e2",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/generator",
+    "stars": 1848,
+    "commit": "a1f384101a59cbade670e09b4d6f267c0759e9f1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "janoside/btc-rpc-explorer",
+    "stars": 1800,
+    "commit": "26e282a06e87b645c6e0687e2503d26d1e623dea",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "variety/variety",
+    "stars": 1761,
+    "commit": "228f0650f43f64f4e8f7f95e0c1aa02a30eb2e54",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "orangecoding/fredy",
+    "stars": 1760,
+    "commit": "4809e60debc6484408558d4f44889b9356e14a8a",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "basir/node-react-ecommerce",
+    "stars": 1753,
+    "commit": "51896ab498b92f6ad81df5fdbc9e05f43c330b9c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "forwardemail/forwardemail.net",
+    "stars": 1749,
+    "commit": "ec5679b2c65a6c53ef9e88c2d8613f6daf2ff6dd",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "gildas-lormeau/single-file-cli",
+    "stars": 1735,
+    "commit": "7249eec1cadb1d2c4979196482449fa9075627b5",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "panshak/accountill",
+    "stars": 1691,
+    "commit": "399f2a35dcdd542fc84ffaf4f35a064e62c6d22a",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "halfzebra/create-elm-app",
+    "stars": 1678,
+    "commit": "c4de5ef570d1586b528ee19576181ce00a1e3e21",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ianstormtaylor/permit",
+    "stars": 1675,
+    "commit": "e981891dfe4c36de605418a795e2495a534af0ba",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "sapegin/mrm",
+    "stars": 1645,
+    "commit": "7cf2eb7562696a6881330d001c5d9fdb610bf1ef",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "jsososo/QQMusicApi",
+    "stars": 1642,
+    "commit": "13b08afd3180cc74d76fff208956b77a560abd22",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "jorgebucaran/colorette",
+    "stars": 1623,
+    "commit": "fdfab65a93faa31f4335eb0bb945a306a732f023",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "crsandeep/simple-react-full-stack",
+    "stars": 1621,
+    "commit": "f78a4093832611f3286a703135250da236a9d64c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "silverwind/droppy",
+    "stars": 1613,
+    "commit": "70b61d1ac7c2ce8045e07f4716b6a01abadf6296",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "deepakkumar55/ULTIMATE-JAVASCRIPT-PROJECT",
+    "stars": 1606,
+    "commit": "b0d3b6a25260003518b99f8f7b7453ed2d55f973",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "chunqiuyiyu/ervy",
+    "stars": 1601,
+    "commit": "c35340bb5b34ebf8396d8649e87a202395e06e4e",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "bahmutov/start-server-and-test",
+    "stars": 1585,
+    "commit": "4046d45f9e9ea91dec731b8337230f996653dca4",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "Tanq16/ExpenseOwl",
+    "stars": 1545,
+    "commit": "2fb1bbc656befc7dccba646a0eb7697dd0ba2d25",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Bharat2044/100xDevs-Cohort3-WebDev-and-Devops",
+    "stars": 1543,
+    "commit": "90828cd5dea83f6f5cc1cd650f6a3da8ad9d4dc1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "aozorae/Edgechat",
+    "stars": 1538,
+    "commit": "3f5f0eda011161d23c4372010b61b046b738e26b",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "petergyang/human-review",
+    "stars": 1518,
+    "commit": "a8dab14d767a8a31a7c467c308d9a4f077a245dd",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "theoephraim/awesome-cloudflare-selfhosted",
+    "stars": 1514,
+    "commit": "fdf4b659ab31763dffde9987c7ded38480cab0fa",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Jstudner/jcorp-nomad",
+    "stars": 1510,
+    "commit": "49810d076dcbb20202804670cdb5ec0f4070c14b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "KonghaYao/chinese-free-web-font-storage",
+    "stars": 1507,
+    "commit": "6ba8b01e2415e6dd7cd6f67890806ed23175a31b",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "SamurAIGPT/postiz-cheap",
+    "stars": 1488,
+    "commit": "38b2f82b0d0b868c9b78b3617f099c808cb12bb6",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "Annihil/github-spray",
+    "stars": 1470,
+    "commit": "3d03719567563fbc88fc317bf6cf1a41787e9213",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "diegohaz/generact",
+    "stars": 1469,
+    "commit": "0ad333c9a6f328f024e00bf53c1197ac5586f260",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "nucliweb/webperf-snippets",
+    "stars": 1463,
+    "commit": "782f8fc378ee9b1a368349030a99aba1b51bdac1",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "sezna/nps",
+    "stars": 1449,
+    "commit": "fbb558ae64ff0743923f6efc8ce9ce38de05fa86",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Team-Commonly/commonly",
+    "stars": 1447,
+    "commit": "03a4da08859a5155a60e63623280fca6d358aad1",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "OmarElgabry/chat.io",
+    "stars": 1444,
+    "commit": "082952e527a2f47f46341e0a6636f29d140c2abf",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "renezander030/capcut-cli",
+    "stars": 1441,
+    "commit": "ebc75380d193f3ba81338134c3327b2c086e3b2b",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "jaydenseric/graphql-upload",
+    "stars": 1438,
+    "commit": "85c8013c47201886a423b898e1b10ffed91c88fa",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "madhums/node-express-mongoose",
+    "stars": 1437,
+    "commit": "86e569617f8e5a382e524bc6f3eed99ad3772a2a",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "expressjs/serve-static",
+    "stars": 1425,
+    "commit": "47f66397b69dbb46a55b3671f13afd875c01f41e",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "PrismarineJS/node-minecraft-protocol",
+    "stars": 1424,
+    "commit": "dacf62ef40cc559429537a303ac246ee9cede175",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ehmicky/cross-platform-node-guide",
+    "stars": 1419,
+    "commit": "1baae5f52cf2a4d34df52a0c4d29bfcb3575fedb",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "fhsinchy/docker-handbook-projects",
+    "stars": 1399,
+    "commit": "c25c0d546abc80c4fc857623f6df3c2122047174",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "webtorrent/webtorrent-cli",
+    "stars": 1399,
+    "commit": "ce4282849ab5726273f1d644b8290e037ac7db94",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "karam-ajaj/atlas",
+    "stars": 1354,
+    "commit": "3c0583ff743b4660b36f04af5bb2d9c52ae985d1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "arb/celebrate",
+    "stars": 1347,
+    "commit": "27ccb2ab0c39f735bff6b470f4252df803feb2bf",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "salman0ansari/whatsapp-api-nodejs",
+    "stars": 1342,
+    "commit": "b6d23a18be15b0b3577cc88152c7b2bc9df59582",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ancsemi/Haven",
+    "stars": 1315,
+    "commit": "81cf302f8c69b60039124f8dfd1871dcc1f2c014",
+    "skipped": "4: npm test timed out after 10 minutes"
+  },
+  {
+    "repository": "0xranx/OpenContext",
+    "stars": 1312,
+    "commit": "0649e7134346f6f5038a9b29cc5c824ae6a54f3f",
+    "entry": "bin/oc.js",
+    "findings": 392
+  },
+  {
+    "repository": "Spielewoy/autoprompt-skill",
+    "stars": 1301,
+    "commit": "fe1ded6bd7438c351a976491d270db696e915434",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "journiv/journiv-app",
+    "stars": 1300,
+    "commit": "09acaad01bb7f9e1b65c996985e2ce727b2cd9a4",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "vercel/arg",
+    "stars": 1295,
+    "commit": "07b9cadc447bfeddbe9a6b252ee1e6671833ba23",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "allswebtech/hoprig",
+    "stars": 1291,
+    "commit": "3a873fec2b07490714bb107edd8566649909eb37",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "mdn/express-locallibrary-tutorial",
+    "stars": 1275,
+    "commit": "c58e408e8634765f0e32e60dd85de9f3dd65063d",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "lwsjs/local-web-server",
+    "stars": 1267,
+    "commit": "c41f43bafc86bbf48769605597e3d7242daeb386",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "npkgz/cli-progress",
+    "stars": 1260,
+    "commit": "e2347a35a6c0922cfb0a077cf5ed21696fba46da",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kwhitley/apicache",
+    "stars": 1245,
+    "commit": "72ea773d79396998a3e2d3f6553c8c2766d3c7be",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "xemle/home-gallery",
+    "stars": 1220,
+    "commit": "7bef4087db8435f79abfd3d6e2ccdcc2a3115ef3",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "nextcloud/calendar",
+    "stars": 1211,
+    "commit": "8c68e4edfbf9fd30021021a9008c23624e73572e",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "QuiiBz/sherif",
+    "stars": 1208,
+    "commit": "1eeac7104af1a6143d7f5d17d18d11635222ca8d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "AnarchyLinux/installer",
+    "stars": 1207,
+    "commit": "4f2da673b7fd6b8968a9bbf0b1081326dd5c69d9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "c8r/kit",
+    "stars": 1206,
+    "commit": "bd1e9d9088bf097dfaf007edc46596a7f72d1405",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ridhwaans/homehost",
+    "stars": 1201,
+    "commit": "31b4393291038c0f4da3ea03d6761eadc6b8adc7",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "maitraysuthar/rest-api-nodejs-mongodb",
+    "stars": 1181,
+    "commit": "6a1ba2da70a26b010d5aa1791a778a69b8ce7396",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "MoizIbnYousaf/ai-agent-skills",
+    "stars": 1178,
+    "commit": "0b44cfed6991e3fc24f3166a5c0b8887a017f7dc",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "panagiop/node.js-clean-architecture",
+    "stars": 1171,
+    "commit": "5248815b761261ca269c3d7e45f32e5f82c3ad31",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "floatinghotpot/casino-server",
+    "stars": 1170,
+    "commit": "da3bd18513b6d58c49fe1d2e20844330706f687a",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ipfs-shipyard/ipfs-deploy",
+    "stars": 1169,
+    "commit": "79d16bf6edbcc3f023f39c7a38ec929316fc1fba",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "WNLUO/dsh-mobile-plugin",
+    "stars": 1165,
+    "commit": "65260cd453f009fe9aba6138bd9c5a98aca4de96",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/cookie-session",
+    "stars": 1149,
+    "commit": "75f53bb8f9118067955b344fb4ba550ed0e39318",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "cinderline/northcinder",
+    "stars": 1133,
+    "commit": "d1343096a7afff58e0aee4fbf608daf2fa28dc03",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "helicalinsight/helicalinsight",
+    "stars": 1112,
+    "commit": "cdb244d466819c10ebd69de4d8d7dc003e5c1a45",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "klsdf/GreenResourcesManager",
+    "stars": 1107,
+    "commit": "19538354fe9f67c72b7e1cf12b0230420eef184a",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "choojs/bankai",
+    "stars": 1085,
+    "commit": "9a1adf81185550132d17b09ebfa2cb8991aace4d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "timothepoznanski/Poznote",
+    "stars": 1085,
+    "commit": "165f47515409ae6d5b389d44645d92c77e1f1da0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "webpack-contrib/webpack-serve",
+    "stars": 1082,
+    "commit": "edaf28c6c935c3e29d26dbb02a9d6b672cc5148a",
+    "skipped": "4: npm test timed out after 10 minutes"
+  },
+  {
+    "repository": "manrajgrover/football-cli",
+    "stars": 1080,
+    "commit": "37be3ab26b6e6e683d35b5de2c2608e84f8846e6",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "lukeed/sade",
+    "stars": 1075,
+    "commit": "8aa4a69e95fbfba88cf49082713900ecbe27f183",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "hustcer/star",
+    "stars": 1069,
+    "commit": "2bb8151b3b18437aa495515392994ab2eb2d8b21",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "lukejacksonn/servor",
+    "stars": 1057,
+    "commit": "ec7d824ea6903c0fb97a452045bbb8335198cbab",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "maanavshah/stock-market-india",
+    "stars": 1055,
+    "commit": "048b6c15b90553c426ebf266e1edfcc0e53fe750",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "NativeScript/nativescript-cli",
+    "stars": 1050,
+    "commit": "7af9d0a43dc0435152fb216fd7d1c6930771deeb",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "tommy0103/obelisk",
+    "stars": 1049,
+    "commit": "c88518edcb8840dfbe5e4c971d253e5d8833b9e4",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "agent-sh/agentsys",
+    "stars": 1044,
+    "commit": "523854f14149d98245ec4f67f91824a19957c498",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "error311/FileRise",
+    "stars": 1039,
+    "commit": "0cc23f51142989a287e2e543e0aa0af0bbffa077",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "atulmy/fullstack-graphql",
+    "stars": 1032,
+    "commit": "6ce5be419c05139f23cecd88ea21766730abe5f0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "nordtheme/iterm2",
+    "stars": 1024,
+    "commit": "233a2462e04e07a9676386a52dad0c2ff6666d72",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "OpenUserJS/OpenUserJS.org",
+    "stars": 1021,
+    "commit": "bf6aeb85192c0789a3453ad795284c6e4616428d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "peggyrayzis/react-native-create-bridge",
+    "stars": 1019,
+    "commit": "63e1ce1624ca49fae77d3720cda2720d44dbf55c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "yTakkar/React-Instagram-Clone-2.0",
+    "stars": 1018,
+    "commit": "0b862f3aac8b2b0453100b817d19de1f9350a34d",
+    "skipped": "4: npm ci failed with exit code 1"
+  },
+  {
+    "repository": "KieSun/Chat-Buy-React",
+    "stars": 1008,
+    "commit": "9cc39de9eb7205a30d6ff57cafa5915ce095acce",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "vasani-arpit/WBOT",
+    "stars": 1003,
+    "commit": "63283c6aeb6345a958e64ef36f6a8e17f09bd3e9",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "offen/offen",
+    "stars": 987,
+    "commit": "ec99082a37ffb5855bd84debfef227d41c7b403c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "metarhia/impress",
+    "stars": 981,
+    "commit": "92bcc8dc8c28fff744177c4a32d14a76e257922e",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "HttpErrorPages/HttpErrorPages",
+    "stars": 979,
+    "commit": "95ad881e7a0f8a0ec47cd4896f96d25177cded4b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "damonbauer/npm-build-boilerplate",
+    "stars": 977,
+    "commit": "1589c7a21692df5a8c1fa48df333fbdb3480402d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "dyatko/arkit",
+    "stars": 974,
+    "commit": "f228b60a65d555da9693f8ec50eb231ac434c239",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "ruyadorno/ntl",
+    "stars": 964,
+    "commit": "7f4126c3a2f6cc77fc36c6e3a93af14122ce22df",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "appserver-io/appserver",
+    "stars": 961,
+    "commit": "baa537111b97ad937dec8985e7df8bb0100a10f0",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "PixelsCommander/ViralJS",
+    "stars": 956,
+    "commit": "d726402cb4425959cfd8eeff60dd4c0e026d590c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "audiojs/web-audio-api",
+    "stars": 956,
+    "commit": "a7f3c0abc41078bf540f192b092c569e007374d4",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "ferrislucas/promptr",
+    "stars": 951,
+    "commit": "1459f515ff27905e53df0291ffd72664e3ee10d1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "matheusmongarde/zapflow",
+    "stars": 951,
+    "commit": "4a274683772546f47f3e7fb53f4102e0879cca70",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "piqnt/svgexport",
+    "stars": 951,
+    "commit": "3bfa4caaf58f0581df831d1a4a36e2a7361007c1",
+    "skipped": "4: npm test failed with exit code 6"
+  },
+  {
+    "repository": "ByronHsu/life-commit",
+    "stars": 944,
+    "commit": "66b2de18f2b1955ec98dc81aae303a971c773c8c",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "skyvow/m-mall-admin",
+    "stars": 938,
+    "commit": "0150297adc34574d70fb818c05797db4949344e9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "sebastiancarlos/beachpatrol",
+    "stars": 924,
+    "commit": "16b71a1894ef30bdf6dc765b77fe6b3994c7f746",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "spr-networks/super",
+    "stars": 924,
+    "commit": "01022205e04db84bcf4957b40bad852746246bb5",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "LloydAsp/nfd",
+    "stars": 920,
+    "commit": "fb9cce789010ff6c9b6ac59c0522e50859d5f8ca",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kogosoftwarellc/open-api",
+    "stars": 917,
+    "commit": "5654634ba72bc9f1a7f9601cdb9b7e7f286b0729",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "davellanedam/node-express-mongodb-jwt-rest-api-skeleton",
+    "stars": 906,
+    "commit": "50b15eb84fb6d94a6a6f6940b43e9e614770fa53",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "taekchef/claude-code-zh-cn",
+    "stars": 904,
+    "commit": "e8747b2efe769bfc3d16ea808838794c38ef127e",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kerimdzhanov/dotenv-flow",
+    "stars": 903,
+    "commit": "7f07cf32cc28277f04e801982cc2fbddb6b220fa",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "imranhsayed/woo-next",
+    "stars": 897,
+    "commit": "5eeb1bde51e3cd6b0cbf2871ab8a703a544494b1",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "passport/todos-express-password",
+    "stars": 894,
+    "commit": "0505c28e2295ec2c642dc9e8e0f6107e7ba0f8aa",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "cabinjs/cabin",
+    "stars": 889,
+    "commit": "3b0378594fb127e49e387db05073d9cd92f84dbf",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "asamassekou10/ship-safe",
+    "stars": 882,
+    "commit": "92ccfe50562b4e801a887e36549cbc004c853d0d",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "sindresorhus/yoctocolors",
+    "stars": 881,
+    "commit": "a85b98a90e5731914567d8c209e7ec45ac2d24e2",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "jamebal/jmal-cloud-view",
+    "stars": 879,
+    "commit": "90011a46753ba3dfc83fa06f0ab428ccc3343839",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Adamant-im/adamant-tradebot",
+    "stars": 876,
+    "commit": "68336bb2ef70b9ed3f6f3bd18755bd52dceab1fa",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "aleios-cloud/sls-dev-tools",
+    "stars": 868,
+    "commit": "07d7367dfd361a7ffe8f4801d43cd3bff0845cca",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "machulav/ec2-github-runner",
+    "stars": 868,
+    "commit": "343a1b2ae682e681c3cec9a235d882da17ff04ef",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "ecitlm/Node-SpliderApi",
+    "stars": 864,
+    "commit": "91c571e960bb86a16b9b39a996ec1dd9956bc563",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "lklynet/hypermind",
+    "stars": 860,
+    "commit": "0160a19a2b89e7626e514346b0641ab3a071dff5",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "postcss/postcss-cli",
+    "stars": 858,
+    "commit": "238e86fa9aba0b9b012df8ac51abb6de2bfe55ca",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ruyadorno/ipt",
+    "stars": 856,
+    "commit": "a3c931f6a791cf6a32aa4d5cf12d9c0f36341927",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "CVarisco/create-component-app",
+    "stars": 849,
+    "commit": "67ae259f8e20153f0ac39fb61831c2473367f2e4",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "cutenode/good-first-issue",
+    "stars": 846,
+    "commit": "af7ccf3c47511cc02c782d9c04d4011c1435cfb9",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "gulpjs/liftoff",
+    "stars": 842,
+    "commit": "178afc90930797efd80887a281424ca526a816d9",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "huchenme/github-trending-api",
+    "stars": 842,
+    "commit": "c23aab9a0a55e3528459a73d8eb55194171bc2de",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "GordyD/3ree",
+    "stars": 838,
+    "commit": "d4c2f3c250032350a07732ca66a6943a565c8690",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "shamahoque/mern-social",
+    "stars": 837,
+    "commit": "4a81f6c87b98fe54a8c92d33a6302f58876ecde1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "madlabsinc/mevn-cli",
+    "stars": 833,
+    "commit": "f8830218b5d70d068cca19a45df261a8cf19f30d",
+    "skipped": "2: has a build script"
+  },
+  {
+    "repository": "krishnakanthb13/antigravity_phone_chat",
+    "stars": 830,
+    "commit": "751fd069d00cbee3c36b7b52e55d32aaf80bfdb1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "yyh-001/DSH-X",
+    "stars": 829,
+    "commit": "d14b6b7b9e531a318d007326d3a54fb39dcb91d0",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "miroslavpejic85/call-me",
+    "stars": 821,
+    "commit": "7326bd0990c9e0c89b892f4aacc4398c5d890ed4",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "happypandax/happypandax",
+    "stars": 820,
+    "commit": "62f1b95eed5baa5ebf658403e44ec6af11c47071",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "synvia-corp/Open-Higgsfield",
+    "stars": 817,
+    "commit": "6f5c753d4f740fb81f98de7092d2922c468866bf",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ream/deprecated",
+    "stars": 814,
+    "commit": "326a3f865ba070515aa9968b524faa37f6aba06b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "HuXn-WebDev/Zero-To-FullStack-JS-Course",
+    "stars": 810,
+    "commit": "0345d5b870e708352a1f488257bcf0e9cc2cd757",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "liumingmusic/react-native-full-example",
+    "stars": 809,
+    "commit": "78982bb05cd873b042a9bad6284754117e381e07",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "aeonfun/diel-cloud",
+    "stars": 808,
+    "commit": "25c9b8dd5e59ac01189bc8c0b1be1572ccd64b64",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "petecoop/generator-express",
+    "stars": 805,
+    "commit": "77ca80f9f69e460a1632a90ae58cfdacba612bfb",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "mayeaux/generate-subtitles",
+    "stars": 803,
+    "commit": "6218f4b83318a93e42040fce21ff96f54752243b",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "Just-Moh-it/Pckd",
+    "stars": 793,
+    "commit": "4e6b606101513545f979a4c2ff5926cf20f49d19",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "kunaltyagi9/MERN-Stack-Projects",
+    "stars": 791,
+    "commit": "adc6aa13bfb8c9d94c2d27f12229db5d862e0bc6",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ShanaMaid/vue-163-music",
+    "stars": 785,
+    "commit": "ad42f5378cf2cf7b89b92d38ae589b11a8ace5be",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "hitarth-gg/zenshin",
+    "stars": 785,
+    "commit": "cfd65cda70d242b0dc36b388c4b6a2b17fa6b23f",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "flatkey-ai/flatkey-cli",
+    "stars": 783,
+    "commit": "ff0aa15eb54eef1702a6294f0d0830073f778bca",
+    "skipped": "5: no Trivy npm finding"
+  },
+  {
+    "repository": "grouparoo/grouparoo",
+    "stars": 778,
+    "commit": "a453a40b16fbb8a9ab7a32b16a003fecb89e7bde",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "eugef/node-mocks-http",
+    "stars": 772,
+    "commit": "c88676f1ad6d0ae6096491982af3f299fff3d69d",
+    "skipped": "3: no bin or start script"
+  },
+  {
+    "repository": "jxnblk/ok-mdx",
+    "stars": 772,
+    "commit": "b4afb2cf15fa6bb0f13bef682076d33cad15ef09",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Sanjeet990/Astroluma",
+    "stars": 769,
+    "commit": "7a08363761a6113ab04c78db4a4a3a7b7302e9f1",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "expressjs/vhost",
+    "stars": 766,
+    "commit": "f41a9ec0be980f70f82a6ebc4854a2fa8eea3d99",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "ealeksandrov/NodeAPI",
+    "stars": 763,
+    "commit": "cff6d1bf80ecb1659dfd805104c7ad70e13756fa",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "cefjoeii/mern-crud",
+    "stars": 761,
+    "commit": "44989d38935c25e28cb8b496aa37b3edd92a5004",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "ericrisco/rsc-harness",
+    "stars": 758,
+    "commit": "2a1b254929d998ca7168b47c260bec3db804c0ec",
+    "entry": "scripts/rsc.js",
+    "findings": 5
+  },
+  {
+    "repository": "Jarred-Sumner/git-peek",
+    "stars": 757,
+    "commit": "fa799e32f3531e3a853b77a94575766d2ba8a886",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "kadevin/ilab-conjure",
+    "stars": 754,
+    "commit": "d30af6577189060376061b37f35c0bd0f3ae487d",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "wow-signal-dev/metadata-remote",
+    "stars": 754,
+    "commit": "1d84e665f121ca6a6a04e01b017a89de53bf6d4b",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "mindmuxai/brain.md",
+    "stars": 752,
+    "commit": "02e77c3bb5ca3a5e51130af03f43d4bc5723c6a6",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "RARgames/4gaBoards",
+    "stars": 750,
+    "commit": "17ff2580d3c792144189d98414b4442745edfa04",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "yi-ge/Koa2-API-Scaffold",
+    "stars": 750,
+    "commit": "57904e3f4c72e24794440a3a454f1b556b758e8d",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "proshoumma/ReForum",
+    "stars": 746,
+    "commit": "f4b209b579f1fd83433779c1240837fb9cabf273",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "Explosion-Scratch/claude-unofficial-api",
+    "stars": 744,
+    "commit": "3d55419f9025152e8bea708365a9c25a02909529",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "sheerun/graphqlviz",
+    "stars": 744,
+    "commit": "95851ab96495660b471fe82811aaf37a1d9fb238",
+    "entry": "cli.js",
+    "findings": 7
+  },
+  {
+    "repository": "lukeed/mri",
+    "stars": 742,
+    "commit": "62b9ce4f25e1f7b476c99858c20882d86c010085",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "fastify/fastify-cli",
+    "stars": 741,
+    "commit": "19394a607d16082fc546e94843e5821b97468a15",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "KSJaay/Lunalytics",
+    "stars": 735,
+    "commit": "68e3c257c52e5ffcc712d5645ba43d5a70a80975",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "rajasegar/alacritty-themes",
+    "stars": 732,
+    "commit": "a6f1cbc9c6c6a6ff2bc2ebe83e176e5a959ca421",
+    "skipped": "4: npm test failed with exit code 1"
+  },
+  {
+    "repository": "TejasQ/add-gitignore",
+    "stars": 731,
+    "commit": "055263530693c4339e82b16a8e8a89e66e02e871",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "atulmy/fullstack-javascript-architecture",
+    "stars": 729,
+    "commit": "8f4fa626bb9d3fe8210ad601698ac166f15f2363",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "iview/iview-cli",
+    "stars": 722,
+    "commit": "fecd012048bdeb6eefadfb6370e547cd29de333f",
+    "skipped": "2: no test script"
+  },
+  {
+    "repository": "bchiang7/spotify-profile",
+    "stars": 721,
+    "commit": "d78c3c43f23232a7ddf0d859bacb003ad2ffac89",
+    "skipped": "1: no root package.json or package-lock.json"
+  },
+  {
+    "repository": "koopjs/koop",
+    "stars": 719,
+    "commit": "6c6f48572295fcbaee76742b43d741e20786f447",
+    "skipped": "1: has workspaces"
+  },
+  {
+    "repository": "ehmicky/nve",
+    "stars": 716,
+    "commit": "8e5128a48a6da0d9e30cf453e7af3d52ebbfeb2b",
+    "skipped": "3: no JavaScript entry file"
+  },
+  {
+    "repository": "only-cli/oc",
+    "stars": 716,
+    "commit": "4d645bc59c1963f7a8924951e8c36f6535d66f52",
+    "entry": "src/cli.js",
+    "findings": 15
+  }
+]
