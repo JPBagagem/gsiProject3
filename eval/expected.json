@@ -152,7 +152,7 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive",
+        "ctprStatus": "reachable",
         "expectedExploitable": "no",
         "exploitCondition": "The bug needs a legacy key type, such as DSA, used with an RS algorithm. The app verifies with an RSA key and RS256, which the check added by the fix accepts. Its 1024-bit length is a separate check that version 9 adds when signing."
       },
@@ -162,7 +162,7 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive",
+        "ctprStatus": "reachable",
         "expectedExploitable": "no",
         "exploitCondition": "The app passes no algorithms option, but its key is a PEM public key, so 8.5.1 only allows RS, ES and PS algorithms. A local run rejected an unsigned alg none token (jwt signature is required) and an HS256 token signed with the public key (invalid algorithm)."
       },
@@ -172,12 +172,12 @@
           "9.0.0"
         ],
         "expectedStatus": "reachable",
-        "ctprStatus": "inconclusive",
+        "ctprStatus": "reachable",
         "expectedExploitable": "no",
         "exploitCondition": "The bug needs secretOrPublicKey as a key-retrieval function. The app passes a static public key."
       }
     ],
-    "reason": "The app calls jwt.verify, which the fix changes. ctpr cannot match it because the library exports an anonymous function. Version 9 rejects the app's 1024-bit RSA key, so the app tests fail after the upgrade."
+    "reason": "The app calls jwt.verify, which the fix changes. The library exports it as an anonymous function, which ctpr finds by the export. Version 9 rejects the app's 1024-bit RSA key, so the app tests fail after the upgrade."
   },
   {
     "app": "request-no-fix",
@@ -216,7 +216,7 @@
           "4.0.4"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "inconclusive",
+        "ctprStatus": "reachable",
         "expectedExploitable": "no",
         "exploitCondition": "Not reachable."
       },
@@ -350,7 +350,7 @@
           "2.3.0"
         ],
         "expectedStatus": "unreachable",
-        "ctprStatus": "inconclusive",
+        "ctprStatus": "unreachable",
         "expectedExploitable": "no",
         "exploitCondition": "Not reachable."
       }

@@ -806,6 +806,66 @@
   "functions": [
    {
     "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+    "name": "quotedString",
+    "file": "lib/handlebars/compiler/code-gen.js",
+    "startLine": 118,
+    "endLine": 130,
+    "assigned": true,
+    "preFix": "8c72461974799a8bcfbf528ae3fee7f46c9cf7a78e6062c7eb51d31012a4a879",
+    "postFix": [
+     "11133e74af3b73faae7dc44a9787c4612497dab6be5bdf8b4557decbaff2634f"
+    ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+    "name": "depthedLookup",
+    "file": "lib/handlebars/compiler/javascript-compiler.js",
+    "startLine": 18,
+    "endLine": 25,
+    "assigned": true,
+    "preFix": "99d4f27fa345b0bc4bb66bf012c8788136e3b9c28655d95ea43ce6e25e1c80a1",
+    "postFix": [
+     "6c314086341ab4ba40c88ba95f1c1b98a51dc441f2b2ddf64d0dac234addf55c"
+    ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+    "name": "internalNameLookup",
+    "file": "lib/handlebars/compiler/javascript-compiler.js",
+    "startLine": 57,
+    "endLine": 60,
+    "assigned": true,
+    "preFix": "29dffc333cd199d071c78191670353174d4f0ea7b5ec303b264ddb3e4a5b4334",
+    "postFix": [
+     "448bcedcbac471dc487976b17796ebe95325eba2354819882667d5e02f0b4c4e"
+    ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+    "name": "invokePartial",
+    "file": "lib/handlebars/compiler/javascript-compiler.js",
+    "startLine": 825,
+    "endLine": 854,
+    "assigned": true,
+    "preFix": "0421ffbbeb857c45ef0e15f950f1e8829b2294fa81fcd4cd330bdf3d1ddab16f",
+    "postFix": [
+     "7ad156f0fc5aea203ab3f3f3ede86fe9243a8feb07abf20358f93c024764d693"
+    ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
+    "name": "pushId",
+    "file": "lib/handlebars/compiler/javascript-compiler.js",
+    "startLine": 889,
+    "endLine": 906,
+    "assigned": true,
+    "preFix": "109cd23ad0287adb41b6f24f15ee7e5326b0e5c61fc72608d5a39e763ebc061f",
+    "postFix": [
+     "c5fbf99b8fe2581383954987fc96155a23c7c550cc04775b89213164adb54655"
+    ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725",
     "name": "locationLiteral",
     "file": "lib/handlebars/compiler/javascript-compiler.js",
     "startLine": 1288,
@@ -828,7 +888,6 @@
    }
   ],
   "incomplete": [
-   "lib/handlebars/compiler/code-gen.js: changes code outside a named function",
    "lib/handlebars/compiler/javascript-compiler.js: changes code outside a named function",
    "lib/precompiler.js: changes code outside a named function"
   ]
@@ -884,11 +943,33 @@
     "postFix": [
      "96761c745a07b7fe4763e9cc42f54cd2f107dc91c462f0d412668623726258b3"
     ]
+   },
+   {
+    "commit": "https://github.com/socketio/socket.io/commit/f78a575f66ab693c3ea96ea88429ddb1a44c86c7",
+    "name": "checkRequest",
+    "file": "lib/index.js",
+    "startLine": 69,
+    "endLine": 95,
+    "assigned": true,
+    "preFix": "a120916e4132f26b8558e7e99e2e396e1833276cc8cf8c36b1e83ff3abf32f95",
+    "postFix": [
+     "62f4ed20e5831a0bc8bbced57e73d49aae5b65d9e2e158556f8078c3f644f28b"
+    ]
+   },
+   {
+    "commit": "https://github.com/socketio/socket.io/commit/f78a575f66ab693c3ea96ea88429ddb1a44c86c7",
+    "name": "origins",
+    "file": "lib/index.js",
+    "startLine": 237,
+    "endLine": 242,
+    "assigned": true,
+    "preFix": "417d30f6c7e5b05df9ee821b654ecd3f3a27bfdd4be8d588528351bb4e9b9a89",
+    "postFix": [
+     "c498bcfbc602d47c03127fef6963afaaef98c17bba547c819663c7fde91d832e"
+    ]
    }
   ],
-  "incomplete": [
-   "lib/index.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "plankanban/planka",
@@ -927,6 +1008,7 @@
     "endLine": 1766,
     "preFix": "4403bd4678e7483fe18410d47ee398a6a1efb37e2795ebd28af84f203af1627b",
     "postFix": [
+     "b0b16fb9ec8db3ab8489a924454a2df943221a987c9ad3a0427dc82e1676b448",
      "f3682788359f6f8221345829d02d13e167911e546b7300b264a217e33db61bbd"
     ]
    },
@@ -938,7 +1020,8 @@
     "endLine": 3052,
     "preFix": "df532c92be55f3323c3982e7669cf1b606b6f4a0f78f9640f77b7ccfe5ad3f06",
     "postFix": [
-     "6c8a25fafe89377ce686a42a9f43f6b5d156ec09b4914cbde7776733147b1e38"
+     "6c8a25fafe89377ce686a42a9f43f6b5d156ec09b4914cbde7776733147b1e38",
+     "94de6ab77a54c4fe5eac85ef19e3b49f72415a06c64a2763e164e964fc024039"
     ]
    }
   ],
@@ -958,7 +1041,54 @@
   ],
   "source": "commit-diff",
   "functions": [],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "13.0.6",
+   "fixed": "13.0.7",
+   "functions": [
+    {
+     "name": "onResume",
+     "file": "dist/commonjs/walker.js"
+    },
+    {
+     "name": "walkCB",
+     "file": "dist/commonjs/walker.js"
+    },
+    {
+     "name": "walkCB2",
+     "file": "dist/commonjs/walker.js"
+    },
+    {
+     "name": "walkCBSync",
+     "file": "dist/commonjs/walker.js"
+    },
+    {
+     "name": "walkCB2Sync",
+     "file": "dist/commonjs/walker.js"
+    },
+    {
+     "name": "onResume",
+     "file": "dist/esm/walker.js"
+    },
+    {
+     "name": "walkCB",
+     "file": "dist/esm/walker.js"
+    },
+    {
+     "name": "walkCB2",
+     "file": "dist/esm/walker.js"
+    },
+    {
+     "name": "walkCBSync",
+     "file": "dist/esm/walker.js"
+    },
+    {
+     "name": "walkCB2Sync",
+     "file": "dist/esm/walker.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -1032,7 +1162,46 @@
   ],
   "source": "commit-diff",
   "functions": [],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "0.18.1",
+   "fixed": "0.18.2",
+   "functions": [
+    {
+     "name": "getDefaultValue",
+     "file": "dist/katex.js"
+    },
+    {
+     "name": "applySetting",
+     "file": "dist/katex.js"
+    },
+    {
+     "name": "get",
+     "file": "dist/katex.js"
+    },
+    {
+     "name": "set",
+     "file": "dist/katex.js"
+    },
+    {
+     "name": "getDefaultValue",
+     "file": "dist/katex.mjs"
+    },
+    {
+     "name": "applySetting",
+     "file": "dist/katex.mjs"
+    },
+    {
+     "name": "get",
+     "file": "dist/katex.mjs"
+    },
+    {
+     "name": "set",
+     "file": "dist/katex.mjs"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "Zara-1052/GPTPortal",
@@ -1049,6 +1218,18 @@
   "functions": [
    {
     "commit": "https://github.com/follow-redirects/follow-redirects/commit/b0a7751e9cd64cd8eeb6ec67d2f206a9cc88d3f8",
+    "name": "_sanitizeOptions",
+    "file": "index.js",
+    "startLine": 300,
+    "endLine": 340,
+    "assigned": true,
+    "preFix": "d17342a7f0e9922457fb1de1781380529d4cfa0bd91af5f60f847251e943f145",
+    "postFix": [
+     "d752c74245ee8c3b6eb1cf3384d90e591ad1571a9651376ad75d24fcd672e179"
+    ]
+   },
+   {
+    "commit": "https://github.com/follow-redirects/follow-redirects/commit/b0a7751e9cd64cd8eeb6ec67d2f206a9cc88d3f8",
     "name": "isArray",
     "file": "index.js",
     "startLine": 692,
@@ -1057,9 +1238,7 @@
     "postFix": []
    }
   ],
-  "incomplete": [
-   "index.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "iterative/cml",
@@ -1075,7 +1254,26 @@
   ],
   "source": "commit-diff",
   "functions": [],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "5.1.0",
+   "fixed": "5.1.1",
+   "functions": [
+    {
+     "name": "constructor",
+     "file": "dist-node/index.js"
+    },
+    {
+     "name": "constructor",
+     "file": "dist-src/index.js"
+    },
+    {
+     "name": "constructor",
+     "file": "dist-web/index.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "sagarkarira/coronavirus-tracker-cli",
@@ -1105,13 +1303,14 @@
    },
    {
     "commit": "https://github.com/axios/axios/commit/28c721588c7a77e7503d0a434e016f852c597b57",
-    "name": "mergeConfig",
+    "name": "headers",
     "file": "lib/core/mergeConfig.js",
-    "startLine": 17,
-    "endLine": 105,
-    "preFix": "79e3dab86b9f99dbc453afd91114890f56b96108029adef253b60cc54190d5a9",
+    "startLine": 95,
+    "endLine": 95,
+    "assigned": true,
+    "preFix": "f013df4cea9317d86155124ea58eb77eec1ea1ae29c8c6afaa769848a90d389d",
     "postFix": [
-     "5681b2af48eb156e3706ce5df5c252fe8368abc4260deb54d8c537237d7f89c6"
+     "f013df4cea9317d86155124ea58eb77eec1ea1ae29c8c6afaa769848a90d389d"
     ]
    },
    {
@@ -1424,6 +1623,18 @@
    },
    {
     "commit": "https://github.com/axios/axios/commit/28c721588c7a77e7503d0a434e016f852c597b57",
+    "name": "set",
+    "file": "lib/utils.js",
+    "startLine": 626,
+    "endLine": 628,
+    "assigned": true,
+    "preFix": "3be566db77193354890aa09583de891b10e99cea49327e2ecd1e8d7e0b26449b",
+    "postFix": [
+     "b503dbabf47de3d9852990a52055c09c52e501a00eba2b5ddc30e6ae44f8a785"
+    ]
+   },
+   {
+    "commit": "https://github.com/axios/axios/commit/28c721588c7a77e7503d0a434e016f852c597b57",
     "name": "toObjectSet",
     "file": "lib/utils.js",
     "startLine": 633,
@@ -1732,6 +1943,30 @@
   "source": "commit-diff",
   "functions": [
    {
+    "commit": "https://github.com/chalk/ansi-regex/commit/419250fa510bf31b4cc672e76537a64f9332e1f1",
+    "name": "exports",
+    "file": "index.js",
+    "startLine": 3,
+    "endLine": 10,
+    "assigned": true,
+    "preFix": "32d10186eb04b668a09e6c5001bc17b52da1c103bbf0f36f3ab8dd45f71d1b2a",
+    "postFix": [
+     "3ca4efbd5de3ad4eeb86482bdbaea580884ad35e989e2756008795da472b596f"
+    ]
+   },
+   {
+    "commit": "https://github.com/chalk/ansi-regex/commit/75a657da7af875b2e2724fd6331bf0a4b23d3c9a",
+    "name": "exports",
+    "file": "index.js",
+    "startLine": 3,
+    "endLine": 14,
+    "assigned": true,
+    "preFix": "e2fef3acb9abb7b1292508cc6f15a8daa6ad25265a673fd5c26f13c25ce46497",
+    "postFix": [
+     "bb2cb5aacc5d95e4a65944bbb40f5d8712c755f1d419ee97765dd6c20346757f"
+    ]
+   },
+   {
     "commit": "https://github.com/chalk/ansi-regex/commit/8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
     "name": "ansiRegex",
     "file": "index.js",
@@ -1741,11 +1976,33 @@
     "postFix": [
      "1a32fbb0b0fceec098e020f5ad13c8d7610affe4873865b18b61d012cf75c258"
     ]
+   },
+   {
+    "commit": "https://github.com/chalk/ansi-regex/commit/c3c0b3f2736b9c01feec0fef33980c43720dcde8",
+    "name": "exports",
+    "file": "index.js",
+    "startLine": 3,
+    "endLine": 10,
+    "assigned": true,
+    "preFix": "5a1d846c5eb450699b7d80730081b7ad1fe3a53f82d7abc5e9221b4c284abe03",
+    "postFix": [
+     "31dea966b701bcc3e1fe89bd13b4ea5c49595ffab586ece6881aac410985103c"
+    ]
    }
   ],
-  "incomplete": [
-   "index.js: changes code outside a named function"
-  ]
+  "incomplete": [],
+  "release": {
+   "before": "4.1.0",
+   "fixed": "4.1.1",
+   "functions": [
+    {
+     "name": "exports",
+     "file": "index.js",
+     "assigned": true
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "kefranabg/readme-md-generator",
@@ -1802,6 +2059,110 @@
    },
    {
     "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "processPacket",
+    "file": "lib/Receiver.js",
+    "startLine": 179,
+    "endLine": 213,
+    "assigned": true,
+    "preFix": "d5a517bf11a0e6c4a8c04648201ccfd8faae023dad000609ce3348ed8cfab922",
+    "postFix": [
+     "24507217a73d7ef890013df4c5df66c0e4ffcd585269f4f6ab350450c216e084"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "reset",
+    "file": "lib/Receiver.js",
+    "startLine": 243,
+    "endLine": 259,
+    "assigned": true,
+    "preFix": "092bee65736e8805f51c9643ad877adf6e5e3b0e4006fc20f4636b6cf601403c",
+    "postFix": [
+     "8c9dcbb96ab232fed7fa8f0171b27288cad27abbe03bdd3446b5307896915fda"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "finish",
+    "file": "lib/Receiver.js",
+    "startLine": 382,
+    "endLine": 395,
+    "assigned": true,
+    "preFix": "ba4ec1e6439c848ded2ba689ed0dd77ca029d305aff1c5c9f29a3b14c40840d4",
+    "postFix": [
+     "9c7f0dfda7948ef92a9cb27bfbc53a4dda4de831f343720419b2deb3c5899ceb",
+     "b96dcd9d71bb29caa9974e6a68c2fed4f975d78604cb9609ea56d8a09ae6a0a4",
+     "c6f4cc51cf7a88bca8fe2bff9bedf44af2f5b22c105be45d92fc990d42229b76",
+     "cb08ab133fca49f8d9f9bf6985761c336cfedfda02a89bfaa32d0a5877a09554",
+     "e55521ed63465d5d81af874eb04e64cfb1abd7c94e975e99febc8dcf91863855"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "finish",
+    "file": "lib/Receiver.js",
+    "startLine": 437,
+    "endLine": 446,
+    "assigned": true,
+    "preFix": "4f0c4e76c3e38b9ea3bbd6a0d780eae562b251f020a123e7923a34601dac24fe",
+    "postFix": [
+     "9c7f0dfda7948ef92a9cb27bfbc53a4dda4de831f343720419b2deb3c5899ceb",
+     "b96dcd9d71bb29caa9974e6a68c2fed4f975d78604cb9609ea56d8a09ae6a0a4",
+     "c6f4cc51cf7a88bca8fe2bff9bedf44af2f5b22c105be45d92fc990d42229b76",
+     "cb08ab133fca49f8d9f9bf6985761c336cfedfda02a89bfaa32d0a5877a09554",
+     "e55521ed63465d5d81af874eb04e64cfb1abd7c94e975e99febc8dcf91863855"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "finish",
+    "file": "lib/Receiver.js",
+    "startLine": 482,
+    "endLine": 505,
+    "assigned": true,
+    "preFix": "35939999128b656868498a3650ecd3961f435decc2802cd64e783fd8d0890982",
+    "postFix": [
+     "9c7f0dfda7948ef92a9cb27bfbc53a4dda4de831f343720419b2deb3c5899ceb",
+     "b96dcd9d71bb29caa9974e6a68c2fed4f975d78604cb9609ea56d8a09ae6a0a4",
+     "c6f4cc51cf7a88bca8fe2bff9bedf44af2f5b22c105be45d92fc990d42229b76",
+     "cb08ab133fca49f8d9f9bf6985761c336cfedfda02a89bfaa32d0a5877a09554",
+     "e55521ed63465d5d81af874eb04e64cfb1abd7c94e975e99febc8dcf91863855"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "finish",
+    "file": "lib/Receiver.js",
+    "startLine": 541,
+    "endLine": 544,
+    "assigned": true,
+    "preFix": "27b97615f58682e403ba0f33d4ca209c938049b6a43df817f56c999b6ed479ec",
+    "postFix": [
+     "9c7f0dfda7948ef92a9cb27bfbc53a4dda4de831f343720419b2deb3c5899ceb",
+     "b96dcd9d71bb29caa9974e6a68c2fed4f975d78604cb9609ea56d8a09ae6a0a4",
+     "c6f4cc51cf7a88bca8fe2bff9bedf44af2f5b22c105be45d92fc990d42229b76",
+     "cb08ab133fca49f8d9f9bf6985761c336cfedfda02a89bfaa32d0a5877a09554",
+     "e55521ed63465d5d81af874eb04e64cfb1abd7c94e975e99febc8dcf91863855"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "finish",
+    "file": "lib/Receiver.js",
+    "startLine": 580,
+    "endLine": 583,
+    "assigned": true,
+    "preFix": "42ac07b1ef3d0cf8aed434e184a6e20205d1b22dc53efd6182cdcc2aefd73920",
+    "postFix": [
+     "9c7f0dfda7948ef92a9cb27bfbc53a4dda4de831f343720419b2deb3c5899ceb",
+     "b96dcd9d71bb29caa9974e6a68c2fed4f975d78604cb9609ea56d8a09ae6a0a4",
+     "c6f4cc51cf7a88bca8fe2bff9bedf44af2f5b22c105be45d92fc990d42229b76",
+     "cb08ab133fca49f8d9f9bf6985761c336cfedfda02a89bfaa32d0a5877a09554",
+     "e55521ed63465d5d81af874eb04e64cfb1abd7c94e975e99febc8dcf91863855"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
     "name": "Sender",
     "file": "lib/Sender.js",
     "startLine": 17,
@@ -1809,6 +2170,66 @@
     "preFix": "027c689ea9bc3bf676278938219294a4754da475b2bab369259e0f91aa7d50bb",
     "postFix": [
      "044d8618e2a838fcfe8959bbd7e5cfca0743ccc48eb8c1d687b470360d910a70"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "close",
+    "file": "lib/Sender.js",
+    "startLine": 36,
+    "endLine": 46,
+    "assigned": true,
+    "preFix": "8073803d32e967fdfcb7733c308079732ad3260b3aa0fcbb556ccc0167e93877",
+    "postFix": [
+     "6d00e5883ac2e0ba9d70ca38f19031d4a67c49b98490c2be4d3fc53ac0a723d3"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "ping",
+    "file": "lib/Sender.js",
+    "startLine": 54,
+    "endLine": 57,
+    "assigned": true,
+    "preFix": "d004598d1d3941ee549f2421734fafcc69ec091afeb8272617f5d992405342a8",
+    "postFix": [
+     "3c80a5586afbc67ba91b5c0a5c569ef584c1ad5392d57ecdcf5077c1d1af72c3"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "pong",
+    "file": "lib/Sender.js",
+    "startLine": 65,
+    "endLine": 68,
+    "assigned": true,
+    "preFix": "0ccb17d9fdf46f3cd58be5af45393930d9f1d3ddf40ca6d03efd0c1709c1c668",
+    "postFix": [
+     "9030b01a580a5d6801afcb9b8c7cce6cecf3cf0ebaaaf7bcfc31702b7bb5f2a4"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "send",
+    "file": "lib/Sender.js",
+    "startLine": 76,
+    "endLine": 84,
+    "assigned": true,
+    "preFix": "46fdca20219ef588ab8f31eb939a495d6144021db4e65d5a9f057b43b1267077",
+    "postFix": [
+     "21df6c695cfdf37f3c308e9b7605f9796fe7f26d82e089e7c85eb8d2bb355f49"
+    ]
+   },
+   {
+    "commit": "https://github.com/websockets/ws/commit/a810bfa44f08c84ff3f43cc71327e9bb5fb273ef",
+    "name": "frameAndSend",
+    "file": "lib/Sender.js",
+    "startLine": 92,
+    "endLine": 194,
+    "assigned": true,
+    "preFix": "3c9c242a549773d2554913378a8811142a5014f52ee9a40fee81e707180823c0",
+    "postFix": [
+     "cb671240994cce322b085afd35b0eac3cb4e2e1a2ad15afdd011321323f8f4b0"
     ]
    },
    {
@@ -1953,7 +2374,18 @@
    "lib/Sender.js: changes code outside a named function",
    "lib/WebSocket.js: changes code outside a named function",
    "lib/WebSocketServer.js: changes code outside a named function"
-  ]
+  ],
+  "release": {
+   "before": "1.1.4",
+   "fixed": "1.1.5",
+   "functions": [
+    {
+     "name": "parse",
+     "file": "lib/Extensions.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "hasura/graphqurl",
@@ -1996,13 +2428,14 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
-    "name": "apostropheIntegration",
+    "name": "astro:config:setup",
     "file": "packages/apostrophe-astro/index.js",
-    "startLine": 89,
-    "endLine": 290,
-    "preFix": "07629a6a6dfdebd583bf6bf4456de3c0edacc0c7c9bf84c471ad96134282fdf4",
+    "startLine": 99,
+    "endLine": 255,
+    "assigned": true,
+    "preFix": "3edd306498d40a390d506d9cd86c302ff083bd0d55197bfb03e48a60a9d9d449",
     "postFix": [
-     "6f49b1a8484b65d5d5a93ed0d7c619459e91738dd8e33cc17c86ea7d6b0d87d5"
+     "6d3b7231e27a1d22c8bdff7009206e2ef605a26ea6f951d4859fe531e45772eb"
     ]
    },
    {
@@ -2025,6 +2458,42 @@
     "preFix": "085d1b570c82e87cd2937735817166b069d237a143c62ad41cb3d38914af7b69",
     "postFix": [
      "66a91124b5fddf4af71fa0944e80e28feb31deb98a2e023ec2c2bda91e42eb2f"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "exports",
+    "file": "packages/apostrophe/lib/moog-require.js",
+    "startLine": 10,
+    "endLine": 313,
+    "assigned": true,
+    "preFix": "e97b6689b7e864e4f96d2705442be29ddc2a0584fc93a011c475dc088ffaf758",
+    "postFix": [
+     "58323eb03cc0ee112a21731116e7a0936cfd81be28bda1b152ac642ad00344f4"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "exports",
+    "file": "packages/apostrophe/lib/moog.js",
+    "startLine": 8,
+    "endLine": 543,
+    "assigned": true,
+    "preFix": "686e529d5faa1f78d906e74791c1509d95c2c4c747d07bfd935c44788b2b93c8",
+    "postFix": [
+     "6c138e510718082dab379cf2dbb689a86571df6a615326d995566c13d342ff6e"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "create",
+    "file": "packages/apostrophe/lib/moog.js",
+    "startLine": 118,
+    "endLine": 407,
+    "assigned": true,
+    "preFix": "33004713164237b6175431762ab6960d3a9999005b2e30dbc49f13e36365d2f7",
+    "postFix": [
+     "eab8a1998cbf6e722b08c73bb2b72e0d66b66b38c2a08c31dbb626f0fcc01ade"
     ]
    },
    {
@@ -2150,13 +2619,14 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
-    "name": "addFieldType",
+    "name": "isEmpty",
     "file": "packages/apostrophe/modules/@apostrophecms/color-field/index.js",
-    "startLine": 27,
-    "endLine": 55,
-    "preFix": "2c7dc2f40ea0f123983e0d80955e8b18a700605c2b66ea0aad5b3a13ed5aa504",
+    "startLine": 51,
+    "endLine": 53,
+    "assigned": true,
+    "preFix": "6a73992ca78a929a174903c222652d4fb2091d27c5de1ba73b4bec21cec2fe50",
     "postFix": [
-     "c117b3317896b56f001377fb5e73112fa327eba65da4199389bc467aea14f3cc"
+     "153d2ee1e12cd5d01b54a33be0eaca8b6a0f773b55f4718e14dd85cb2d037a08"
     ]
    },
    {
@@ -2724,6 +3194,32 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "arrayItem",
+    "file": "packages/apostrophe/modules/@apostrophecms/schema/index.js",
+    "startLine": 1427,
+    "endLine": 1435,
+    "assigned": true,
+    "preFix": "8605df2b72b753e96b22dc04fcce9f431b57e808c5dac3a58699eab0fe96ef63",
+    "postFix": [
+     "3c819364de536bf24a7c4f4e9e7ccc150f07f0f8c694193bec57aebef3d8fe27",
+     "db7d50eddfead5074ad7bc8032f28e8d8224f6a46a33e4a8e224f46c03252654"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "object",
+    "file": "packages/apostrophe/modules/@apostrophecms/schema/index.js",
+    "startLine": 1436,
+    "endLine": 1443,
+    "assigned": true,
+    "preFix": "51298c998e523af9509ec18be29ad0d4112e41346570abe86c7aeee0fbb7a1b4",
+    "postFix": [
+     "76ac1f776598bc064089b370fa62bc9bee943941c0d12ff7d9c66800b973aaaf",
+     "b02a00de81cd0c10dd15213aa97ab2ec2e7d81fe3de7e0742f80c901bd3b7d56"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
     "name": "implementPatchOperators",
     "file": "packages/apostrophe/modules/@apostrophecms/schema/index.js",
     "startLine": 2253,
@@ -2785,8 +3281,11 @@
     "endLine": 362,
     "preFix": "fe0c45ed92021a3b280a86d5a3586606b57fae7d9c2c7f91b981051f6437642d",
     "postFix": [
+     "25be56276d4e02798ed7369e77d127e78244b356ec53d8fe10754f348ae068f8",
+     "46017e113e45a6762ae9ef6f6777d865bea9067ca3cc76e66f0401438db7b500",
      "4c0f2e751d4ea8640cc42c45d5bed3906e5afed87a34216fd0eb56b5b53161f9",
-     "538144e26d4ee7ab4c1a398e1ab79f29e1b998faaa3a90b78b7ee0a1813e9b2f"
+     "538144e26d4ee7ab4c1a398e1ab79f29e1b998faaa3a90b78b7ee0a1813e9b2f",
+     "e35d847f310260843ca97786f7bb7e38a203a2031292487730230909210371f7"
     ]
    },
    {
@@ -2798,7 +3297,9 @@
     "preFix": "c30e1c6fe4bd7e39a8c593baafbea140b96618748a3878baf6352ea0ec9be1e4",
     "postFix": [
      "207d78feb72bd603171c91217ce776a8db63b98da5b40dc761157c32b49ba476",
+     "2ee1dd9577c6ae410092f281b743b9db83804fba476f15ceac592e76de2f3553",
      "32be62779f2479ebcefd0cb776496fed2ead33cf62b42165c41f1a997143e2e9",
+     "422e0a386b4236af3c5d1cc37440f7ad4bf135e6b1c91a882f1bdfb4b7787471",
      "5b634abc82a847917db45629c5601e03c11c5ac6214703d885b1984a9ded008a",
      "5fde2446caf9c39804080e176799de8b6c19834c9d938527301af53b543cb9c3",
      "6cfe54320b7b628a9976e99424d332690404edaebff758190f76798c4dbafa20",
@@ -2825,7 +3326,9 @@
     "preFix": "794e4c8327e509b9744ed424bcc9ce8aded77b1ec299ef15a64f320f9e01c7c2",
     "postFix": [
      "207d78feb72bd603171c91217ce776a8db63b98da5b40dc761157c32b49ba476",
+     "2ee1dd9577c6ae410092f281b743b9db83804fba476f15ceac592e76de2f3553",
      "32be62779f2479ebcefd0cb776496fed2ead33cf62b42165c41f1a997143e2e9",
+     "422e0a386b4236af3c5d1cc37440f7ad4bf135e6b1c91a882f1bdfb4b7787471",
      "5b634abc82a847917db45629c5601e03c11c5ac6214703d885b1984a9ded008a",
      "5fde2446caf9c39804080e176799de8b6c19834c9d938527301af53b543cb9c3",
      "6cfe54320b7b628a9976e99424d332690404edaebff758190f76798c4dbafa20",
@@ -2845,6 +3348,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "register",
+    "file": "packages/apostrophe/modules/@apostrophecms/schema/lib/addFieldTypes.js",
+    "startLine": 1168,
+    "endLine": 1178,
+    "assigned": true,
+    "preFix": "bbb30ddea8d295486ade3f079f4a741c3e1250e875cd15316de41358d396f93f",
+    "postFix": [
+     "70249d4320493dfb86a48105eea00cab7225c458f30f42ce59b9d66ed097f92c"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
     "name": "convert",
     "file": "packages/apostrophe/modules/@apostrophecms/schema/lib/addFieldTypes.js",
     "startLine": 1198,
@@ -2852,7 +3367,9 @@
     "preFix": "656cdf7d19fd6f4def1b1f88da6e7f8094e6aeb5b9a00b81af5b383a0fe23a2f",
     "postFix": [
      "207d78feb72bd603171c91217ce776a8db63b98da5b40dc761157c32b49ba476",
+     "2ee1dd9577c6ae410092f281b743b9db83804fba476f15ceac592e76de2f3553",
      "32be62779f2479ebcefd0cb776496fed2ead33cf62b42165c41f1a997143e2e9",
+     "422e0a386b4236af3c5d1cc37440f7ad4bf135e6b1c91a882f1bdfb4b7787471",
      "5b634abc82a847917db45629c5601e03c11c5ac6214703d885b1984a9ded008a",
      "5fde2446caf9c39804080e176799de8b6c19834c9d938527301af53b543cb9c3",
      "6cfe54320b7b628a9976e99424d332690404edaebff758190f76798c4dbafa20",
@@ -2868,6 +3385,18 @@
      "dd48476b547ed941e014369b742652a6d6fa7f770f4e32103172409db8a7f46a",
      "df633a2e2e19ac7c399d254928258fbb6a210db775421cc9ae46e3eddb6fe661",
      "e8b681e713e3befa1e44a31e9b8376d97d445c8258fe0b2ae4eee7f2ea98719c"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "register",
+    "file": "packages/apostrophe/modules/@apostrophecms/schema/lib/addFieldTypes.js",
+    "startLine": 1243,
+    "endLine": 1252,
+    "assigned": true,
+    "preFix": "46fb04c54e5c128a0a94fd8ee4bdad47a6cb8bba5c1384d6ff137a9466d16c38",
+    "postFix": [
+     "70249d4320493dfb86a48105eea00cab7225c458f30f42ce59b9d66ed097f92c"
     ]
    },
    {
@@ -2924,6 +3453,18 @@
     "preFix": "8ab3021612f25541ffb3fc837d8008c2b9d7da8608b8b666dc53fcebdd7a60c0",
     "postFix": [
      "209b0c9e9a98eea2e7b0393abb68a3652336ad251494622893babfc2a9ccc1c5"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "exports",
+    "file": "packages/apostrophe/modules/@apostrophecms/template/lib/jsxRender.js",
+    "startLine": 28,
+    "endLine": 464,
+    "assigned": true,
+    "preFix": "4c77fa888976e2a8c13ce90a2b77c7d5dd44f72128f6b43e1fd7c0fe5d8cb258",
+    "postFix": [
+     "a2016769e00e505ae3c271dae614490ee5a394b37725cda677e630df7354d732"
     ]
    },
    {
@@ -3191,6 +3732,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "exports",
+    "file": "packages/import-export/lib/methods/export.js",
+    "startLine": 10,
+    "endLine": 750,
+    "assigned": true,
+    "preFix": "63b9c3dd33a09e375b8bc12158984e29f7b88ea308c69300470229c9a70a1931",
+    "postFix": [
+     "80468deb725c7e89400484609819bcda657d953447e0ca162bbc95a74485159c"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
     "name": "getDocs",
     "file": "packages/import-export/lib/methods/export.js",
     "startLine": 131,
@@ -3209,6 +3762,18 @@
     "preFix": "d49e9f8fa72f3b4fd93bc50944033a2986ba00d6a6145c4a9817a189fccf1c30",
     "postFix": [
      "5720367fab881b0d0376d30836215224a43a94ee0895ba00789f9d86ff60e6a3"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "exports",
+    "file": "packages/import-export/lib/methods/import.js",
+    "startLine": 7,
+    "endLine": 1643,
+    "assigned": true,
+    "preFix": "a162770a2f2c5ba0d4ed93c197a2c47dea6f384df580318c1a3b6a1cbdc205b9",
+    "postFix": [
+     "57ef50f8b2c13fb8e88a1726a4b074a96e9d3ad7c87c828ec331cb227ed358e2"
     ]
    },
    {
@@ -3257,6 +3822,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "ontext",
+    "file": "packages/sanitize-html/index.js",
+    "startLine": 655,
+    "endLine": 739,
+    "assigned": true,
+    "preFix": "77223d6c826ccc349beb08365d24e1b25b99274c4d5a129afb31023db7678629",
+    "postFix": [
+     "6368b99fedfaba08b6a1dde3e09f35e3f35e64d1af1daaa78690fc82f0dc65cb"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
     "name": "escapeHtml",
     "file": "packages/sanitize-html/index.js",
     "startLine": 888,
@@ -3288,13 +3865,26 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
-    "name": "Uploadfs",
+    "name": "copyImageIn",
     "file": "packages/uploadfs/uploadfs.js",
-    "startLine": 19,
-    "endLine": 701,
-    "preFix": "0694faaf53dd281378475a0514078ee3582e0b9d9bd6e9d11b92eb90973e62a5",
+    "startLine": 306,
+    "endLine": 490,
+    "assigned": true,
+    "preFix": "fa7e5b278e73e4a88bd7cf8a6593a80eacac30f0afb10e77479cd25701c95cc5",
     "postFix": [
-     "695360ee2f393535671b7bef1307161032c30919d348452e897b897f9f6a4aac"
+     "a1504b9d593919aa8306fcb9197f1e9f02332db5ebef621179930110a0a3c4db"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/4585d192ffc428cb8a855d3da71cd8ae34f89e85",
+    "name": "copyOriginal",
+    "file": "packages/uploadfs/uploadfs.js",
+    "startLine": 388,
+    "endLine": 400,
+    "assigned": true,
+    "preFix": "45ab6e1ac1a9c3a031bb627d8b6cec43901b70e029ddd1eed40105eef61bca72",
+    "postFix": [
+     "5051970f09d936047acb1020a059e5df939b9ac6a5ff160f05e53e3e1d39f08e"
     ]
    },
    {
@@ -3530,6 +4120,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
+    "name": "exports",
+    "file": "packages/apostrophe/modules/@apostrophecms/template/lib/jsxRender.js",
+    "startLine": 28,
+    "endLine": 464,
+    "assigned": true,
+    "preFix": "4c77fa888976e2a8c13ce90a2b77c7d5dd44f72128f6b43e1fd7c0fe5d8cb258",
+    "postFix": [
+     "a2016769e00e505ae3c271dae614490ee5a394b37725cda677e630df7354d732"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
     "name": "renderNunjucksWithBlocks",
     "file": "packages/apostrophe/modules/@apostrophecms/template/lib/jsxRender.js",
     "startLine": 412,
@@ -3594,6 +4196,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
+    "name": "exports",
+    "file": "packages/import-export/lib/methods/export.js",
+    "startLine": 10,
+    "endLine": 750,
+    "assigned": true,
+    "preFix": "63b9c3dd33a09e375b8bc12158984e29f7b88ea308c69300470229c9a70a1931",
+    "postFix": [
+     "80468deb725c7e89400484609819bcda657d953447e0ca162bbc95a74485159c"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
     "name": "getDocs",
     "file": "packages/import-export/lib/methods/export.js",
     "startLine": 131,
@@ -3616,6 +4230,18 @@
    },
    {
     "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
+    "name": "exports",
+    "file": "packages/import-export/lib/methods/import.js",
+    "startLine": 7,
+    "endLine": 1643,
+    "assigned": true,
+    "preFix": "a162770a2f2c5ba0d4ed93c197a2c47dea6f384df580318c1a3b6a1cbdc205b9",
+    "postFix": [
+     "612c56ccf454c757bd1723ac020e40a0ba6ad6526e9468d4e8b627683d698855"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
     "name": "checkDocMode",
     "file": "packages/import-export/lib/methods/import.js",
     "startLine": 1119,
@@ -3634,6 +4260,18 @@
     "preFix": "e26a461a8ced38f1a9ea2f7244f814d92e0c8cf9ac1f16cef4587f7e3e379a2c",
     "postFix": [
      "95c30be43d489f1bc74d439bb1ae5d07e725c9e58817e72a517c1c9e1c6b95cd"
+    ]
+   },
+   {
+    "commit": "https://github.com/apostrophecms/apostrophe/commit/bd727d101de798d574196173f3cbc4f9aaedb3f7",
+    "name": "ontext",
+    "file": "packages/sanitize-html/index.js",
+    "startLine": 655,
+    "endLine": 739,
+    "assigned": true,
+    "preFix": "77223d6c826ccc349beb08365d24e1b25b99274c4d5a129afb31023db7678629",
+    "postFix": [
+     "6368b99fedfaba08b6a1dde3e09f35e3f35e64d1af1daaa78690fc82f0dc65cb"
     ]
    },
    {
@@ -3664,9 +4302,7 @@
    "packages/apostrophe-astro/helpers/server/index.js: changes code outside a named function",
    "packages/apostrophe-astro/lib/aposFetchMiddleware.js: adds a JavaScript file",
    "packages/apostrophe/lib/moog-require.js: is not in the published package, so it may be built into another file",
-   "packages/apostrophe/lib/moog-require.js: changes code outside a named function",
    "packages/apostrophe/lib/moog.js: is not in the published package, so it may be built into another file",
-   "packages/apostrophe/lib/moog.js: changes code outside a named function",
    "packages/apostrophe/modules/@apostrophecms/area/ui/apos/lib/apply-patch.js: is not in the published package, so it may be built into another file",
    "packages/apostrophe/modules/@apostrophecms/area/ui/apos/logic/AposAreaEditor.js: is not in the published package, so it may be built into another file",
    "packages/apostrophe/modules/@apostrophecms/area/ui/apos/logic/AposAreaEditor.js: changes code outside a named function",
@@ -3676,7 +4312,6 @@
    "packages/apostrophe/modules/@apostrophecms/layout-column-widget/index.js: changes code outside a named function",
    "packages/apostrophe/modules/@apostrophecms/notification/ui/apos/lib/notification.js: adds a JavaScript file",
    "packages/apostrophe/modules/@apostrophecms/schema/lib/addFieldTypes.js: is not in the published package, so it may be built into another file",
-   "packages/apostrophe/modules/@apostrophecms/schema/lib/addFieldTypes.js: changes code outside a named function",
    "packages/apostrophe/modules/@apostrophecms/schema/ui/apos/logic/AposArrayEditor.js: is not in the published package, so it may be built into another file",
    "packages/apostrophe/modules/@apostrophecms/schema/ui/apos/logic/AposInputArray.js: is not in the published package, so it may be built into another file",
    "packages/apostrophe/modules/@apostrophecms/schema/ui/apos/logic/AposInputCheckboxes.js: is not in the published package, so it may be built into another file",
@@ -3705,7 +4340,35 @@
    "packages/import-export/lib/methods/export.js: is not in the published package, so it may be built into another file",
    "packages/import-export/lib/methods/import.js: is not in the published package, so it may be built into another file",
    "packages/uploadfs/uploadfs.js: is not in the published package, so it may be built into another file"
-  ]
+  ],
+  "release": {
+   "before": "2.18.1",
+   "fixed": "2.18.2",
+   "functions": [
+    {
+     "name": "sanitizeHtml",
+     "file": "index.js"
+    },
+    {
+     "name": "ontext",
+     "file": "index.js",
+     "assigned": true
+    },
+    {
+     "name": "escapeHtml",
+     "file": "index.js"
+    },
+    {
+     "name": "animatesUrlAttribute",
+     "file": "index.js"
+    },
+    {
+     "name": "localPart",
+     "file": "index.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "express-vue/express-vue",
@@ -3900,9 +4563,22 @@
    "CWE-94"
   ],
   "source": "commit-diff",
-  "functions": [],
+  "functions": [
+   {
+    "commit": "https://github.com/mde/ejs/commit/15ee698583c98dadc456639d6245580d17a24baf",
+    "name": "compile",
+    "file": "lib/ejs.js",
+    "startLine": 569,
+    "endLine": 707,
+    "assigned": true,
+    "preFix": "4bb64db37d040823fd06819458a25dbb7a3143f766eb006044458cf50768fb58",
+    "postFix": [
+     "b085e79329fc55dda0642cd9710109950db9de06744b9c5c4ec2a6fad820e453",
+     "d6f630e77ca4a11e241037ed95cf75233c93df26d48bb3bdce4a5cb1a5075da8"
+    ]
+   }
+  ],
   "incomplete": [
-   "lib/ejs.js: changes code outside a named function",
    "test/ejs.js: changes code outside a named function"
   ]
  },
@@ -4557,9 +5233,7 @@
     ]
    }
   ],
-  "incomplete": [
-   "test/tests.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "sagarkarira/coronavirus-tracker-cli",
@@ -4658,7 +5332,18 @@
   ],
   "incomplete": [
    "lodash.js: is not in the published package, so it may be built into another file"
-  ]
+  ],
+  "release": {
+   "before": "4.5.0",
+   "fixed": "4.18.0",
+   "functions": [
+    {
+     "name": "template",
+     "file": "index.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -4743,7 +5428,27 @@
   "cweIds": [],
   "source": null,
   "functions": [],
-  "error": "No patch link and no LLM: set VF_EXTRACT_LLM_COMMAND for CVEs without patch links"
+  "error": "No patch link and no LLM: set VF_EXTRACT_LLM_COMMAND for CVEs without patch links",
+  "release": {
+   "before": "0.5.0",
+   "fixed": "0.5.1",
+   "functions": [
+    {
+     "name": "cloneSpecificValue",
+     "file": "lib/deep-extend.js"
+    },
+    {
+     "name": "deepCloneArray",
+     "file": "lib/deep-extend.js"
+    },
+    {
+     "name": "exports",
+     "file": "lib/deep-extend.js",
+     "assigned": true
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "iterative/cml",
@@ -4758,7 +5463,18 @@
   ],
   "source": "commit-diff",
   "functions": [],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "10.7.3",
+   "fixed": "10.7.4",
+   "functions": [
+    {
+     "name": "constructor",
+     "file": "dist/ipv6.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "lirantal/dockly",
@@ -4917,13 +5633,14 @@
    },
    {
     "commit": "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2",
-    "name": "template",
+    "name": "lookup",
     "file": "lib/handlebars/runtime.js",
-    "startLine": 49,
-    "endLine": 306,
-    "preFix": "165d944d5abbfd73bc2c93ea97d984b2b8d12f2dd3252235074f9f0dcf08777f",
+    "startLine": 136,
+    "endLine": 144,
+    "assigned": true,
+    "preFix": "ac7e94bf5b03be11f9c80c238fadd93b498a1bb02b08994020145c9ff2c7d504",
     "postFix": [
-     "d6e23c4dcadfa5ecd719a016e71fa661cffcb5e1c59f1a24b9e747045041d728"
+     "dbca900bc165b7d50fc114fb6e7be7a5d0509e623545a0b779eb5bb8ba4a2663"
     ]
    },
    {
@@ -4947,11 +5664,22 @@
     "postFix": [
      "365288913522bac9f3998d54791d35220c96d09215000529d0e8f1c7fa12e60b"
     ]
+   },
+   {
+    "commit": "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2",
+    "name": "cli",
+    "file": "lib/precompiler.js",
+    "startLine": 153,
+    "endLine": 300,
+    "assigned": true,
+    "preFix": "a6ca2da3008987086215d5a9546ea2428adbc5a3f0daca93e5c38b097e874b03",
+    "postFix": [
+     "37abc43caefd6330f336ae4a626b63b0a64e625de21039a9da2a46225b8ec6e8"
+    ]
    }
   ],
   "incomplete": [
    "lib/handlebars/compiler/base.js: changes code outside a named function",
-   "lib/precompiler.js: changes code outside a named function",
    "spec/runtime.js: changes code outside a named function"
   ]
  },
@@ -4980,9 +5708,7 @@
     ]
    }
   ],
-  "incomplete": [
-   "lib/utils.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "sagarkarira/coronavirus-tracker-cli",
@@ -5331,6 +6057,18 @@
     ]
    },
    {
+    "commit": "https://github.com/socketio/socket.io-parser/commit/04d23cecafe1b859fb03e0cbf6ba3b74dff56d14",
+    "name": "add",
+    "file": "index.js",
+    "startLine": 239,
+    "endLine": 266,
+    "assigned": true,
+    "preFix": "3c794a28ad52eb930f059a74d77e1055ff2257bdaf1d70308130f716c6bded8b",
+    "postFix": [
+     "fee5d776c34473ab2385c7e36bdbd91f3902955cadbe14828f61812eaae02cb1"
+    ]
+   },
+   {
     "commit": "https://github.com/socketio/socket.io-parser/commit/fb21e422fc193b34347395a33e0f625bebc09983",
     "name": "_reconstructPacket",
     "file": "binary.js",
@@ -5340,11 +6078,21 @@
     "postFix": [
      "6e7da25cb3d9ed96bd75d000c91ba590ddd74c0b9fe92194353c3a8e52c2cd82"
     ]
+   },
+   {
+    "commit": "https://github.com/socketio/socket.io-parser/commit/fb21e422fc193b34347395a33e0f625bebc09983",
+    "name": "add",
+    "file": "index.js",
+    "startLine": 239,
+    "endLine": 266,
+    "assigned": true,
+    "preFix": "3c794a28ad52eb930f059a74d77e1055ff2257bdaf1d70308130f716c6bded8b",
+    "postFix": [
+     "fee5d776c34473ab2385c7e36bdbd91f3902955cadbe14828f61812eaae02cb1"
+    ]
    }
   ],
-  "incomplete": [
-   "index.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "EvoMap/evolver",
@@ -5383,6 +6131,18 @@
     ]
    },
    {
+    "commit": "https://github.com/nodejs/undici/commit/2be07bf97b3022e0324142d31f99f6e019d815e3",
+    "name": "exports",
+    "file": "lib/interceptor/cache.js",
+    "startLine": 536,
+    "endLine": 652,
+    "assigned": true,
+    "preFix": "ff41842818b967bbb23d58dffebe8128b8805828b0f5466e5395b418a36d717e",
+    "postFix": [
+     "0c00ac462932724565d7a5285fc2ff4c9f318d4955e6b4b27ae8b520c71dbe42"
+    ]
+   },
+   {
     "commit": "https://github.com/nodejs/undici/commit/b61d9432bac7caac51273ad209862e4c0bf935ae",
     "name": "onResponseStart",
     "file": "lib/handler/cache-handler.js",
@@ -5403,11 +6163,21 @@
     "postFix": [
      "c620d47d580649a0500c0b4064406249102c975694d7fcb77060002afbd734fb"
     ]
+   },
+   {
+    "commit": "https://github.com/nodejs/undici/commit/b61d9432bac7caac51273ad209862e4c0bf935ae",
+    "name": "exports",
+    "file": "lib/interceptor/cache.js",
+    "startLine": 488,
+    "endLine": 602,
+    "assigned": true,
+    "preFix": "b8ced69d53f5e3aedd5c64d1676b4167d4f2a38568d57382a2a43c67f9fdb738",
+    "postFix": [
+     "e3e7b32083787e506fa564875a2d0b9776db0a5ba05253b55574d9f5a089cfdf"
+    ]
    }
   ],
-  "incomplete": [
-   "lib/interceptor/cache.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "Zara-1052/GPTPortal",
@@ -5498,6 +6268,16 @@
     "postFix": [
      "166b251ebaa6fa8afcd9d01d478e48a9d949ab47c66ef4a51d7f189c2b9a5744"
     ]
+   },
+   {
+    "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+    "name": "lookup",
+    "file": "lib/adapters/http.js",
+    "startLine": 562,
+    "endLine": 574,
+    "assigned": true,
+    "preFix": "88ad7f8d49681f3b7366818cf2dd014a5273e0391c36b958fcf97000a90814bf",
+    "postFix": []
    },
    {
     "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
@@ -5747,13 +6527,15 @@
   "functions": [
    {
     "commit": "https://github.com/mholt/PapaParse/commit/a50fe19aae08b966de444119333fe4a8b7aa6b2f",
-    "name": "Parser",
+    "name": "parse",
     "file": "papaparse.js",
-    "startLine": 1356,
-    "endLine": 1760,
-    "preFix": "753398eb7645122db7b1d04711685bd5203df6ca71489eb62d7a104f1fddd922",
+    "startLine": 1402,
+    "endLine": 1747,
+    "assigned": true,
+    "preFix": "a9587cfa8580f8602cb67f4c2cffcbf131a21b9fd2fbf0ee0f528257d1acb10b",
     "postFix": [
-     "031c0dd6a175ae8bdf4d497589a48ad90e6113b988c4109ee66493249c801a31"
+     "6be02f62e6e11af1c2adfd0050855ddcdeca3872a2f28cf6fc1d87abd0f0d516",
+     "a2b81be78e300f6da538591b36b7176fe47e3164bb346177a2d76be05f5420d0"
     ]
    }
   ],
@@ -5774,7 +6556,22 @@
   ],
   "source": "commit-diff",
   "functions": [],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "14.0.5",
+   "fixed": "14.0.6",
+   "functions": [
+    {
+     "name": "constructor",
+     "file": "dist/commonjs/ignore.js"
+    },
+    {
+     "name": "constructor",
+     "file": "dist/esm/ignore.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "express-vue/express-vue",
@@ -5852,10 +6649,21 @@
   "installedVersion": "0.3.0",
   "cweIds": [],
   "source": "commit-diff",
-  "functions": [],
-  "incomplete": [
-   "lib/HeaderParser.js: changes code outside a named function"
-  ]
+  "functions": [
+   {
+    "commit": "https://github.com/mscdex/dicer/commit/b7fca2e93e8e9d4439d8acc5c02f5e54a0112dac",
+    "name": "_parseHeader",
+    "file": "lib/HeaderParser.js",
+    "startLine": 71,
+    "endLine": 108,
+    "assigned": true,
+    "preFix": "266a6ab198d38638b109fd00e87fe7bb5b7d0fc5f1d523667886004484bb0aed",
+    "postFix": [
+     "190fa3b11b053665051fd33ce2cd60462722a7772a87051143333b878f1f61d4"
+    ]
+   }
+  ],
+  "incomplete": []
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -5869,10 +6677,21 @@
    "CWE-125"
   ],
   "source": "commit-diff",
-  "functions": [],
-  "incomplete": [
-   "stringstream.js: changes code outside a named function"
-  ]
+  "functions": [
+   {
+    "commit": "https://github.com/mhart/StringStream/commit/afbc7442220358419e330618e47f3a65fc265b1b",
+    "name": "write",
+    "file": "stringstream.js",
+    "startLine": 23,
+    "endLine": 37,
+    "assigned": true,
+    "preFix": "c11883b70b8d5c1a59965a07ca20cd164b0830263124739d5d8bdd21a5346798",
+    "postFix": [
+     "7945363c9d08b2e35ab0a4c31181f409ea84fa62ca7ae4b2dd3308bb64a3f8bd"
+    ]
+   }
+  ],
+  "incomplete": []
  },
  {
   "app": "contentful/the-example-app.nodejs",
@@ -5896,6 +6715,18 @@
     "preFix": "e8d61d5b96264e63045cfa2e07ccf3426651f33b8196441ef9e21c9ad5cfbf1a",
     "postFix": [
      "3b30b480d7424dc0a694daf60b13f1bc9794de823fc632b7d075484af72ffa88"
+    ]
+   },
+   {
+    "commit": "https://github.com/pugjs/pug/commit/32acfe8f197dc44c54e8af32c7d7b19aa9d350fb",
+    "name": "compile",
+    "file": "packages/pug-code-gen/index.js",
+    "startLine": 109,
+    "endLine": 178,
+    "assigned": true,
+    "preFix": "b55e6e07a86eb86ebdabe43223eb386281eadf905533ee10b615cc46ae53f1e0",
+    "postFix": [
+     "b55e6e07a86eb86ebdabe43223eb386281eadf905533ee10b615cc46ae53f1e0"
     ]
    }
   ],
@@ -5925,11 +6756,33 @@
     "postFix": [
      "f0e627f071279c038befa708881cdf28c059bc351137bafb3d9ec0898ffdeb12"
     ]
+   },
+   {
+    "commit": "https://github.com/follow-redirects/follow-redirects/commit/844c4d302ac963d29bdb5dc1754ec7df3d70d7f9",
+    "name": "_sanitizeOptions",
+    "file": "index.js",
+    "startLine": 288,
+    "endLine": 316,
+    "assigned": true,
+    "preFix": "aa1936f8d61302e94771d0cad85705204a2adc1c6153d00478f490f0345cd2b9",
+    "postFix": [
+     "14e359d2f055f691937a1133601683c1c45fd4040a63ac51d43a8f2d38a10dc2"
+    ]
+   },
+   {
+    "commit": "https://github.com/follow-redirects/follow-redirects/commit/844c4d302ac963d29bdb5dc1754ec7df3d70d7f9",
+    "name": "_processResponse",
+    "file": "index.js",
+    "startLine": 385,
+    "endLine": 495,
+    "assigned": true,
+    "preFix": "c8e3ee6b8483510f1b59fc076e1059266738a0f979699d7055e82176c75df280",
+    "postFix": [
+     "c8980a6727b4ad2b74d9c1da3c8419a9e6f7522e2beeefcf7f78c236504d0b7f"
+    ]
    }
   ],
-  "incomplete": [
-   "index.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "therealarthur/myrlin-workbook",
@@ -5958,13 +6811,19 @@
    },
    {
     "commit": "https://github.com/xmldom/xmldom/commit/cba1321218b069182695813fa7565653708e172e",
-    "name": "serializeToString",
+    "name": "enter",
     "file": "lib/dom.js",
-    "startLine": 3046,
-    "endLine": 3319,
-    "preFix": "f281430705abe0fc951b6b9942c874c3650e1a867ad8506f8ff47f7bf70ae814",
+    "startLine": 3060,
+    "endLine": 3310,
+    "assigned": true,
+    "preFix": "bc032f5827165d56e0da8d24d88f8e6874e5ec534af0128bf9bb4e8852a98ce7",
     "postFix": [
-     "fd354ccf94a792f961bbd47127f34bacbfc02df3b5337f652448ddae0620440c"
+     "12297d22fd3105e7f24d11a300d40ea597141f8f10439d51b5e111d33c69cc18",
+     "62dbfd1fd71869a4398db4a92a023a0939b22c181cfe2188d2587ae0962e37c6",
+     "66302ead4f2efae560dd9f83af4aeb2ec984f73383b2cb88890845106c7ec59c",
+     "70db6fd1c17e52e5437495d25e5167550662294603ff2bde4385612d13c15084",
+     "a10eba3b93eef38bff99f24d3ed62bb2d0b3327a84664e4e74e7cfbff491ed2e",
+     "b4c77a4b9f3d8f82fc460c08471a414d44e0a86754b2bf4b45e8983579dfb485"
     ]
    },
    {
@@ -5980,13 +6839,19 @@
    },
    {
     "commit": "https://github.com/xmldom/xmldom/commit/d8212e632507eaf1d9f609657dd4c56abeb12d44",
-    "name": "serializeToString",
+    "name": "enter",
     "file": "lib/dom.js",
-    "startLine": 1745,
-    "endLine": 1970,
-    "preFix": "23e022d4b117a5b01ea740c3341299e528fa8ad3106bc8ead1b8a1fb34da74df",
+    "startLine": 1750,
+    "endLine": 1963,
+    "assigned": true,
+    "preFix": "4cd528213f80c7b58069eb40f463a2ffca02f25f59e3e6a3c3c902981fe2622c",
     "postFix": [
-     "d5294967dd66c5b82e79c9d9027e3d7fb046df2376b2ea00601b2f39abc844e1"
+     "12297d22fd3105e7f24d11a300d40ea597141f8f10439d51b5e111d33c69cc18",
+     "45e801a9ed933c0fdc807b052bc9edf8cf3afe59775c61e456f1293a22529d56",
+     "62dbfd1fd71869a4398db4a92a023a0939b22c181cfe2188d2587ae0962e37c6",
+     "66302ead4f2efae560dd9f83af4aeb2ec984f73383b2cb88890845106c7ec59c",
+     "9c540bc38857e6aa2de2b3548423bf9c753e298f5558b6d17de539ef40a1c879",
+     "a10eba3b93eef38bff99f24d3ed62bb2d0b3327a84664e4e74e7cfbff491ed2e"
     ]
    }
   ],
@@ -6068,10 +6933,21 @@
    "CWE-79"
   ],
   "source": "commit-diff",
-  "functions": [],
-  "incomplete": [
-   "src/manipulation.js: changes code outside a named function"
-  ]
+  "functions": [
+   {
+    "commit": "https://github.com/jquery/jquery/commit/1d61fd9407e6fbe82fe55cb0b938307aa0791f77",
+    "name": "htmlPrefilter",
+    "file": "src/manipulation.js",
+    "startLine": 238,
+    "endLine": 240,
+    "assigned": true,
+    "preFix": "967883a35277c7700e73bd8054775c0d549590871c0e9f545f14deb9ab85deb9",
+    "postFix": [
+     "64b93ca0127428b296933be504db3f78caf6ac4e069906505626a24c3043d953"
+    ]
+   }
+  ],
+  "incomplete": []
  },
  {
   "app": "iterative/cml",
@@ -6110,7 +6986,22 @@
     ]
    }
   ],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "7.26.9",
+   "fixed": "7.26.10",
+   "functions": [
+    {
+     "name": "_wrapRegExp",
+     "file": "helpers/esm/wrapRegExp.js"
+    },
+    {
+     "name": "_wrapRegExp",
+     "file": "helpers/wrapRegExp.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "transitive-bullshit/create-react-library",
@@ -6141,30 +7032,76 @@
   "functions": [
    {
     "commit": "https://github.com/xmldom/xmldom/commit/4664386e4f4d99d17b416a151dbe8323e245284b",
-    "name": "serializeToString",
+    "name": "createEntityReference",
     "file": "lib/dom.js",
-    "startLine": 3066,
-    "endLine": 3355,
-    "preFix": "828294af6796a2363cf0ef36e3bea08cda9c0e14a9f5febc8d28f4e940dc5ae0",
+    "startLine": 2470,
+    "endLine": 2483,
+    "assigned": true,
+    "preFix": "59627724cc93d8863f9c4a0b6baec186ec4e4410dfde25ba9def21fe2974f731",
     "postFix": [
-     "ecaa3b465fbe3eaf6b9c25a8e19d1a97385c8caf21014a0bd6453b87bcb58231"
+     "115134bf3b276aff39d787dea3af7188545f9ee4628feaed7b5ba9895fe7a495"
+    ]
+   },
+   {
+    "commit": "https://github.com/xmldom/xmldom/commit/4664386e4f4d99d17b416a151dbe8323e245284b",
+    "name": "enter",
+    "file": "lib/dom.js",
+    "startLine": 3080,
+    "endLine": 3346,
+    "assigned": true,
+    "preFix": "425974047a828068aca11ea77414282a82b72e8e3dbd2c590158934ed6f591cd",
+    "postFix": [
+     "12297d22fd3105e7f24d11a300d40ea597141f8f10439d51b5e111d33c69cc18",
+     "16f2dc560de269a506c0f402743c810a908cfc483a15692d7708f805f2c6ea92",
+     "62dbfd1fd71869a4398db4a92a023a0939b22c181cfe2188d2587ae0962e37c6",
+     "66302ead4f2efae560dd9f83af4aeb2ec984f73383b2cb88890845106c7ec59c",
+     "70db6fd1c17e52e5437495d25e5167550662294603ff2bde4385612d13c15084",
+     "a10eba3b93eef38bff99f24d3ed62bb2d0b3327a84664e4e74e7cfbff491ed2e"
     ]
    },
    {
     "commit": "https://github.com/xmldom/xmldom/commit/6c3fb5ffeafe7901ec928ce9010988dd716c94a0",
-    "name": "serializeToString",
+    "name": "createAttribute",
     "file": "lib/dom.js",
-    "startLine": 1757,
-    "endLine": 1996,
-    "preFix": "af7ef563e29a75f260ca2e53feccf5db91200520ea7261a65ade73972ef0b2ba",
+    "startLine": 1372,
+    "endLine": 1380,
+    "assigned": true,
+    "preFix": "afbae8cb23d1ab3ce1c42376f61a0f544fb931e0df43781e85d60d560d2fd01c",
     "postFix": [
-     "a5d7f48eaaface35979265e839a738802d9fa6f7ec949756849d905ad625a08b"
+     "afbae8cb23d1ab3ce1c42376f61a0f544fb931e0df43781e85d60d560d2fd01c"
+    ]
+   },
+   {
+    "commit": "https://github.com/xmldom/xmldom/commit/6c3fb5ffeafe7901ec928ce9010988dd716c94a0",
+    "name": "createEntityReference",
+    "file": "lib/dom.js",
+    "startLine": 1381,
+    "endLine": 1386,
+    "assigned": true,
+    "preFix": "c8226737ef67b8880aca501ef6baf04ef3c0dc1a8b0a10f42ad705888592c2fc",
+    "postFix": [
+     "56918a720cccbab11d9ec399a2178d6e993cef6c91ace8b94263db6d3e58dbc8"
+    ]
+   },
+   {
+    "commit": "https://github.com/xmldom/xmldom/commit/6c3fb5ffeafe7901ec928ce9010988dd716c94a0",
+    "name": "enter",
+    "file": "lib/dom.js",
+    "startLine": 1762,
+    "endLine": 1989,
+    "assigned": true,
+    "preFix": "68810646da2b2235863b27fc99def345c0bc86052e3b8a7807cb181998989474",
+    "postFix": [
+     "12297d22fd3105e7f24d11a300d40ea597141f8f10439d51b5e111d33c69cc18",
+     "62dbfd1fd71869a4398db4a92a023a0939b22c181cfe2188d2587ae0962e37c6",
+     "66302ead4f2efae560dd9f83af4aeb2ec984f73383b2cb88890845106c7ec59c",
+     "9c540bc38857e6aa2de2b3548423bf9c753e298f5558b6d17de539ef40a1c879",
+     "a10eba3b93eef38bff99f24d3ed62bb2d0b3327a84664e4e74e7cfbff491ed2e",
+     "d81f1e35b407776a02de0012c81361750789639f1ba0caa5fca322c8d0898fbf"
     ]
    }
   ],
-  "incomplete": [
-   "lib/dom.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "plankanban/planka",
@@ -6223,6 +7160,18 @@
   "functions": [
    {
     "commit": "https://github.com/follow-redirects/follow-redirects/commit/62e546a99c07c3ee5e4e0718c84a6ca127c5c445",
+    "name": "_processResponse",
+    "file": "index.js",
+    "startLine": 322,
+    "endLine": 430,
+    "assigned": true,
+    "preFix": "f7ecfefa26cb3177df0127cd4b21ace454d4cb631351f23bee4ca8d8c3b63790",
+    "postFix": [
+     "90809f28ab9cea037bd11b2e5ef2fe414ecdb89a71107b396d99dc8d547280a9"
+    ]
+   },
+   {
+    "commit": "https://github.com/follow-redirects/follow-redirects/commit/62e546a99c07c3ee5e4e0718c84a6ca127c5c445",
     "name": "isSubdomainOf",
     "file": "index.js",
     "startLine": 562,
@@ -6231,9 +7180,7 @@
     "postFix": []
    }
   ],
-  "incomplete": [
-   "index.js: changes code outside a named function"
-  ]
+  "incomplete": []
  },
  {
   "app": "plankanban/planka",
@@ -6406,10 +7353,22 @@
   "installedVersion": "0.5.13",
   "cweIds": [],
   "source": "commit-diff",
-  "functions": [],
+  "functions": [
+   {
+    "commit": "https://github.com/moment/moment-timezone/commit/7915ac567ab19700e44ad6b5d8ef0b85e48a9e75",
+    "name": "exports",
+    "file": "tasks/data-download.js",
+    "startLine": 6,
+    "endLine": 33,
+    "assigned": true,
+    "preFix": "70e78879fbeea14db8a8538a6784f8492b815d474f2cae61d7d194c3e9f211e6",
+    "postFix": [
+     "e676f40d9b31a116e4eae8dcf5aa6d4f606178476451590d6855a78c9e8a1616"
+    ]
+   }
+  ],
   "incomplete": [
-   "tasks/data-download.js: is not in the published package, so it may be built into another file",
-   "tasks/data-download.js: changes code outside a named function"
+   "tasks/data-download.js: is not in the published package, so it may be built into another file"
   ]
  },
  {
@@ -6542,7 +7501,34 @@
   ],
   "incomplete": [
    "lib/loader.js: is not in the published package, so it may be built into another file"
-  ]
+  ],
+  "release": {
+   "before": "3.14.2",
+   "fixed": "3.15.0",
+   "functions": [
+    {
+     "name": "r",
+     "file": "dist/js-yaml.js"
+    },
+    {
+     "name": "State",
+     "file": "dist/js-yaml.js"
+    },
+    {
+     "name": "mergeMappings",
+     "file": "dist/js-yaml.js"
+    },
+    {
+     "name": "State",
+     "file": "lib/js-yaml/loader.js"
+    },
+    {
+     "name": "mergeMappings",
+     "file": "lib/js-yaml/loader.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -6944,7 +7930,8 @@
     "endLine": 83,
     "preFix": "3f4d839193568ab4ef473289ffca1a1f2d32d62ffaf144a072152edab128948f",
     "postFix": [
-     "29049b8a565d5b76661d1a20b8d25cec287072b50d4102441059f37fb6880013"
+     "29049b8a565d5b76661d1a20b8d25cec287072b50d4102441059f37fb6880013",
+     "2c7f5360eec93017033b4ca0b171f2530344e357231c491c3e641e19fa64fd82"
     ]
    },
    {
@@ -6955,7 +7942,8 @@
     "endLine": 83,
     "preFix": "3f4d839193568ab4ef473289ffca1a1f2d32d62ffaf144a072152edab128948f",
     "postFix": [
-     "29049b8a565d5b76661d1a20b8d25cec287072b50d4102441059f37fb6880013"
+     "29049b8a565d5b76661d1a20b8d25cec287072b50d4102441059f37fb6880013",
+     "d5974d7e89cd6fb9567a332c4513e5aba82ef5fd6756ca264b7e7a854514dbd2"
     ]
    }
   ],
@@ -7171,6 +8159,18 @@
   "source": "commit-diff",
   "functions": [
    {
+    "commit": "https://github.com/npm/node-tar/commit/7ecef07da6a9e72cc0c4d0c9c6a8e85b6b52395d",
+    "name": "_startEntry",
+    "file": "lib/parse.js",
+    "startLine": 140,
+    "endLine": 285,
+    "assigned": true,
+    "preFix": "c119d915fec0abadb0b71ae67d9671a78981a4007dfad0fc5ea44b54492ac7ba",
+    "postFix": [
+     "442c10192c21a4aa7b86942d37e051831f618a5857fb1ab595b39b47cec99539"
+    ]
+   },
+   {
     "commit": "https://github.com/npm/node-tar/commit/b0c58433c22f5e7fe8b1c76373f27e3f81dcd4c8",
     "name": "[CHECKFS]",
     "file": "lib/unpack.js",
@@ -7196,7 +8196,6 @@
    }
   ],
   "incomplete": [
-   "lib/parse.js: changes code outside a named function",
    "package.json: changes dependencies, entry points or install scripts",
    "lib/unpack.js: is not in the published package, so it may be built into another file",
    "lib/unpack.js: changes code outside a named function"
@@ -7289,10 +8288,21 @@
    "CWE-476"
   ],
   "source": "commit-diff",
-  "functions": [],
-  "incomplete": [
-   "lib/tls.js: changes code outside a named function"
-  ]
+  "functions": [
+   {
+    "commit": "https://github.com/digitalbazaar/forge/commit/2cfaeb516cb3d4aff1c0569d39394df41c5cb17c",
+    "name": "handleHandshake",
+    "file": "lib/tls.js",
+    "startLine": 2001,
+    "endLine": 2070,
+    "assigned": true,
+    "preFix": "fce359d05664e0f72e2a7b07e0ec4e992771538d3ffa606686b7b058273f9263",
+    "postFix": [
+     "f9d75f5463896292f2bbe95903e5a8d8d1835cd5931d762158883c279ab03f4e"
+    ]
+   }
+  ],
+  "incomplete": []
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -7309,13 +8319,14 @@
   "functions": [
    {
     "commit": "https://github.com/mjwwit/node-XMLHttpRequest/commit/bf53329b61ca6afc5d28f6b8d2dc2e3ca740a9b2",
-    "name": "XMLHttpRequest",
+    "name": "send",
     "file": "lib/XMLHttpRequest.js",
-    "startLine": 37,
-    "endLine": 667,
-    "preFix": "d7653f28f244b5972172c218a948fe7a59e2641b457edc1eaa43299e06b1ccc9",
+    "startLine": 284,
+    "endLine": 555,
+    "assigned": true,
+    "preFix": "bd22d03322525616083e742c7c2117ec4a0215752624a31d550f7defedd22d5f",
     "postFix": [
-     "680b68bee3854d3c6045a7a89f54345e415980da9c826fe1022d53811a9c4b9a"
+     "6bdeb7ef473e6fc43e6884f49178491850716adc13a932897d604a4b87f08e87"
     ]
    },
    {
@@ -7423,6 +8434,16 @@
     "postFix": [
      "166b251ebaa6fa8afcd9d01d478e48a9d949ab47c66ef4a51d7f189c2b9a5744"
     ]
+   },
+   {
+    "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
+    "name": "lookup",
+    "file": "lib/adapters/http.js",
+    "startLine": 562,
+    "endLine": 574,
+    "assigned": true,
+    "preFix": "88ad7f8d49681f3b7366818cf2dd014a5273e0391c36b958fcf97000a90814bf",
+    "postFix": []
    },
    {
     "commit": "https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a",
@@ -7617,6 +8638,18 @@
     "postFix": [
      "3b30b480d7424dc0a694daf60b13f1bc9794de823fc632b7d075484af72ffa88"
     ]
+   },
+   {
+    "commit": "https://github.com/pugjs/pug/commit/32acfe8f197dc44c54e8af32c7d7b19aa9d350fb",
+    "name": "compile",
+    "file": "packages/pug-code-gen/index.js",
+    "startLine": 109,
+    "endLine": 178,
+    "assigned": true,
+    "preFix": "b55e6e07a86eb86ebdabe43223eb386281eadf905533ee10b615cc46ae53f1e0",
+    "postFix": [
+     "b55e6e07a86eb86ebdabe43223eb386281eadf905533ee10b615cc46ae53f1e0"
+    ]
    }
   ],
   "incomplete": [
@@ -7638,13 +8671,14 @@
   "functions": [
    {
     "commit": "https://github.com/adaltas/node-csv/commit/eb4d1484589c976dcb977db8dd0b90e015a6f66e",
-    "name": "transform",
+    "name": "__onRecord",
     "file": "packages/csv-parse/lib/api/index.js",
-    "startLine": 29,
-    "endLine": 961,
-    "preFix": "e16ea4227b1455ecb0a8f2fd1dc45e848be2fc1392d51852d86be2e22cbabdfb",
+    "startLine": 506,
+    "endLine": 665,
+    "assigned": true,
+    "preFix": "cb86dc8cf28eba001737f472ff13486c673e2f21965fb43d9aeb7dd2bc5e809c",
     "postFix": [
-     "77fa9c4a0583b2c2e71d9fdf3f7dbc5c11ab62084851e5c6ad63a355fc3d42ac"
+     "9e434ed70737e4c22ef43e7cc7fd73f2cc987ada3d29e3097edec35fd45ef906"
     ]
    }
   ],
@@ -7762,7 +8796,22 @@
     ]
    }
   ],
-  "incomplete": []
+  "incomplete": [],
+  "release": {
+   "before": "2.1.3",
+   "fixed": "2.1.4",
+   "functions": [
+    {
+     "name": "onsymlink",
+     "file": "index.js"
+    },
+    {
+     "name": "onlink",
+     "file": "index.js"
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "YouTransfer/YouTransfer",
@@ -7781,6 +8830,18 @@
   "functions": [
    {
     "commit": "https://github.com/isaacs/node-tar/commit/52b09e309bcae0c741a7eb79a17ef36e7828b946",
+    "name": "exports",
+    "file": "lib/strip-absolute-path.js",
+    "startLine": 5,
+    "endLine": 14,
+    "assigned": true,
+    "preFix": "a6f285083f602523141d96372f5e93f92f3328a26a3d10a2fc2b533720cb7dc2",
+    "postFix": [
+     "9bdd02736e2b3a3a19a940e100abb2d40e862e746b7b062656ec573af9721e66"
+    ]
+   },
+   {
+    "commit": "https://github.com/isaacs/node-tar/commit/52b09e309bcae0c741a7eb79a17ef36e7828b946",
     "name": "[CHECKPATH]",
     "file": "lib/unpack.js",
     "startLine": 221,
@@ -7792,6 +8853,18 @@
    },
    {
     "commit": "https://github.com/isaacs/node-tar/commit/82eac952f7c10765969ed464e549375854b26edc",
+    "name": "exports",
+    "file": "lib/strip-absolute-path.js",
+    "startLine": 5,
+    "endLine": 14,
+    "assigned": true,
+    "preFix": "a6f285083f602523141d96372f5e93f92f3328a26a3d10a2fc2b533720cb7dc2",
+    "postFix": [
+     "9bdd02736e2b3a3a19a940e100abb2d40e862e746b7b062656ec573af9721e66"
+    ]
+   },
+   {
+    "commit": "https://github.com/isaacs/node-tar/commit/82eac952f7c10765969ed464e549375854b26edc",
     "name": "[CHECKPATH]",
     "file": "lib/unpack.js",
     "startLine": 231,
@@ -7799,6 +8872,18 @@
     "preFix": "39b447502f64fa103339211b42bae5d55dbdaee0513f1c4370da9ec0f287c8bf",
     "postFix": [
      "6df9e3893fd92f129f605cc06f03d3088f2aed6c938f6324001cd0c11b6b8534"
+    ]
+   },
+   {
+    "commit": "https://github.com/isaacs/node-tar/commit/875a37e3ec031186fc6599f6807341f56c584598",
+    "name": "exports",
+    "file": "lib/strip-absolute-path.js",
+    "startLine": 5,
+    "endLine": 14,
+    "assigned": true,
+    "preFix": "a6f285083f602523141d96372f5e93f92f3328a26a3d10a2fc2b533720cb7dc2",
+    "postFix": [
+     "9bdd02736e2b3a3a19a940e100abb2d40e862e746b7b062656ec573af9721e66"
     ]
    },
    {
@@ -7815,7 +8900,6 @@
   ],
   "incomplete": [
    "lib/strip-absolute-path.js: is not in the published package, so it may be built into another file",
-   "lib/strip-absolute-path.js: changes code outside a named function",
    "lib/unpack.js: is not in the published package, so it may be built into another file"
   ]
  },
@@ -7833,6 +8917,18 @@
   ],
   "source": "commit-diff",
   "functions": [
+   {
+    "commit": "https://github.com/protobufjs/protobuf.js/commit/3dd064e3e7ed0fad6e134947d0cd0287ac58ddbd",
+    "name": "fromObject",
+    "file": "src/wrappers.js",
+    "startLine": 42,
+    "endLine": 66,
+    "assigned": true,
+    "preFix": "7057e865e703074f5e68146c5e1ee889a048d62e316a726afac86101fb729886",
+    "postFix": [
+     "c5684cbaf6d699ef107fcd47f345c3fe8b38ffd9f744cea89c7333b5fdcaffde"
+    ]
+   },
    {
     "commit": "https://github.com/protobufjs/protobuf.js/commit/d3db676fd732cf8db976174576280f26614fbc79",
     "name": "decode",
@@ -7910,12 +9006,73 @@
     "postFix": [
      "cc7244c03d66e3fa9883d7fdf1a7d8b65c4348160cf5907537fa44ac464e48f8"
     ]
+   },
+   {
+    "commit": "https://github.com/protobufjs/protobuf.js/commit/d3db676fd732cf8db976174576280f26614fbc79",
+    "name": "fromObject",
+    "file": "src/wrappers.js",
+    "startLine": 42,
+    "endLine": 66,
+    "assigned": true,
+    "preFix": "575e74b90d2583d272343942239e34ef3acfffab7dbcd815c53df3c3d832d5ab",
+    "postFix": [
+     "8a83e5e72c5965f51404cc9a627c14503cac4f0a290d061e94123bd24e9a486b"
+    ]
    }
   ],
   "incomplete": [
-   "src/wrappers.js: changes code outside a named function",
    "bench/data/static_pbjs.js: is not in the published package, so it may be built into another file"
-  ]
+  ],
+  "release": {
+   "before": "7.6.5",
+   "fixed": "7.6.6",
+   "functions": [
+    {
+     "name": "decoder",
+     "file": "dist/light/protobuf.js"
+    },
+    {
+     "name": "read_uint32",
+     "file": "dist/light/protobuf.js"
+    },
+    {
+     "name": "fromObject",
+     "file": "dist/light/protobuf.js",
+     "assigned": true
+    },
+    {
+     "name": "read_uint32",
+     "file": "dist/minimal/protobuf.js"
+    },
+    {
+     "name": "decoder",
+     "file": "dist/protobuf.js"
+    },
+    {
+     "name": "read_uint32",
+     "file": "dist/protobuf.js"
+    },
+    {
+     "name": "fromObject",
+     "file": "dist/protobuf.js",
+     "assigned": true
+    },
+    {
+     "name": "decoder",
+     "file": "src/decoder.js"
+    },
+    {
+     "name": "read_uint32",
+     "file": "src/reader.js"
+    },
+    {
+     "name": "fromObject",
+     "file": "src/wrappers.js",
+     "assigned": true
+    }
+   ],
+   "incomplete": []
+  }
  },
  {
   "app": "waylaidwanderer/node-chatgpt-api",
@@ -8072,6 +9229,7 @@
     "endLine": 3073,
     "preFix": "6c8a25fafe89377ce686a42a9f43f6b5d156ec09b4914cbde7776733147b1e38",
     "postFix": [
+     "94de6ab77a54c4fe5eac85ef19e3b49f72415a06c64a2763e164e964fc024039",
      "ec1a322e7d0c9f85a88eba64abc069d3ec72dd8ff1ca6847016c3cf3fd8dea63"
     ]
    }

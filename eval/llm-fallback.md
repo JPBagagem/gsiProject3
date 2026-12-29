@@ -2,7 +2,7 @@
 
 `vf-extract` asks a model for the vulnerable function when a CVE has no patch link. This evaluation runs that fallback with a real model on 33 CVEs whose changed functions are already known from the fix.
 
-**Result:** the model read the descriptions well, but the fallback seldom leads to a decision. 87 of 99 answers were right, and only 40 of 99 named a function that the fix changes. With these answers, `ctpr check` is `inconclusive` for 41 of 45 findings.
+**Result:** the model read the descriptions well, but the fallback seldom leads to a decision. 87 of 99 answers were right, and only 37 of 99 named a function that the fix changes. With these answers, `ctpr check` is `inconclusive` for 41 of 45 findings.
 
 ## Method
 
@@ -43,7 +43,7 @@
 | CVE-2023-26136 | tough-cookie | none | none | 3 empty, correct | 0/3 |
 | CVE-2023-28155 | request | none | none | 3 empty, correct | 0/3 |
 | CVE-2024-29041 | express | location, redirect | location, redirect | 3 correct | 3/3 |
-| CVE-2024-43796 | express | redirect | redirect | 3 correct | 3/3 |
+| CVE-2024-43796 | express | redirect | redirect | 3 correct | 0/3 |
 | CVE-2024-43799 | send | redirect | redirect | 3 correct | 3/3 |
 | CVE-2024-43800 | serve-static | redirect | redirect | 3 correct | 3/3 |
 | CVE-2024-45296 | path-to-regexp | none | none | 3 empty, correct | 0/3 |
@@ -82,13 +82,13 @@ The earlier test used a fake model that always printed `["template"]`. Two probl
 - **The public name is not the changed function.** The description of CVE-2025-13465 names `_.unset` and `_.omit`, but the fix changes `baseUnset`.
 - **There is no file.** A name alone must be unique in the whole package. `template` exists several times in lodash, so the result is `inconclusive`.
 
-`ctpr check` was run on the 45 findings of these CVEs, with the functions from the commit diff and then with the first answer of the model:
+`ctpr check` was run on the 45 findings of these CVEs, with the functions from the fix and then with the first answer of the model:
 
-| Status with the commit diff | Findings | Status with the model |
+| Status with the fix | Findings | Status with the model |
 | --- | --- | --- |
-| `reachable` | 17 | 17 `inconclusive` |
-| `unreachable` | 10 | 3 `unreachable`, 7 `inconclusive` |
-| `inconclusive` | 18 | 1 `unreachable`, 17 `inconclusive` |
+| `reachable` | 20 | 20 `inconclusive` |
+| `unreachable` | 11 | 3 `unreachable`, 8 `inconclusive` |
+| `inconclusive` | 14 | 1 `unreachable`, 13 `inconclusive` |
 
 `inconclusive` is the safe outcome, because such a CVE is never deferred automatically. The four `unreachable` results are not safe: three of them are wrong. [The precision evaluation](precision.md) lists the ones for `send` and `serve-static`, which are also wrong with the commit diff. The third is CVE-2024-29041 in `express`, which is `inconclusive` with the commit diff, because the fix also changes code outside any function. The answer of the model cannot show that. The missing paths are an error in the call graph, not in the answer of the model.
 

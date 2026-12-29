@@ -6,7 +6,6 @@ commit is confirmed when a function has the code from before the commit in the f
 
 import io
 import json
-import re
 import subprocess
 import sys
 import tarfile
@@ -18,19 +17,9 @@ from pathlib import Path
 
 from precision import share
 from vf_extract.changed_fns import fingerprint, function_nodes
+from vf_extract.release import release_pair
 
 EVAL = Path(__file__).resolve().parent
-
-
-def number(version: str) -> tuple[int, ...]:
-    return tuple(map(int, re.match(r"(\d+)\.(\d+)\.(\d+)", version).groups()))
-
-
-@cache
-def releases(package: str) -> list[str]:
-    output = subprocess.run(["npm", "view", package, "versions", "--json"], capture_output=True, text=True, check=True).stdout
-    versions = json.loads(output)
-    return sorted((v for v in ([versions] if isinstance(versions, str) else versions) if re.fullmatch(r"\d+\.\d+\.\d+", v)), key=number)
 
 
 @cache
@@ -50,16 +39,6 @@ def code(package: str, version: str) -> dict[tuple[str, str], frozenset[str]]:
     return {key: frozenset(hashes) for key, hashes in found.items()}
 
 
-def pair(package: str, installed: str, fixes: list[str]) -> tuple[str, str] | None:
-    """The first fixed release above the installed one, and the release just before it."""
-    published = releases(package)
-    later = [v for v in fixes if re.fullmatch(r"\d+\.\d+\.\d+", v) and v in published and number(v) > number(installed)]
-    if not later:
-        return None
-    fixed = min(later, key=number)
-    return max((v for v in published if number(v) < number(fixed)), key=number), fixed
-
-
 def changed(before: dict, after: dict) -> set[tuple[str, str]]:
     """The functions of the release before the fix that are different or gone in the fixed one."""
     return {key for key, hashes in before.items() if hashes != after.get(key)}
@@ -69,9 +48,13 @@ def grade(finding: dict, fixes: list[str]) -> dict:
     package = finding["package"]
     functions = [f for f in finding.get("functions") or [] if f.get("file")]
     row = {"id": finding["id"], "package": package, "installed": finding["installedVersion"], "functions": len(functions)}
+    if release := finding.get("release"):
+        installed = code(package, finding["installedVersion"])
+        row["release_usable"] = bool(release["functions"]) and not release["incomplete"] and all(
+            (f["file"], f["name"]) in installed for f in release["functions"])
     if not functions:
         return {**row, "result": "extraction-failed" if "error" in finding else "nothing-extracted"}
-    if not (versions := pair(package, finding["installedVersion"], fixes)):
+    if not (versions := release_pair(EVAL, package, finding["installedVersion"], fixes)):
         return {**row, "result": "no-fixed-release"}
     before, after = (code(package, version) for version in versions)
     installed = code(package, finding["installedVersion"])
@@ -144,6 +127,8 @@ def report(findings: list[tuple[dict, list[str]]]) -> None:
         ("Findings with at least one extracted function", len(extracted), len(rows)),
         ("Compared findings whose fix is confirmed by the releases", results["confirmed"], len(compared)),
         ("Usable findings: every function is in the installed release, and nothing is `incomplete`", len(usable), len(rows)),
+        ("Usable findings, also with the functions that the fixed release changes",
+         sum(bool(r.get("usable") or r.get("release_usable")) for r in rows), len(rows)),
         ("Usable findings whose fix is confirmed by the releases",
          sum(r["result"] == "confirmed" for r in usable), len(usable)),
         ("Fixed releases that change 1 to 5 functions: all of them extracted",

@@ -41,7 +41,7 @@ def version_key(version: str) -> tuple:
 
 @cache
 def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | None:
-    """Download the JavaScript files that the package published for a version, without installing it."""
+    """Download the files that the package published for a version, without installing it."""
     try:
         version_key(version)  # npm would also accept a URL or a folder here.
         with tempfile.TemporaryDirectory(prefix="ctpr-release-") as directory:
@@ -56,7 +56,7 @@ def release_files(app: Path, package: str, version: str) -> dict[str, bytes] | N
                 return {
                     # npm ignores the name of the top folder.
                     member.name.partition("/")[2]: tar.extractfile(member).read()
-                    for member in tar if member.isfile() and member.name.endswith((".js", ".cjs", ".mjs"))
+                    for member in tar if member.isfile()
                 }
     except (OSError, subprocess.SubprocessError, tarfile.TarError, ValueError) as error:
         print(f"Cannot read the published {package}@{version}: {error}", file=sys.stderr)

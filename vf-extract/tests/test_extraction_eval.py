@@ -18,7 +18,7 @@ def finding(before="old", after=("new",), **extra):
 class ExtractionTest(unittest.TestCase):
     def grade(self, item, vulnerable, fixed):
         releases = {"1.0.0": vulnerable, "1.0.1": vulnerable, "1.1.0": fixed}
-        with patch.object(extraction, "releases", return_value=["1.0.0", "1.0.1", "1.1.0", "2.0.0"]), \
+        with patch("vf_extract.release.releases", return_value=["1.0.0", "1.0.1", "1.1.0", "2.0.0"]), \
                 patch.object(extraction, "code", side_effect=lambda _, version: releases[version]):
             return extraction.grade(item, ["2.0.0", "1.1.0"])
 
@@ -42,7 +42,17 @@ class ExtractionTest(unittest.TestCase):
         self.assertFalse(self.grade(finding(incomplete=["x"]), {KEY: {"old"}}, {KEY: {"new"}})["usable"])
         self.assertFalse(self.grade(finding(), {}, {KEY: {"new"}})["usable"])
 
+    def test_the_fixed_release_can_make_a_finding_usable(self):
+        release = {"functions": [{"file": "index.js", "name": "f"}], "incomplete": []}
+        for change, usable in (({}, True), ({"incomplete": ["x"]}, False), ({"functions": []}, False),
+                               ({"functions": [{"file": "index.js", "name": "g"}]}, False)):
+            with self.subTest(change=change):
+                item = finding(release={**release, **change})
+                item["functions"] = []
+                row = self.grade(item, {KEY: {"old"}}, {KEY: {"new"}})
+                self.assertEqual((row["result"], row["release_usable"]), ("nothing-extracted", usable))
+
     def test_no_functions_or_no_fixed_release(self):
         self.assertEqual(extraction.grade({**finding(), "functions": []}, ["1.1.0"])["result"], "nothing-extracted")
-        with patch.object(extraction, "releases", return_value=["1.0.0"]):
+        with patch("vf_extract.release.releases", return_value=["1.0.0"]):
             self.assertEqual(extraction.grade(finding(), ["1.1.0"])["result"], "no-fixed-release")
