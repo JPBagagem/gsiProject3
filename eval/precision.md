@@ -7,7 +7,9 @@ Two meanings of "the alert matters" are reported:
 1. **Reachable:** the app can run a function that the fix changes. This is what `ctpr check` tries to decide.
 2. **Exploitable:** the bug can actually happen in the app, which also depends on options and inputs. `ctpr check` does not decide this.
 
-**Result:** hiding `unreachable` findings would remove 11 of the 51 Trivy alerts, but 3 of those 11 are labeled `reachable`. The current results do not show that reachability reduces alerts without hiding real ones. Under the stricter exploitable meaning, only 1 of the 51 alerts was confirmed exploitable, and `ctpr check` reported that one as `inconclusive`, not `reachable`.
+**Result on new applications:** the sections up to [New applications](#new-applications) describe the first 51 findings. A [documented rule](#selection-rule-for-new-applications) then chose six real applications with 78 more. There, `ctpr check` leaves 75 of the 78 findings `inconclusive`, reports 2 of the 12 findings labeled `reachable`, and hides nothing. With all 129 findings, the precision of `reachable` is 70.8% against 28.7% for Trivy alone, and the intervals no longer overlap, but 21 of the 24 `reachable` results come from the first applications.
+
+**Result on the first 51 findings:** hiding `unreachable` findings would remove 11 of the 51 Trivy alerts, but 3 of those 11 are labeled `reachable`. The current results do not show that reachability reduces alerts without hiding real ones. Under the stricter exploitable meaning, only 1 of the 51 alerts was confirmed exploitable, and `ctpr check` reported that one as `inconclusive`, not `reachable`.
 
 ## Method
 
@@ -47,7 +49,7 @@ The first 51 findings come from few applications, and `json-server` was not chos
 - Code of a package that is bundled into another file still counts as that package. This decides the seven labels of `janus-sh/Janus`.
 - The labels are in `eval/new-expected.json`, one reason per CVE. Claude Code assigned them, from the fixes, the code and runs with V8 coverage in containers without network. The 30 findings for a person are in `eval/human-labels.json`.
 
-## Results
+## Results of the first 51 findings
 
 | App | Trivy alerts | Reachable | Unreachable | Inconclusive |
 | --- | --- | --- | --- | --- |
@@ -225,11 +227,86 @@ Of the 25 findings labeled `reachable`, only 1 is labeled exploitable (`yes`), a
 
 **It is safe in this sample, but it lowers almost nothing.** Both lowered findings are the `lodash` `template` calls with a static string (CVE-2021-23337 and CVE-2026-4800). The other 38 stay `unknown`, so their PRs keep `high-priority`. Findings where the app reaches the vulnerable function through another function, such as `request`, are not lowered on purpose: a literal argument says nothing about input that an inner function reads elsewhere. The one finding labeled `yes` has no entry call, so it stays `unknown`. With a single `yes`, the third row cannot show that the check never lowers an exploitable one.
 
+## New applications
+
+The [selection rule](#selection-rule-for-new-applications) tried 318 candidates. It selected six and stopped at 129 findings. The labels were committed before `ctpr check` ran.
+
+| Reason to skip | Candidates |
+| --- | --- |
+| 1: no root `package.json` or `package-lock.json` | 188 |
+| 1: has `workspaces` | 9 |
+| 2: no `test` script | 28 |
+| 2: has a `build` script | 24 |
+| 3: no `bin` or `start` script | 14 |
+| 3: no JavaScript entry file | 7 |
+| 4: `npm ci` fails | 2 |
+| 4: `npm test` fails | 28 |
+| 4: `npm test` takes more than 10 minutes | 3 |
+| 5: no Trivy npm finding | 9 |
+
+`eval/selection.json` lists every candidate that was tried, with its commit and its reason. Most of the test failures that we read need a database, a browser, a native module or a newer Node.js.
+
+| App | Trivy alerts | Used | Labeled `reachable` | Reachable | Unreachable | Inconclusive |
+| --- | --- | --- | --- | --- | --- | --- |
+| `restify/node-restify` | 4 | 4 | 0 | 0 | 0 | 4 |
+| `janus-sh/Janus` | 7 | 7 | 7 | 0 | 0 | 7 |
+| `0xranx/OpenContext` | 392 | 40 | 0 | 0 | 0 | 40 |
+| `ericrisco/rsc-harness` | 5 | 5 | 0 | 0 | 0 | 5 |
+| `sheerun/graphqlviz` | 7 | 7 | 3 | 3 | 0 | 4 |
+| `only-cli/oc` | 15 | 15 | 2 | 0 | 0 | 15 |
+| **Total** | 430 | 78 | 12 | 3 | 0 | 75 |
+
+The analysis did not fail in any of them.
+
+| Measure (95% Wilson interval) | First 51 | New 78 | All 129 |
+| --- | --- | --- | --- |
+| Trivy only: alerts labeled `reachable` | 25/51 = 49.0% (35.9% to 62.3%) | 12/78 = 15.4% (9.0% to 25.0%) | 37/129 = 28.7% (21.6% to 37.0%) |
+| Precision of `reachable` | 15/21 = 71.4% (50.0% to 86.2%) | 2/3 = 66.7% (20.8% to 93.9%) | 17/24 = 70.8% (50.8% to 85.1%) |
+| Precision of `unreachable` | 8/11 = 72.7% (43.4% to 90.3%) | - | 8/11 = 72.7% (43.4% to 90.3%) |
+| Recall of `reachable` | 15/25 = 60.0% (40.7% to 76.6%) | 2/12 = 16.7% (4.7% to 44.8%) | 17/37 = 45.9% (31.0% to 61.6%) |
+| Findings labeled `reachable` that stay visible | 22/25 = 88.0% (70.0% to 95.8%) | 12/12 = 100.0% (75.8% to 100.0%) | 34/37 = 91.9% (78.7% to 97.2%) |
+| `inconclusive` findings | 19/51 = 37.3% (25.3% to 51.0%) | 75/78 = 96.2% (89.3% to 98.7%) | 94/129 = 72.9% (64.6% to 79.8%) |
+| Alerts removed by hiding `unreachable` | 11/51 = 21.6% (12.5% to 34.6%) | 0/78 = 0.0% (0.0% to 4.7%) | 11/129 = 8.5% (4.8% to 14.6%) |
+
+**On the new applications, the tool decides almost nothing.** It hides no alert and finds 2 of the 12 findings labeled `reachable`. The third `reachable` result is a false alarm: CVE-2025-13465 in `lodash`, as in the first apps. The 75 `inconclusive` results have four causes:
+
+| Cause | Findings |
+| --- | --- |
+| No unique installed function matched. For example, the fix changes TypeScript source and npm gets the compiled file, or the package is not installed | 38 |
+| The fix also changes code that the function check does not cover | 21 |
+| No linked commit, and no LLM was configured | 9 |
+| The functions are known, but Jelly never loads their file. `ctpr check` only reports `unreachable` when Jelly finds the function | 7 |
+
+**The intervals of all 129 findings do not overlap, but this is weak evidence for the tool.** The added findings lower the share of Trivy alerts that are `reachable`, and add only 3 `reachable` results. On the new applications alone, the intervals still overlap. The gain from the first apps is therefore neither confirmed nor refuted there.
+
+**The package level is not safe either.** Hiding the packages that Jelly never loads would hide 54 of the 78 findings, but 7 of them are labeled `reachable`. All 7 are in `janus-sh/Janus`, which starts its engine with an `import()` of a computed path that Jelly cannot follow. In the first apps this filter made no error.
+
+**None is confirmed exploitable.** Of the 12 findings labeled `reachable`, 11 are labeled `no` and 1 `unknown`: CVE-2026-140008 in `minimatch`. `ctpr exploit` lowers one finding, CVE-2026-4800 in `graphqlviz`, correctly.
+
+**With `--dynamic`, the new applications do not improve.** `precision.py` runs their tests in a container:
+
+| Measure (95% Wilson interval) | First 51 | New 78 | All 129 |
+| --- | --- | --- | --- |
+| Precision of `reachable` | 20/29 = 69.0% (50.8% to 82.7%) | 2/6 = 33.3% (9.7% to 70.0%) | 22/35 = 62.9% (46.3% to 76.8%) |
+| Precision of `unreachable` | 6/6 = 100.0% (61.0% to 100.0%) | - | 6/6 = 100.0% (61.0% to 100.0%) |
+| Recall of `reachable` | 20/25 = 80.0% (60.9% to 91.1%) | 2/12 = 16.7% (4.7% to 44.8%) | 22/37 = 59.5% (43.5% to 73.7%) |
+
+Three more findings become `reachable`, and all three are labeled `unreachable`: CVE-2026-82562 in `qs` and CVE-2026-137201 in `semver`, both in `node-restify`, and CVE-2022-25883 in `semver` 5.7.1, in `graphqlviz`. The functions did run, but only in the tests. The tests of `node-restify` use the library and not its entry, `bin/report-latency`, and a test tool of `graphqlviz` runs the other one.
+
+**What to know about these applications:**
+
+- `node-restify` is a library. The rule selected it for `bin/report-latency`, which cannot start because it requires `nopt`, which is not a dependency.
+- 22 of the 40 findings drawn from `OpenContext` are only in the lockfile of a separate iOS app, `src-ios`. Trivy reports them for the repository, and the entry never uses them.
+- `Janus` has 7 of the 12 findings labeled `reachable`, all in code that is bundled into its engine. Without the rule that bundled code counts, 5 of 78 would be labeled `reachable`.
+- `--verify-code` was not evaluated here.
+
+**No person checked the labels.** The selection rule asks a person to label 30 of the findings, and this was not done, so there is no agreement to report. All the new labels come from one AI assistant. The 30 findings are in `eval/human-labels.json`, without labels. Once a person fills them in, `eval/agreement.py` gives the agreement and Cohen's kappa.
+
 ## Limits
 
-- The sample is small, and five of the six apps were written to show one case each. The figures describe these apps, not Node.js projects in general.
+- The first sample is small, and five of its six apps were written to show one case each. The new sample is real, but one application gives 40 of its 78 findings, and the rule leaves out applications with a build step or that need a service to run their tests. The figures describe these apps, not Node.js projects in general.
 - Wilson intervals assume independent findings. Here the same CVE or function can appear in several, so the real uncertainty is larger.
-- One AI assistant, Claude Code, assigned every label, and it was also used to develop the tool. Coverage proves that a function runs, but `unreachable` labels depend on reading the code correctly.
+- One AI assistant, Claude Code, assigned every label, and no person checked them, and it was also used to develop the tool. Coverage proves that a function runs, but `unreachable` labels depend on reading the code correctly.
 - The sample only has CVEs that Trivy reports, so it says nothing about the ones Trivy misses.
 - A triggered bug proves `yes`, but a failed attempt does not prove `no`. The `no` and `unknown` exploitability labels are weaker than the `yes` one.
 
@@ -242,6 +319,14 @@ uv run --locked --project vf-extract python eval/precision.py
 ```
 
 It runs `ctpr check` and `ctpr exploit` on the saved findings, compares the results with the labels, and prints the result tables and each wrong result. Add `--verify-code` to test that option, which also needs npm and access to its registry, or `--dynamic` to also run the tests of the apps. It does not run Trivy again. If `eval/functions.json` gains a finding, label it in `eval/expected.json` first.
+
+For the new applications, pass a folder with their clones. `select_apps.py` creates it, but it repeats the whole selection, which took 30 minutes and runs third-party code in Docker. It also writes `eval/selection.json` again. The second command prints the results of the first apps, the new ones and all of them. Add `--dynamic` to also run their tests, in Docker, which took 4.5 minutes:
+
+```sh
+uv run --locked --project vf-extract python eval/select_apps.py eval/results/new-apps
+uv run --locked --project vf-extract python eval/precision.py --new eval/results/new-apps
+uv run --locked --project vf-extract python eval/agreement.py
+```
 
 ## Source
 

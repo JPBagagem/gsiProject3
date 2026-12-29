@@ -488,8 +488,8 @@ uv run --locked --project vf-extract ctpr decide \
     "installedVersion": "8.5.1",
     "targetVersion": "9.0.0",
     "cves": ["CVE-2022-23539", "CVE-2022-23540", "CVE-2022-23541"],
-    "status": "inconclusive",
-    "action": "manual-review",
+    "status": "reachable",
+    "action": "migrate",
     "reason": "breaking-upgrade",
     "release": null,
     "halted": false
@@ -585,7 +585,7 @@ Each result has `status` `migrated` or `failed` (the install left a vulnerable c
 
 **The agent can write to the checkout and to anything your account can reach.** The prompt contains text from advisories and from the app, so run it on a checkout you can discard.
 
-`affectedCalls` is empty when the break is not a removed function. In `jsonwebtoken-breaking`, version 9 rejects the app's 1024-bit key, so the agent only has `entryCalls` and the failing test output. In practice `ctpr check` reports that app as `inconclusive`, because the fix adds files and changes code outside named functions, so `ctpr decide` sends it to `manual-review`. The tests for Agent B force the `reachable` status, and a fake agent that raises the key size to 2048 bits passes `ctpr validate`.
+`affectedCalls` is empty when the break is not a removed function. In `jsonwebtoken-breaking`, version 9 rejects the app's 1024-bit key, so the agent only has `entryCalls` and the failing test output. `ctpr check` reports its three CVEs as `reachable`, so `ctpr decide` marks the group `migrate`. The tests for Agent B force the `reachable` status, and a fake agent that raises the key size to 2048 bits passes `ctpr validate`.
 
 ### Mitigate a CVE that has no fix
 
@@ -730,6 +730,8 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
 [The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 21 as `reachable`, 11 as `unreachable` and 19 as `inconclusive`. Three of the 11 `unreachable` results are wrong. With `--dynamic`, none of 6 are, but 9 of the 29 `reachable` results are wrong. Without it, the check reports 15 of the 25 findings labeled `reachable` as `reachable`, and hides 3.
+
+A documented rule then chose [six real applications](eval/precision.md#new-applications) with 78 more findings. There, `ctpr check` leaves 75 `inconclusive`, reports 2 of the 12 findings labeled `reachable`, and hides none. Their code is not in this repository. `eval/selection.json` has the commits.
 
 [The agent runs](eval/agents.md) show Agents B and C with a real model, on one case each.
 

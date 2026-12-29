@@ -10,6 +10,7 @@ from vf_extract.scan import add_installations
 EVAL = Path(__file__).resolve().parents[2] / "eval"
 sys.path.insert(0, str(EVAL))
 
+from agreement import kappa
 from precision import wilson
 
 
@@ -80,6 +81,12 @@ class ExpectedResultsTest(unittest.TestCase):
             [(item["package"], item["installedVersion"], item["id"], item["app"]) for item in human],
             random.Random(86).sample(findings, 30),
         )
+
+    def test_kappa_matches_a_worked_example(self):
+        pairs = [("reachable", "reachable")] * 20 + [("reachable", "unreachable")] * 5
+        pairs += [("unreachable", "reachable")] * 10 + [("unreachable", "unreachable")] * 15
+        self.assertAlmostEqual(kappa(pairs), 0.4)
+        self.assertIsNone(kappa([("unreachable", "unreachable")]))
 
     def test_wilson_interval_matches_ponta_2020(self):
         # Table 2 gives each interval as center and margin.
