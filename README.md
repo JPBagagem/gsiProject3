@@ -755,6 +755,30 @@ npm test
 
 The root package only installs Jelly and runs the Python tests, so it has no build step.
 
+## Reproduce the results
+
+First install and build everything with the commands in [Run the tests](#run-the-tests). The last one, `npm test`, is not needed here. Set `GH_TOKEN`, because the extraction of the random sample can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache). Then run from this repository's root:
+
+```sh
+uv run --locked --project vf-extract python eval/precision.py
+uv run --locked --project vf-extract python eval/precision.py --dynamic
+uv run --locked --project vf-extract python eval/extraction.py
+uv run --locked --project vf-extract python eval/extraction.py --sample
+uv run --locked --project vf-extract python eval/llm_fallback.py
+```
+
+| Command | Result | Expected figures |
+| --- | --- | --- |
+| `precision.py` | [Reachability and exploitability](eval/precision.md), static analysis | 21 `reachable`, 11 `unreachable`, 19 `inconclusive` |
+| `precision.py --dynamic` | The same, with the apps' tests | 29 `reachable`, 6 `unreachable`, 16 `inconclusive` |
+| `extraction.py` | [Extracted functions](eval/extraction.md), evaluation apps | 29 of 41 fixes confirmed, 21 of 47 findings usable |
+| `extraction.py --sample` | The same, random sample | 64 of 89 fixes confirmed, 51 of 149 findings usable |
+| `llm_fallback.py` | [LLM fallback](eval/llm-fallback.md) | 51 `correct` and 36 `empty, correct`, of 99 answers |
+
+With the apps built and the commits in the cache, each command takes about a minute or less. They use the saved findings and model answers, so they do not run Trivy or call a model. A new scan can find more CVEs, because advisories change.
+
+The [agent runs](eval/agents.md#run-it-again) need a model and an app in a private repository, so only people with access to it can repeat them.
+
 ## Components
 
 | Component | Role |

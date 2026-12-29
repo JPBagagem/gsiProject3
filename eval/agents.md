@@ -80,6 +80,20 @@ Agent C replaced the package with its own function:
 
 Neither agent changed the tests.
 
+## Run it again
+
+`JPBagagem/paper_test` is a private repository, so this needs access to it. It also needs Claude Code, logged in. Run from this repository's root, with a copy of the app next to it that you can discard, because the pipeline and the agents change it:
+
+```sh
+npm ci --ignore-scripts --prefix ../paper_test
+npm run build --prefix ../paper_test
+export GH_TOKEN=$(gh auth token)
+./run.sh --checkout ../paper_test --entry src/App.jsx --dynamic --apply-upgrades \
+  --agent-command "claude -p --model claude-haiku-5-5 --safe-mode --no-session-persistence --permission-mode acceptEdits --tools Read,Edit,Write,Glob,Grep"
+```
+
+`decisions.json` has the action for each group, `migrations.json` and `mitigations.json` have the agent results, and `validation/validation.json` has the validation. Without `--publish`, it opens no PR or Issue. The model's answers vary, so a new run can give other changes.
+
 ## Limits
 
 - These runs used the extraction from before [issue #84](https://github.com/STojal/gsiProject3/issues/84), so a new run can give other statuses and actions.
