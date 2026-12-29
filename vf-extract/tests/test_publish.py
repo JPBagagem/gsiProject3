@@ -138,8 +138,23 @@ class PlanTest(unittest.TestCase):
         self.assertNotIn("Risk metrics", pr["body"])
 
     def test_covered_reads_the_installed_copies_from_the_title(self):
-        self.assertEqual(covered("ctpr: remediate @s/p@1.0.0 -> 2.0.0, q@3.0.0 -> 3.1.0"), {"@s/p@1.0.0", "q@3.0.0"})
-        self.assertEqual(covered("Bump lodash"), set())
+        self.assertEqual(covered({"title": "ctpr: remediate @s/p@1.0.0 -> 2.0.0, q@3.0.0 -> 3.1.0"}),
+                         {"@s/p@1.0.0", "q@3.0.0"})
+        self.assertEqual(covered({"title": "Bump lodash", "body": "### `a@1.0.0 -> 2.0.0`: upgrade"}), set())
+
+    def test_long_title_is_shortened_and_the_body_names_the_installed_copies(self):
+        many = [group(f"@scope/package-{i}", "upgrade") for i in range(9)] + [{**group("m", "mitigate"), "targetVersion": None}]
+        [pr] = plan(many, PASSED)
+        self.assertRegex(pr["title"], r"^ctpr: remediate 10 packages \([0-9a-f]{10}\)$")
+        self.assertEqual(covered(pr), {f"@scope/package-{i}@1.0.0" for i in range(9)} | {"m@1.0.0"})
+        # Another target gives another title, so the open PR is updated and not taken for the same change.
+        self.assertNotEqual(plan([{**many[0], "targetVersion": "2.0.1"}, *many[1:]], PASSED)[0]["title"], pr["title"])
+        self.assertLessEqual(len(plan(many, FAILED)[0]["title"]), 256)
+
+    def test_title_is_shortened_only_above_the_limit(self):
+        length = len("ctpr: remediate @1.0.0 -> 2.0.0")
+        self.assertEqual(len(plan([group("a" * (256 - length), "upgrade")], PASSED)[0]["title"]), 256)
+        self.assertIn("1 packages", plan([group("a" * (257 - length), "upgrade")], PASSED)[0]["title"])
 
     def test_github_repository_urls(self):
         for url in ("git://github.com/minimistjs/minimist.git", "git+https://github.com/lodash/lodash.git",
@@ -265,6 +280,16 @@ class PublishTest(unittest.TestCase):
         self.assertNotIn(["gh", "pr", "create"], [c[:3] for c in calls])
         self.assertFalse(any("/5" in arg for c in calls for arg in c))
         self.assertEqual(calls[-1], ["git", "switch", "main"])
+
+    def test_open_pr_with_a_shortened_title_is_overwritten(self):
+        many = [group(f"@scope/package-{i}", "upgrade") for i in range(10)]
+        [old] = plan(many, PASSED)
+        pr = {"number": 3, "url": "u3", "title": old["title"], "headRefName": old["branch"],
+              "body": old["body"].replace("\n", "\r\n")}
+        [result] = self.publish([{**many[0], "targetVersion": "2.0.1"}, *many[1:]], PASSED, FAKE_PRS=json.dumps([pr]))
+        self.assertEqual((result["status"], result["url"]), ("updated", "u3"))
+        [result] = self.publish(many, PASSED, FAKE_PRS=json.dumps([pr]))
+        self.assertEqual((result["status"], result["url"]), ("exists", "u3"))
 
     def test_checkout_returns_to_the_base_branch_when_a_step_fails(self):
         (Path(self.env["PATH"].split(":")[0]) / "gh").write_text(FAKE.replace(

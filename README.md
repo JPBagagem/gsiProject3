@@ -99,7 +99,7 @@ Always read `status`. The `reachable` boolean is `false` for both `unreachable` 
 
 Use `unreachable` only when every relevant change in the fix was checked. The result is `inconclusive` if the fix changes code that cannot be checked, or if the vulnerability can have an effect without a function call. Examples are a malicious install script and an insecure default setting. Remove or replace malicious packages urgently.
 
-`ctpr check` applies this rule when Jelly finds no path. The result is `inconclusive`, with a `reason`, if `vf-extract` lists changes in `incomplete`, or if Trivy reports CWE-506 (malicious code) or CWE-1188 (insecure defaults). CWE data can be missing or wrong, so it only adds to the check of the fix. A path found by Jelly, or a function that the tests ran, still makes the result `reachable`.
+`ctpr check` applies this rule when Jelly finds no path. The result is `inconclusive`, with a `reason`, if `vf-extract` lists changes in `incomplete` and [the published releases](#phase-1--scan-and-extract-vulnerable-functions) do not settle it, or if Trivy reports CWE-506 (malicious code) or CWE-1188 (insecure defaults). CWE data can be missing or wrong, so it only adds to the check of the fix. A path found by Jelly, or a function that the tests ran, still makes the result `reachable`.
 
 ## Phase 1 — Scan and extract vulnerable functions
 
@@ -178,6 +178,21 @@ Example output from `vf-extract`:
 ```
 
 The scanner emits a JSON array and merges duplicate findings by CVE, package, and installed version. `fixedVersions` keeps every version listed by Trivy, and is empty when there is no fix. This phase recognizes direct GitHub commit links in Trivy's references. Extraction uses JavaScript source from the commit's parent, so the reported line ranges are upstream coordinates. Modified functions are candidates. An empty `functions` array means no candidate was identified. A linked commit that cannot be read causes the command to fail.
+
+A function without a name of its own gets the name of what it is assigned to: `verify` for `exports.verify = function () {}`, and `exports` for `module.exports = function () {}`. It then has `"assigned": true`, and `ctpr check` only matches it with a function that is named in the same way.
+
+Sometimes the commit does not cover the fix: it gives no function, a function is not in the installed release, or `incomplete` is not empty. `vf-extract` then compares two published releases: the first fixed one and the one just before it. If a check of the functions that change between them can cover that whole difference, they are in `release`:
+
+```json
+"release": {
+  "before": "1.20.5",
+  "fixed": "1.20.6",
+  "functions": [{"name": "json", "file": "lib/types/json.js"}],
+  "incomplete": []
+}
+```
+
+A release also has changes that have nothing to do with the CVE. So `ctpr check` uses `release` only to change `inconclusive` to `unreachable`, when it finds all these functions and no path to any of them. The result then has `ruledOutBy`, with the two versions. A path to one of them proves nothing, and the result stays `inconclusive`.
 
 `incomplete` lists the changes in the fix that a check of the functions would miss: JavaScript outside a named function, an added JavaScript file, or a `package.json` change to dependencies, entry points such as `main`, or install scripts. Some changes are not listed because they run no code: comments, a version number, and declarations or exports that only read values. Examples are the strings and regular expressions that the lodash fix adds, `var join = Array.prototype.join`, and `module.exports = {merge: merge}`. To tell test files from library code, `vf-extract` downloads the published release of the installed version with `npm pack`, without installing it, and compares each changed file with it:
 
@@ -355,13 +370,12 @@ One `ctpr check` runs Jelly once for all CVEs, then splits the result by CVE. Ti
 | App | CVEs | Default | `--verify-code`, empty npm cache | `--verify-code`, releases in npm cache |
 | --- | --- | --- | --- | --- |
 | `json-server` | 31 | 7.7 s | 9.5 s | 8.9 s |
-| `jsonwebtoken-breaking` | 3 | under 0.1 s | under 0.1 s | under 0.1 s |
 | `lodash-reachable` | 4 | 2.7 s | 2.6 s | 2.7 s |
 | `lodash-unreachable` | 4 | 2.8 s | 2.7 s | 2.8 s |
 | `minimist-transitive` | 2 | 0.5 s | 0.8 s | 0.7 s |
 | `request-no-fix` | 7 | 2.5 s | 2.8 s | 2.6 s |
 
-The lodash apps need no download, so their differences are noise. Jelly does not run for `jsonwebtoken-breaking`, because no function is located. These times leave out `vf-extract --verify-code`, which downloads one more file for each changed file with candidate functions.
+The lodash apps need no download, so their differences are noise. `jsonwebtoken-breaking` was not measured again since its functions can be located. These times leave out `vf-extract --verify-code`, which downloads one more file for each changed file with candidate functions.
 
 ### Check whether each upgrade is compatible
 
@@ -636,7 +650,9 @@ To avoid notification fatigue, ctpr opens no new PR while 5 of its PRs are open:
 
 The branch name and the titles depend only on the packages, versions and actions, so a second run finds what the first one opened. It skips an open PR with the same title, and an open Issue with the same title, and reports them as `exists`. It still rewrites the body of that PR if the evidence changed. A closed PR or Issue is opened again.
 
-A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
+GitHub limits titles to 256 characters. When the package names do not fit, the title gives their number and a hash instead, such as `ctpr: remediate 10 packages (3f2a9c1b7e)`. The PR body and the commit message still list them.
+
+A newer remediation replaces an open ctpr PR that fixes the same installed copy (`package@installedVersion` in its title, or in its body if the title was shortened), for example when a new CVE raises the target version. The new commit is force-pushed to that PR's branch, and the PR gets the new title, body and priority label. Its other labels stay. The result is `updated`. Any other open ctpr PR for one of those copies is closed with a `Replaced by #N` comment, and its branch is deleted. These are listed in `closed`. A replacement does not count toward the limit on open PRs. `--dry-run` prints what would be opened and runs no command. The labels are created if they are missing.
 
 The commit holds the changed tracked files. It holds new untracked files only with `--untracked-before FILE`, the output of `git ls-files -z --others --exclude-standard` saved before the remediation. A file that was untracked before, such as a local `.env`, stays out, and so do files that `.gitignore` excludes. Each result lists the committed new files in `added` and the other untracked files in `leftOut`. `run.sh --apply-upgrades --publish` saves this list before `ctpr upgrade` and runs this step after validation.
 
@@ -679,15 +695,17 @@ uv run --locked --project vf-extract ctpr validate APP --decisions decisions.jso
 
 ## Run the pipeline daily
 
-The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. The test app is [`JPBagagem/ctpr-test`](https://github.com/JPBagagem/ctpr-test), with the workflow in `.github/workflows/daily.yml`. It checks out this repository's `dev` branch and runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the app's default branch, and can start them late. To start a run by hand, run `gh workflow run daily.yml` in the app's repository.
+The daily workflow lives in the repository of the app that it remediates, because [`ctpr publish`](#open-the-pr-or-issue) opens PRs only on an app with its own repository. [`examples/ctpr.yml`](examples/ctpr.yml) is a workflow to copy. It is for npm apps on GitHub with `package.json` and `package-lock.json` at the root of the repository.
 
-Set it up once:
+Set it up once, in the app's repository:
 
-1. Create a key pair without a passphrase: `ssh-keygen -t ed25519 -N '' -f ctpr-deploy-key`.
-2. An admin of this repository adds `ctpr-deploy-key.pub` under **Settings > Deploy keys**, without write access. The workflow needs it because this repository is private.
-3. In the app's repository, save the private key: `gh secret set CTPR_DEPLOY_KEY < ctpr-deploy-key`. Then delete both local files.
-4. In the app's repository, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
-5. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY` in the app's repository.
+1. Copy `examples/ctpr.yml` to `.github/workflows/ctpr.yml` on the default branch. Check each part marked `CHANGE`: the schedule, the Node.js version, the build command and the `run.sh` options.
+2. Turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+3. Optional, for the LLM steps: run `gh secret set ANTHROPIC_API_KEY`.
+
+The workflow runs `run.sh --apply-upgrades --publish` every day at 06:17 UTC. GitHub runs schedules only from the default branch, and can start them late. To start a run by hand, run `gh workflow run ctpr.yml`.
+
+It checks out a fixed commit of this repository, so later changes here do not reach the app by themselves. To update, review the changes and replace `ref`.
 
 Without `ANTHROPIC_API_KEY`, the workflow still runs and shows a notice. CVEs with no recognized commit link are then `inconclusive`.
 
@@ -697,7 +715,7 @@ The app's build, tests and dependencies run in the same job as the API key and a
 
 The workflow keeps the [commit cache](#github-rate-limit-and-commit-cache) and the [passed upgrades](#reuse-of-passed-upgrades) between runs, also after a failed run, and passes the job's token as `GH_TOKEN`. The page of each run shows the [time per stage](#time-per-stage).
 
-To use another app, copy the workflow to its repository. Add `--entry` to the `run.sh` command if the app does not build to `dist`, and [`--exclude-packages`](#leave-packages-out-when-jelly-runs-out-of-memory) if Jelly runs out of memory.
+The workflow sets no [agent command](#migrate-the-code-for-a-breaking-upgrade). If a decision is `migrate` or `mitigate`, the run fails before it applies any upgrade or opens any PR. To support those decisions, install an agent CLI in the job and pass `--agent-command` to `run.sh`.
 
 ## Evaluation apps
 
@@ -713,7 +731,11 @@ To use another app, copy the workflow to its repository. Add `--entry` to the `r
 
 `expectedStatus` is the reachability found by reading or running the code. `ctprStatus` is what `ctpr check` returned. They differ where the tool cannot decide or is wrong. For `json-server`, `upgradeBreaksApp` comes from one test run with all its vulnerable packages upgraded within their allowed ranges, to the target version or later. New advisories can add CVEs or raise the target version in later scans. These apps are vulnerable on purpose, so do not deploy them.
 
-[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 17 as `reachable`, 11 as `unreachable` and 23 as `inconclusive`. Four of the 11 `unreachable` results are wrong. With `--dynamic`, none of 5 are, but 8 of the 25 `reachable` results are wrong.
+[The precision evaluation](eval/precision.md) compares these results with Trivy alone. Of the 51 Trivy alerts, `ctpr check` reports 21 as `reachable`, 11 as `unreachable` and 19 as `inconclusive`. Three of the 11 `unreachable` results are wrong. With `--dynamic`, none of 6 are, but 9 of the 29 `reachable` results are wrong. Without it, the check reports 15 of the 25 findings labeled `reachable` as `reachable`, and hides 3.
+
+[The agent runs](eval/agents.md) show Agents B and C with a real model, on one case each.
+
+[The extraction evaluation](eval/extraction.md) checks the extracted functions against the published npm releases. They confirm the linked fix for 64 of 89 CVEs in a random sample from real apps. Only 51 of the 149 sampled CVEs give functions that `ctpr check` can fully use, so the others can never be `unreachable`.
 
 Set `GH_TOKEN` before the first scan of `json-server`, because it can pass the [anonymous rate limit](#github-rate-limit-and-commit-cache).
 
@@ -738,7 +760,7 @@ The root package only installs Jelly and runs the Python tests, so it has no bui
 | Component | Role |
 | --- | --- |
 | Trivy | Scans the cloned repository and reports vulnerable dependencies, CVE IDs, and fixed versions when available. |
-| `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. |
+| `vf-extract` | Identifies the vulnerable function from the upstream commit diff or uses an LLM to extract its name from the CVE description when a patch is unavailable. Compares the published releases when the commit does not cover the fix. |
 | `ctpr check` | Runs Jelly, and optionally the app's tests, and returns `reachable: true` or `reachable: false` for the vulnerable function. |
 | `ctpr compat` | Groups CVEs by package and installed version, and tries one target version for each group in an isolated copy of the app, with metrics for the risk of the upgrade. |
 | `ctpr decide` | Chooses upgrade, migrate, mitigate, defer or manual review for each group, and writes `deferred-cves.json`. |

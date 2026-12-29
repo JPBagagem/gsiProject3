@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 from vf_extract.helpers.calls import call_at, callee_of, literal_args_of
-from vf_extract.helpers.changed_fns import fingerprint, function_nodes, source_position
+from vf_extract.helpers.changed_fns import fingerprint, function_nodes, is_assigned, source_position
 from vf_extract.pipeline.s05_compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
 from vf_extract.pipeline.s06_decide import decide
 from vf_extract.pipeline.s04_exploit import exploit
@@ -220,8 +220,6 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
             else:
                 files = sorted(root.rglob("*"))
             matches = []
-            codes = []
-            ranges = []
             for file in files:
                 if (
                     not file.resolve().is_relative_to(root) or file.suffix not in {".js", ".cjs", ".mjs"}
@@ -230,29 +228,31 @@ def installed_specs(app: Path, finding: dict, package_paths: list[str]) -> tuple
                 ):
                     continue
                 source = file.read_bytes()
-                for name, _, node in function_nodes(source):
+                for name, declaration, node in function_nodes(source):
                     if name == candidate["name"]:
-                        codes.append(fingerprint(node))
-                        ranges.append((file.resolve().relative_to(app).as_posix(), v8_range(source, node)))
-                        matches.append({
-                            "functionName": name,
-                            "npm": {"name": package, "range": version},
-                            "loc": {
-                                "filename": file.relative_to(root).as_posix(),
-                                "start": source_position(source, node.start_point, node.start_byte),
-                                "end": source_position(source, node.end_point, node.end_byte),
-                            },
-                        })
+                        matches.append((is_assigned(declaration), file, source, node))
+            # A model only gives a name, so it can mean either kind. A declared function is the likelier one.
+            assigned = candidate.get("assigned", False) if filename else all(kind for kind, *_ in matches)
+            matches = [match for match in matches if match[0] == assigned]
             if len(matches) == 1:
+                _, file, source, node = matches[0]
+                spec = {
+                    "functionName": candidate["name"],
+                    "npm": {"name": package, "range": version},
+                    "loc": {
+                        "filename": file.relative_to(root).as_posix(),
+                        "start": source_position(source, node.start_point, node.start_byte),
+                        "end": source_position(source, node.end_point, node.end_byte),
+                    },
+                }
                 resolved.add(index)
-                compared.append((matches[0]["loc"]["filename"], codes[0], candidate))
-                file, offsets = ranges[0]
+                compared.append((spec["loc"]["filename"], fingerprint(node), candidate))
                 located.append({
-                    "name": candidate["name"], "file": file,
-                    "startLine": matches[0]["loc"]["start"]["line"], "offsets": offsets,
+                    "name": candidate["name"], "file": file.resolve().relative_to(app).as_posix(),
+                    "startLine": spec["loc"]["start"]["line"], "offsets": v8_range(source, node),
                 })
-                if matches[0] not in specs:
-                    specs.append(matches[0])
+                if spec not in specs:
+                    specs.append(spec)
     return specs, len(roots) == 1 and len(resolved) == len(candidates), compared, located
 
 
@@ -272,6 +272,20 @@ def check_findings(app: Path, findings: list, entry: Path, verify: bool = False,
                    commands: dict | None = None, exclude: tuple[str, ...] = ()) -> list[dict]:
     if not isinstance(findings, list):
         raise ValueError("Expected a JSON array of Phase 1 extraction results")
+    # The same Jelly run also checks the functions that the fixed release changes.
+    releases = {index: {**finding, "error": None, **finding["release"]}
+                for index, finding in enumerate(findings) if finding.get("release")}
+    results = check_functions(app, [*findings, *releases.values()], entry, verify, dynamic, commands, exclude)
+    for index, broad in zip(releases, results[len(findings):], strict=True):
+        # The release can change unrelated functions, so it can only rule the CVE out. It never makes it reachable.
+        if (results[index]["status"] == "inconclusive" and broad["status"] == "unreachable"
+                and results[index].get("installedCode") not in UNCONFIRMED):
+            results[index] = {**broad, "ruledOutBy": {key: findings[index]["release"][key] for key in ("before", "fixed")}}
+    return results[:len(findings)]
+
+
+def check_functions(app: Path, findings: list, entry: Path, verify: bool, dynamic: bool,
+                    commands: dict | None, exclude: tuple[str, ...]) -> list[dict]:
     lock = app / "package-lock.json"
     packages = {}
     if lock.is_file():

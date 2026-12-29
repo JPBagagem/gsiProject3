@@ -104,11 +104,25 @@ def evidence(group: dict, reachability: list, compat: list, notes: dict) -> str:
 
 
 PR_TITLE = "ctpr: remediate "
+TITLE_LIMIT = 256  # GitHub refuses a longer title.
+# The heading that evidence() writes for each group.
+HEADING = re.compile(r"^### `([^ `]+@[^ `]+)(?: -> [^`]+)?`: (?:upgrade|migrate|mitigate)\b", re.MULTILINE)
 
 
-def covered(title: str) -> set[str]:
-    """The package@installedVersion pairs that a ctpr PR title names."""
-    return {part.split(" -> ")[0] for part in title.removeprefix(PR_TITLE).split(", ")} if title.startswith(PR_TITLE) else set()
+def covered(pr: dict) -> set[str]:
+    """The package@installedVersion pairs that a ctpr PR names in its title, or in its body if the title is short."""
+    if not pr["title"].startswith(PR_TITLE):
+        return set()
+    parts = pr["title"].removeprefix(PR_TITLE).split(", ")
+    return {part.split(" -> ")[0] for part in parts if "@" in part} | set(HEADING.findall(pr.get("body") or ""))
+
+
+def make_title(prefix: str, groups: list[dict]) -> str:
+    """Name every group, or give their number and a hash when that is too long. The hash tells two such titles apart."""
+    names = ", ".join(describe(g) for g in groups)
+    if len(prefix + names) <= TITLE_LIMIT:
+        return prefix + names
+    return f"{prefix}{len(groups)} packages ({hashlib.sha256(names.encode()).hexdigest()[:10]})"
 
 
 def describe(group: dict) -> str:
@@ -150,7 +164,7 @@ def plan(decisions: list, validation: dict, reachability: list = (), compat: lis
         items.append({
             "kind": "pr",
             "branch": "ctpr/remediation-" + hashlib.sha256(key.encode()).hexdigest()[:10],
-            "title": PR_TITLE + ", ".join(describe(g) for g in fixed),
+            "title": make_title(PR_TITLE, fixed),
             "label": PRIORITIES[max(priority(g, verdicts) for g in fixed)],
             "summary": summary + "\n\n" + lines(fixed),
             "body": "\n\n".join([summary, *(evidence(g, reachability, compat, notes or {}) for g in fixed)]),
@@ -159,7 +173,7 @@ def plan(decisions: list, validation: dict, reachability: list = (), compat: lis
         last = validation["attempts"][-1]
         items.append({
             "kind": "issue",
-            "title": "ctpr: validation failed for " + ", ".join(describe(g) for g in fixed),
+            "title": make_title("ctpr: validation failed for ", fixed),
             "label": "manual-review",
             "body": f"The remediations failed validation after {len(validation['attempts'])} attempt(s). "
                     f"Last reason: {last['reason']}. The logs are in `{last['logs']}`.\n\n" + lines(fixed),
@@ -252,7 +266,7 @@ def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
         prs = [pr for pr in json.loads(run("gh", "pr", "list", "--state", "open", "--limit", "1000",
                                            "--json", "number,url,title,headRefName,labels,body") or "[]")
                if pr["headRefName"].startswith("ctpr/")]
-        # Only the title names every target. A replaced PR keeps its old branch name, so the branch says nothing.
+        # The title is unique to the targets. A replaced PR keeps its old branch name, so the branch says nothing.
         existing = [pr for pr in prs if item["title"] == pr["title"]]
         if existing:
             if existing[0].get("body") != item["body"]:
@@ -262,7 +276,7 @@ def publish(app: Path, decisions: list, validation: dict, dry_run: bool = False,
             results.append({**item, "status": "exists", "url": existing[0]["url"]})
             continue
         # A PR that fixes the same installed copy is out of date, so this remediation replaces it.
-        older = [pr for pr in prs if covered(pr["title"]) & covered(item["title"])]
+        older = [pr for pr in prs if covered(pr) & covered(item)]
         # Only ctpr's own PRs count, so the team's other PRs do not block it. A replacement adds no PR.
         if not older and (count := len(prs)) >= limit:
             results.append({**item, "status": "limited", "reason": f"{count} ctpr PRs are open, the limit is {limit}"})

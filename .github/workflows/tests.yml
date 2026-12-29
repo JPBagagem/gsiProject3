@@ -35,4 +35,7 @@ jobs:
             npm test --if-present --prefix "$app"
           done
       - name: Run tests
+        env:
+          # Some tests read the GitHub API. Without a token, runners share a low rate limit.
+          GH_TOKEN: ${{ github.token }}
         run: npm test

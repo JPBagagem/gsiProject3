@@ -4,6 +4,9 @@
       "id": "CVE-2024-45590",
       "package": "body-parser",
       "installedVersion": "1.20.1",
+      "cweIds": [
+        "CWE-405"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -52,9 +55,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-405"
-      ],
       "incomplete": [
         "package.json: changes dependencies, entry points or install scripts"
       ]
@@ -63,6 +63,9 @@
       "id": "CVE-2026-111181",
       "package": "body-parser",
       "installedVersion": "1.20.1",
+      "cweIds": [
+        "CWE-248"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -88,15 +91,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-248"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-12590",
       "package": "body-parser",
       "installedVersion": "1.20.1",
+      "cweIds": [
+        "CWE-770"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -155,17 +158,40 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-770"
-      ],
       "incomplete": [
         "lib/utils.js: is not in the published package, so it may be built into another file"
-      ]
+      ],
+      "release": {
+        "before": "1.20.5",
+        "fixed": "1.20.6",
+        "functions": [
+          {
+            "name": "json",
+            "file": "lib/types/json.js"
+          },
+          {
+            "name": "raw",
+            "file": "lib/types/raw.js"
+          },
+          {
+            "name": "text",
+            "file": "lib/types/text.js"
+          },
+          {
+            "name": "urlencoded",
+            "file": "lib/types/urlencoded.js"
+          }
+        ],
+        "incomplete": []
+      }
     },
     {
       "id": "CVE-2024-45590",
       "package": "body-parser",
       "installedVersion": "1.20.2",
+      "cweIds": [
+        "CWE-405"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -214,9 +240,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-405"
-      ],
       "incomplete": [
         "package.json: changes dependencies, entry points or install scripts"
       ]
@@ -225,6 +248,9 @@
       "id": "CVE-2026-111181",
       "package": "body-parser",
       "installedVersion": "1.20.2",
+      "cweIds": [
+        "CWE-248"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -250,15 +276,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-248"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-12590",
       "package": "body-parser",
       "installedVersion": "1.20.2",
+      "cweIds": [
+        "CWE-770"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -317,17 +343,41 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-770"
-      ],
       "incomplete": [
         "lib/utils.js: is not in the published package, so it may be built into another file"
-      ]
+      ],
+      "release": {
+        "before": "1.20.5",
+        "fixed": "1.20.6",
+        "functions": [
+          {
+            "name": "json",
+            "file": "lib/types/json.js"
+          },
+          {
+            "name": "raw",
+            "file": "lib/types/raw.js"
+          },
+          {
+            "name": "text",
+            "file": "lib/types/text.js"
+          },
+          {
+            "name": "urlencoded",
+            "file": "lib/types/urlencoded.js"
+          }
+        ],
+        "incomplete": []
+      }
     },
     {
       "id": "CVE-2026-87776",
       "package": "compression",
       "installedVersion": "1.7.4",
+      "cweIds": [
+        "CWE-401",
+        "CWE-459"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -354,10 +404,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-401",
-        "CWE-459"
-      ],
       "incomplete": [
         "index.js: changes code outside a named function",
         "package.json: changes dependencies, entry points or install scripts"
@@ -367,6 +413,9 @@
       "id": "CVE-2024-47764",
       "package": "cookie",
       "installedVersion": "0.5.0",
+      "cweIds": [
+        "CWE-74"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -381,15 +430,16 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-74"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2024-29041",
       "package": "express",
       "installedVersion": "4.18.2",
+      "cweIds": [
+        "CWE-601",
+        "CWE-1286"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -415,10 +465,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-601",
-        "CWE-1286"
-      ],
       "incomplete": [
         "lib/response.js: changes code outside a named function"
       ]
@@ -427,22 +473,23 @@
       "id": "CVE-2024-43796",
       "package": "express",
       "installedVersion": "4.18.2",
+      "cweIds": [
+        "CWE-79"
+      ],
       "source": "commit-diff",
       "functions": [
         {
           "commit": "https://github.com/expressjs/express/commit/54271f69b511fea198471e6ff3400ab805d6b553",
-          "name": "redirect",
+          "name": "html",
           "file": "lib/response.js",
-          "startLine": 945,
-          "endLine": 989,
-          "preFix": "978dbd043260a818a9979e0b786d8d740541a2925b7623694a6ba109efd2bfa6",
+          "startLine": 970,
+          "endLine": 973,
+          "assigned": true,
+          "preFix": "63678f5f442f7dfb413a68b29fd7a5002f7f1b060fc4289c9845001f943dcb04",
           "postFix": [
-            "016165002dff708437dbc5791081e73ecdf592265512d70672759ac8ace90d7d"
+            "c3336fd7c9aa60d9e43c97b7f9d7ae22f5843b67c31246c9e13d68bd00f774c1"
           ]
         }
-      ],
-      "cweIds": [
-        "CWE-79"
       ],
       "incomplete": []
     },
@@ -450,6 +497,9 @@
       "id": "CVE-2026-4800",
       "package": "lodash",
       "installedVersion": "4.17.21",
+      "cweIds": [
+        "CWE-94"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -464,15 +514,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-94"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
       "package": "lodash",
       "installedVersion": "4.17.21",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -498,15 +548,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1321"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-15603",
       "package": "morgan",
       "installedVersion": "1.10.0",
+      "cweIds": [
+        "CWE-117"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -543,22 +593,26 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-117"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-5078",
       "package": "morgan",
       "installedVersion": "1.10.0",
-      "error": "Extraction failed",
-      "exitCode": 1
+      "cweIds": [
+        "CWE-117"
+      ],
+      "source": null,
+      "functions": [],
+      "error": "No patch link and no LLM: set VF_EXTRACT_LLM_COMMAND for CVEs without patch links"
     },
     {
       "id": "CVE-2026-87859",
       "package": "morgan",
       "installedVersion": "1.10.0",
+      "cweIds": [
+        "CWE-117"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -573,15 +627,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-117"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-67213",
       "package": "nanoid",
       "installedVersion": "3.3.6",
+      "cweIds": [
+        "CWE-835"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -695,15 +749,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-835"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-67214",
       "package": "nanoid",
       "installedVersion": "3.3.6",
+      "cweIds": [
+        "CWE-835"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -751,15 +805,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-835"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-73086",
       "package": "nanoid",
       "installedVersion": "3.3.6",
+      "cweIds": [
+        "CWE-190"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -796,22 +850,189 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-190"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2024-55565",
       "package": "nanoid",
       "installedVersion": "3.3.6",
-      "error": "Extraction failed",
-      "exitCode": 1
+      "cweIds": [
+        "CWE-835"
+      ],
+      "source": null,
+      "functions": [],
+      "error": "No patch link and no LLM: set VF_EXTRACT_LLM_COMMAND for CVEs without patch links",
+      "release": {
+        "before": "3.3.7",
+        "fixed": "3.3.8",
+        "functions": [
+          {
+            "name": "random",
+            "file": "async/index.browser.cjs"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "async/index.browser.cjs"
+          },
+          {
+            "name": "nanoid",
+            "file": "async/index.browser.cjs"
+          },
+          {
+            "name": "random",
+            "file": "async/index.browser.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "async/index.browser.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "async/index.browser.js"
+          },
+          {
+            "name": "random",
+            "file": "async/index.cjs"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "async/index.cjs"
+          },
+          {
+            "name": "tick",
+            "file": "async/index.cjs"
+          },
+          {
+            "name": "nanoid",
+            "file": "async/index.cjs"
+          },
+          {
+            "name": "random",
+            "file": "async/index.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "async/index.js"
+          },
+          {
+            "name": "tick",
+            "file": "async/index.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "async/index.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "async/index.native.js"
+          },
+          {
+            "name": "tick",
+            "file": "async/index.native.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "async/index.native.js"
+          },
+          {
+            "name": "random",
+            "file": "index.browser.cjs"
+          },
+          {
+            "name": "customRandom",
+            "file": "index.browser.cjs"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "index.browser.cjs"
+          },
+          {
+            "name": "nanoid",
+            "file": "index.browser.cjs"
+          },
+          {
+            "name": "random",
+            "file": "index.browser.js"
+          },
+          {
+            "name": "customRandom",
+            "file": "index.browser.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "index.browser.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "index.browser.js"
+          },
+          {
+            "name": "fillPool",
+            "file": "index.cjs"
+          },
+          {
+            "name": "random",
+            "file": "index.cjs"
+          },
+          {
+            "name": "customRandom",
+            "file": "index.cjs"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "index.cjs"
+          },
+          {
+            "name": "nanoid",
+            "file": "index.cjs"
+          },
+          {
+            "name": "fillPool",
+            "file": "index.js"
+          },
+          {
+            "name": "random",
+            "file": "index.js"
+          },
+          {
+            "name": "customRandom",
+            "file": "index.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "index.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "index.js"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "non-secure/index.cjs"
+          },
+          {
+            "name": "nanoid",
+            "file": "non-secure/index.cjs"
+          },
+          {
+            "name": "customAlphabet",
+            "file": "non-secure/index.js"
+          },
+          {
+            "name": "nanoid",
+            "file": "non-secure/index.js"
+          }
+        ],
+        "incomplete": []
+      }
     },
     {
       "id": "CVE-2025-7339",
       "package": "on-headers",
       "installedVersion": "1.0.2",
+      "cweIds": [
+        "CWE-241"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -826,15 +1047,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-241"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2024-45296",
       "package": "path-to-regexp",
       "installedVersion": "0.1.7",
+      "cweIds": [
+        "CWE-1333"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -869,15 +1090,26 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1333"
-      ],
-      "incomplete": []
+      "incomplete": [],
+      "release": {
+        "before": "0.1.9",
+        "fixed": "0.1.10",
+        "functions": [
+          {
+            "name": "pathtoRegexp",
+            "file": "index.js"
+          }
+        ],
+        "incomplete": []
+      }
     },
     {
       "id": "CVE-2024-52798",
       "package": "path-to-regexp",
       "installedVersion": "0.1.7",
+      "cweIds": [
+        "CWE-1333"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -892,22 +1124,26 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1333"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-4867",
       "package": "path-to-regexp",
       "installedVersion": "0.1.7",
-      "error": "Extraction failed",
-      "exitCode": 1
+      "cweIds": [
+        "CWE-1333"
+      ],
+      "source": null,
+      "functions": [],
+      "error": "No patch link and no LLM: set VF_EXTRACT_LLM_COMMAND for CVEs without patch links"
     },
     {
       "id": "CVE-2024-45296",
       "package": "path-to-regexp",
       "installedVersion": "1.8.0",
+      "cweIds": [
+        "CWE-1333"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -942,15 +1178,28 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1333"
-      ],
-      "incomplete": []
+      "incomplete": [],
+      "release": {
+        "before": "1.8.0",
+        "fixed": "1.9.0",
+        "functions": [
+          {
+            "name": "parse",
+            "file": "index.js"
+          }
+        ],
+        "incomplete": []
+      }
     },
     {
       "id": "CVE-2026-90711",
       "package": "proxy-addr",
       "installedVersion": "2.0.7",
+      "cweIds": [
+        "CWE-290",
+        "CWE-348",
+        "CWE-697"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -978,17 +1227,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-290",
-        "CWE-348",
-        "CWE-697"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2025-15284",
       "package": "qs",
       "installedVersion": "6.11.0",
+      "cweIds": [
+        "CWE-20"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1212,9 +1459,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-20"
-      ],
       "incomplete": [
         "lib/utils.js: changes code outside a named function",
         "test/parse.js: changes code outside a named function",
@@ -1225,6 +1469,10 @@
       "id": "CVE-2026-110816",
       "package": "qs",
       "installedVersion": "6.11.0",
+      "cweIds": [
+        "CWE-248",
+        "CWE-704"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1382,10 +1630,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-248",
-        "CWE-704"
-      ],
       "incomplete": [
         "test/stringify.js: changes code outside a named function"
       ]
@@ -1394,6 +1638,10 @@
       "id": "CVE-2026-82417",
       "package": "qs",
       "installedVersion": "6.11.0",
+      "cweIds": [
+        "CWE-248",
+        "CWE-703"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1562,10 +1810,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-248",
-        "CWE-703"
-      ],
       "incomplete": [
         "test/stringify.js: changes code outside a named function",
         "test/utils.js: changes code outside a named function"
@@ -1575,6 +1819,9 @@
       "id": "CVE-2026-2391",
       "package": "qs",
       "installedVersion": "6.11.0",
+      "cweIds": [
+        "CWE-20"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1633,9 +1880,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-20"
-      ],
       "incomplete": [
         "test/parse.js: changes code outside a named function"
       ]
@@ -1644,6 +1888,9 @@
       "id": "CVE-2024-43799",
       "package": "send",
       "installedVersion": "0.18.0",
+      "cweIds": [
+        "CWE-79"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1658,15 +1905,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-79"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2024-43800",
       "package": "serve-static",
       "installedVersion": "1.15.0",
+      "cweIds": [
+        "CWE-79"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1692,9 +1939,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-79"
-      ],
       "incomplete": []
     }
   ],
@@ -1703,10 +1947,35 @@
       "id": "CVE-2022-23539",
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-327"
+      ],
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "sign.js",
+          "startLine": 78,
+          "endLine": 237,
+          "assigned": true,
+          "preFix": "6c4fd22e692bf60d845a2e6f9d0e980af06f4a78273828ecbcfa5ebf18ce3b8c",
+          "postFix": [
+            "e7a0bc61d1411c6eb6daa739112c3c3553e478aa42e6b69aeeb7661a57ade105"
+          ]
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "verify.js",
+          "startLine": 20,
+          "endLine": 250,
+          "assigned": true,
+          "preFix": "ab6e198dc2256500fef7a21a1b796459416c4a127a18f6eb4066cfbd4abef1ba",
+          "postFix": [
+            "6eee839c4eefc0c7d5715693e11d6ebee6dcc8db100c4133bd1d093f3597ad20"
+          ]
+        }
       ],
       "incomplete": [
         "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
@@ -1720,11 +1989,36 @@
       "id": "CVE-2022-23540",
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-287",
         "CWE-347"
+      ],
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "sign.js",
+          "startLine": 78,
+          "endLine": 237,
+          "assigned": true,
+          "preFix": "6c4fd22e692bf60d845a2e6f9d0e980af06f4a78273828ecbcfa5ebf18ce3b8c",
+          "postFix": [
+            "e7a0bc61d1411c6eb6daa739112c3c3553e478aa42e6b69aeeb7661a57ade105"
+          ]
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "verify.js",
+          "startLine": 20,
+          "endLine": 250,
+          "assigned": true,
+          "preFix": "ab6e198dc2256500fef7a21a1b796459416c4a127a18f6eb4066cfbd4abef1ba",
+          "postFix": [
+            "6eee839c4eefc0c7d5715693e11d6ebee6dcc8db100c4133bd1d093f3597ad20"
+          ]
+        }
       ],
       "incomplete": [
         "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
@@ -1738,11 +2032,36 @@
       "id": "CVE-2022-23541",
       "package": "jsonwebtoken",
       "installedVersion": "8.5.1",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-287",
         "CWE-1259"
+      ],
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "sign.js",
+          "startLine": 78,
+          "endLine": 237,
+          "assigned": true,
+          "preFix": "6c4fd22e692bf60d845a2e6f9d0e980af06f4a78273828ecbcfa5ebf18ce3b8c",
+          "postFix": [
+            "e7a0bc61d1411c6eb6daa739112c3c3553e478aa42e6b69aeeb7661a57ade105"
+          ]
+        },
+        {
+          "commit": "https://github.com/auth0/node-jsonwebtoken/commit/e1fa9dcc12054a8681db4e6373da1b30cf7016e3",
+          "name": "exports",
+          "file": "verify.js",
+          "startLine": 20,
+          "endLine": 250,
+          "assigned": true,
+          "preFix": "ab6e198dc2256500fef7a21a1b796459416c4a127a18f6eb4066cfbd4abef1ba",
+          "postFix": [
+            "6eee839c4eefc0c7d5715693e11d6ebee6dcc8db100c4133bd1d093f3597ad20"
+          ]
+        }
       ],
       "incomplete": [
         "lib/asymmetricKeyDetailsSupported.js: adds a JavaScript file",
@@ -1758,6 +2077,9 @@
       "id": "CVE-2021-23337",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-94"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1771,9 +2093,6 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ],
-      "cweIds": [
-        "CWE-94"
       ],
       "incomplete": []
     },
@@ -1781,6 +2100,9 @@
       "id": "CVE-2026-4800",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-94"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1795,15 +2117,13 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-94"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2020-28500",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [],
       "source": "commit-diff",
       "functions": [
         {
@@ -1840,13 +2160,15 @@
           ]
         }
       ],
-      "cweIds": [],
       "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1871,9 +2193,6 @@
             "58ef1dfa67010f0b4ea051d3c01b020f91fff48d057d4bf63a996ae37086d761"
           ]
         }
-      ],
-      "cweIds": [
-        "CWE-1321"
       ],
       "incomplete": []
     }
@@ -1883,6 +2202,9 @@
       "id": "CVE-2021-23337",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-94"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1896,9 +2218,6 @@
             "31c1866c36728362c10b9949366259718ae3b28a235dc307360395e2c44a969c"
           ]
         }
-      ],
-      "cweIds": [
-        "CWE-94"
       ],
       "incomplete": []
     },
@@ -1906,6 +2225,9 @@
       "id": "CVE-2026-4800",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-94"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1920,15 +2242,13 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-94"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2020-28500",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [],
       "source": "commit-diff",
       "functions": [
         {
@@ -1965,13 +2285,15 @@
           ]
         }
       ],
-      "cweIds": [],
       "incomplete": []
     },
     {
       "id": "CVE-2025-13465",
       "package": "lodash",
       "installedVersion": "4.17.20",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -1997,9 +2319,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1321"
-      ],
       "incomplete": []
     }
   ],
@@ -2008,6 +2327,9 @@
       "id": "CVE-2021-44906",
       "package": "minimist",
       "installedVersion": "0.0.8",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2055,15 +2377,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1321"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2020-7598",
       "package": "minimist",
       "installedVersion": "0.0.8",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2100,9 +2422,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1321"
-      ],
       "incomplete": []
     }
   ],
@@ -2111,10 +2430,23 @@
       "id": "CVE-2025-7783",
       "package": "form-data",
       "installedVersion": "2.3.3",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-330"
+      ],
+      "source": "commit-diff",
+      "functions": [
+        {
+          "commit": "https://github.com/form-data/form-data/commit/3d1723080e6577a66f17f163ecd345a21d8d0fd0",
+          "name": "_generateBoundary",
+          "file": "lib/form_data.js",
+          "startLine": 344,
+          "endLine": 354,
+          "assigned": true,
+          "preFix": "33635b12eac70985ac64853736f4bcc600ad19810f8b2e37225670dfecb028ad",
+          "postFix": [
+            "bd45dd9f6baf5e371dc6ebe938650f17434e000e2b5d7a6434270c69b3d7c392"
+          ]
+        }
       ],
       "incomplete": [
         "lib/form_data.js: changes code outside a named function"
@@ -2124,17 +2456,20 @@
       "id": "CVE-2026-12143",
       "package": "form-data",
       "installedVersion": "2.3.3",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-93"
       ],
+      "source": "commit-diff",
+      "functions": [],
       "incomplete": []
     },
     {
       "id": "CVE-2025-15284",
       "package": "qs",
       "installedVersion": "6.5.6",
+      "cweIds": [
+        "CWE-20"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2358,9 +2693,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-20"
-      ],
       "incomplete": [
         "lib/utils.js: changes code outside a named function",
         "test/parse.js: changes code outside a named function",
@@ -2371,6 +2703,10 @@
       "id": "CVE-2026-82417",
       "package": "qs",
       "installedVersion": "6.5.6",
+      "cweIds": [
+        "CWE-248",
+        "CWE-703"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2539,10 +2875,6 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-248",
-        "CWE-703"
-      ],
       "incomplete": [
         "test/stringify.js: changes code outside a named function",
         "test/utils.js: changes code outside a named function"
@@ -2552,6 +2884,9 @@
       "id": "CVE-2023-28155",
       "package": "request",
       "installedVersion": "2.88.2",
+      "cweIds": [
+        "CWE-918"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2567,6 +2902,18 @@
         },
         {
           "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+          "name": "onRequest",
+          "file": "lib/redirect.js",
+          "startLine": 19,
+          "endLine": 43,
+          "assigned": true,
+          "preFix": "413e52b55ccdb99242e4d0c35ef17ac206ec297c8246679140f410b31db6dfb4",
+          "postFix": [
+            "4b28aa5c389d170af149c42527da129068f3e7efa68aa79f3ef999e905f45039"
+          ]
+        },
+        {
+          "commit": "https://github.com/cypress-io/request/commit/c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
           "name": "processRedirect",
           "file": "lib/redirect.js",
           "startLine": 86,
@@ -2577,17 +2924,15 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-918"
-      ],
-      "incomplete": [
-        "lib/redirect.js: changes code outside a named function"
-      ]
+      "incomplete": []
     },
     {
       "id": "CVE-2023-26136",
       "package": "tough-cookie",
       "installedVersion": "2.5.0",
+      "cweIds": [
+        "CWE-1321"
+      ],
       "source": "commit-diff",
       "functions": [
         {
@@ -2657,21 +3002,18 @@
           ]
         }
       ],
-      "cweIds": [
-        "CWE-1321"
-      ],
       "incomplete": []
     },
     {
       "id": "CVE-2026-41907",
       "package": "uuid",
       "installedVersion": "3.4.0",
-      "source": "commit-diff",
-      "functions": [],
       "cweIds": [
         "CWE-787",
         "CWE-823"
       ],
+      "source": "commit-diff",
+      "functions": [],
       "incomplete": []
     }
   ]
