@@ -1,0 +1,3377 @@
+[
+  {
+    "repository": "Ebony-Vinyl/dsh-our-free-model",
+    "stars": 102676,
+    "commit": "f129b04a09442b6ca5b4aecf0f263fdd97993ebc"
+  },
+  {
+    "repository": "louislam/uptime-kuma",
+    "stars": 96025,
+    "commit": "45eaf9d33836029ea6376b68468a2e744824db23"
+  },
+  {
+    "repository": "expressjs/express",
+    "stars": 69956,
+    "commit": "e03a2190838207846d5e62001d5b3757bba1eb02"
+  },
+  {
+    "repository": "google/zx",
+    "stars": 45895,
+    "commit": "3b04a6ae3e34b1a7ee6b925f1efcceb901f0d8a5"
+  },
+  {
+    "repository": "gethomepage/homepage",
+    "stars": 34304,
+    "commit": "ebe8c3f0836651c592057bdf89e254f8ef5cd3b3"
+  },
+  {
+    "repository": "jackwener/OpenCLI",
+    "stars": 33904,
+    "commit": "58cef043024beae4396624d38f22d8dc098c64e1"
+  },
+  {
+    "repository": "jarrodwatts/claude-hud",
+    "stars": 29454,
+    "commit": "34bd955b6d42937ab6f34e3bee7c6b3deeade1a7"
+  },
+  {
+    "repository": "DuarteSantos8/openGym",
+    "stars": 28037,
+    "commit": "1160bc003c7f568482331a089dcba18e6a472036"
+  },
+  {
+    "repository": "qeeqbox/social-analyzer",
+    "stars": 24781,
+    "commit": "c585f429dcd08f390a47b5817946b880df0cc534"
+  },
+  {
+    "repository": "goldbergyoni/javascript-testing-best-practices",
+    "stars": 24617,
+    "commit": "63a2bb07bb718d0a34a9c1249ef0df9b1266dad8"
+  },
+  {
+    "repository": "vercel/pkg",
+    "stars": 24275,
+    "commit": "9066ceeb391d9c7ba6aba650109c2fa3f8e088eb"
+  },
+  {
+    "repository": "jaredhanson/passport",
+    "stars": 23507,
+    "commit": "217018dbc46dcd4118dd6f2c60c8d97010c587f8"
+  },
+  {
+    "repository": "chalk/chalk",
+    "stars": 23343,
+    "commit": "96a79b9fd859b1d0b9e2d2a6ea53803262f22a7f"
+  },
+  {
+    "repository": "svg/svgo",
+    "stars": 22899,
+    "commit": "8b555c50e2e53be34d99afa1db61c6be5d9d1311"
+  },
+  {
+    "repository": "avajs/ava",
+    "stars": 20821,
+    "commit": "7ca1ded24e6bc67c9ad6d83977e3c2385443c917"
+  },
+  {
+    "repository": "ersinkoc/phonebox",
+    "stars": 20659,
+    "commit": "9cc18567d448781a19bc693e355b192a6d579bf7"
+  },
+  {
+    "repository": "JoeanAmier/TikTokDownloader",
+    "stars": 18410,
+    "commit": "c2028c7fb9d0ba01b047198b5cb01770ad980ab9"
+  },
+  {
+    "repository": "alam00000/bentopdf",
+    "stars": 16880,
+    "commit": "e31d002bd77b953e9cda04061751bb9b0eba6eb1"
+  },
+  {
+    "repository": "audiobookshelf/audiobookshelf",
+    "stars": 15497,
+    "commit": "9d005176c705f6d7bc6df0a0eb1533583acb93ff"
+  },
+  {
+    "repository": "nswbmw/N-blog",
+    "stars": 15343,
+    "commit": "c842ec496fd90667bcb1acd8c9dd42aa3985526d"
+  },
+  {
+    "repository": "HabitRPG/habitica",
+    "stars": 14398,
+    "commit": "cf2457b35e3102af31e25ec55dffef6862238d5b"
+  },
+  {
+    "repository": "automatisch/automatisch",
+    "stars": 14066,
+    "commit": "41f3c56a163103cae761bb44f03638cb84e859ee"
+  },
+  {
+    "repository": "FormidableLabs/webpack-dashboard",
+    "stars": 13941,
+    "commit": "9333a27e4b8f784fee13132df4f88e73aca3ca31"
+  },
+  {
+    "repository": "JoeanAmier/XHS-Downloader",
+    "stars": 13798,
+    "commit": "798efad312117471105b017c96b8010f3bc0ddc7"
+  },
+  {
+    "repository": "pomber/git-history",
+    "stars": 13674,
+    "commit": "a20f6085cf9055b350a4db13cea6e013936da9cd"
+  },
+  {
+    "repository": "bailicangdu/node-elm",
+    "stars": 12298,
+    "commit": "32ea999c63f59db4f6fb05e3227bc305663782f0"
+  },
+  {
+    "repository": "PipedreamHQ/pipedream",
+    "stars": 11827,
+    "commit": "0241cc942c3ae807a6383fe31b340bf2d46268e6"
+  },
+  {
+    "repository": "HarnessMD/munder-difflin",
+    "stars": 10782,
+    "commit": "81233680c0c988f3a82cce1b2426ead48d611c17"
+  },
+  {
+    "repository": "restify/node-restify",
+    "stars": 10695,
+    "commit": "71e09da528112619ec42b600a2bbab240e3eff60"
+  },
+  {
+    "repository": "tariqbuilds/linux-dash",
+    "stars": 10572,
+    "commit": "186a802ea76e8bfcab7e8e7ebc533b74f80306fc"
+  },
+  {
+    "repository": "mdiri-ai/SoduWork",
+    "stars": 10361,
+    "commit": "504733c751a795d9ddbb9d0af50d11fab20d8856"
+  },
+  {
+    "repository": "goofychris/art-template",
+    "stars": 9831,
+    "commit": "d09a96dd85ef3671286157d8a0c75948b90a3ebb"
+  },
+  {
+    "repository": "grocy/grocy",
+    "stars": 9821,
+    "commit": "363b771d62f4af5fb567aa8c8ed3c9d407af67cd"
+  },
+  {
+    "repository": "klaudiosinani/taskbook",
+    "stars": 9351,
+    "commit": "49b760a76c5b96caf4a3abd821fffa9b819092a0"
+  },
+  {
+    "repository": "terkelg/prompts",
+    "stars": 9309,
+    "commit": "58771d2911fc2a9c3751a0143ed66cf4321c8514"
+  },
+  {
+    "repository": "klaudiosinani/signale",
+    "stars": 9167,
+    "commit": "a0119bb6b3b4d63b51318585c06d519c54897333"
+  },
+  {
+    "repository": "release-it/release-it",
+    "stars": 9091,
+    "commit": "12c6a5923eb8f68d8427e6e72e4a1b39d2fdaf46"
+  },
+  {
+    "repository": "GetStream/Winds",
+    "stars": 9069,
+    "commit": "23c0e6d44cf57d65960094c5b238820e502b16b1"
+  },
+  {
+    "repository": "expressjs/morgan",
+    "stars": 8202,
+    "commit": "b1272e70812dbc504321eeb5a43d14b0822c150d"
+  },
+  {
+    "repository": "hotheadhacker/no-as-a-service",
+    "stars": 8048,
+    "commit": "e6b4218394f3ab6c513caaf2ec2e3e88d03d124c"
+  },
+  {
+    "repository": "conventional-changelog/standard-version",
+    "stars": 7984,
+    "commit": "d70752c463991d34fa192e0332d7e4efacad78ba"
+  },
+  {
+    "repository": "enquirer/enquirer",
+    "stars": 7953,
+    "commit": "70bdb0fedc3ed355d9d8fe4f00ac9b3874f94f61"
+  },
+  {
+    "repository": "webpack/webpack-dev-server",
+    "stars": 7850,
+    "commit": "aedfd38df5d29caf1d585431537cccca3ccd52fc"
+  },
+  {
+    "repository": "sindresorhus/np",
+    "stars": 7708,
+    "commit": "5ca53e9a04158b2fa544fb9523ecb7e6b2db7ddc"
+  },
+  {
+    "repository": "plopjs/plop",
+    "stars": 7690,
+    "commit": "0c90e7ef93ffa5f40b10fe8f53d3cc23adee5a8e"
+  },
+  {
+    "repository": "hagopj13/node-express-boilerplate",
+    "stars": 7663,
+    "commit": "179ae84efec61b14206d0305d941daed6c6d07f9"
+  },
+  {
+    "repository": "OpenSignLabs/OpenSign",
+    "stars": 7479,
+    "commit": "e0b8490506baa5b8a7c7a30a85e7dbd790e5e3be"
+  },
+  {
+    "repository": "QingYunA/answer-me-with-html",
+    "stars": 7154,
+    "commit": "0cb929d89232ab64a70c96620410f026a43b087a"
+  },
+  {
+    "repository": "sandstorm-org/sandstorm",
+    "stars": 7107,
+    "commit": "0283d2a309d4bfb62c02eea91a1b9abc14045cd6"
+  },
+  {
+    "repository": "sindresorhus/fkill-cli",
+    "stars": 7008,
+    "commit": "2afe64c9110612ef377d0aa8fdcf8c0ba8d940a1"
+  },
+  {
+    "repository": "janus-sh/Janus",
+    "stars": 6561,
+    "commit": "d986b349ea73e48a93cf7b905e48a678e2dc674e"
+  },
+  {
+    "repository": "nikolaeu/numi",
+    "stars": 6555,
+    "commit": "da6d4165144fa7ec9efae550d49cd4058c9813b5"
+  },
+  {
+    "repository": "expressjs/session",
+    "stars": 6357,
+    "commit": "6f32312b6fcec056db7566e8d4f56cf8c1df87f3"
+  },
+  {
+    "repository": "expressjs/cors",
+    "stars": 6200,
+    "commit": "5317ebe670db2aaebc1d496eb5d33493deefb3ed"
+  },
+  {
+    "repository": "jondot/hygen",
+    "stars": 5921,
+    "commit": "26f76d8dede565b2bf38d0b9e9f3009ee2c8f9ae"
+  },
+  {
+    "repository": "darkzOGx/youtube-automation-agent",
+    "stars": 5880,
+    "commit": "81e0d5474d734f2fca85d297756c4b9db259d3a7"
+  },
+  {
+    "repository": "mysticatea/npm-run-all",
+    "stars": 5829,
+    "commit": "bf91f94ce597aa61da37d2e4208ce8c48bc86673"
+  },
+  {
+    "repository": "dthree/vorpal",
+    "stars": 5614,
+    "commit": "51f5e2b545631b6a86c9781c274a1b0916a67ee8"
+  },
+  {
+    "repository": "expressjs/body-parser",
+    "stars": 5506,
+    "commit": "3767560e6de1fa7f981590545d4b1190890f5391"
+  },
+  {
+    "repository": "Manavarya09/design-extract",
+    "stars": 5439,
+    "commit": "a6e441460743aa0db478f01363b2c6876bbd761e"
+  },
+  {
+    "repository": "sindresorhus/create-dmg",
+    "stars": 5399,
+    "commit": "0da89d104885daf019498a17da6e1c0203c2a9ed"
+  },
+  {
+    "repository": "CodeGenieApp/serverless-express",
+    "stars": 5251,
+    "commit": "68a1ac211094375a53eb56336593380a40ef90fe"
+  },
+  {
+    "repository": "mermaid-js/mermaid-cli",
+    "stars": 5240,
+    "commit": "1423a0d7967d275a9d360ba0617f569550827c8b"
+  },
+  {
+    "repository": "adrianhajdin/project_mern_memories",
+    "stars": 5119,
+    "commit": "9c2c4166ea359ef07417d112cb4b892ef47cb198"
+  },
+  {
+    "repository": "Javis603/token-monitor",
+    "stars": 5104,
+    "commit": "6cb5f8884ac232eefbf229f478418322d85dee8a"
+  },
+  {
+    "repository": "madhums/node-express-mongoose-demo",
+    "stars": 5081,
+    "commit": "8a134ab5deeef553d6de51d91d4ed8ee378acace"
+  },
+  {
+    "repository": "krakenjs/kraken-js",
+    "stars": 4908,
+    "commit": "01656bf883acf05ecf81a91aa5ccd4ba13c73a95"
+  },
+  {
+    "repository": "carloscuesta/gitmoji-cli",
+    "stars": 4828,
+    "commit": "c201c69cea1c26e7c7d062918851fd6fc5256c3b"
+  },
+  {
+    "repository": "danburzo/percollate",
+    "stars": 4706,
+    "commit": "40f23db39396e8d3248a6bd3a11e955bfd2de262"
+  },
+  {
+    "repository": "jsonresume/resume-cli",
+    "stars": 4698,
+    "commit": "6e06ccff389f9ef75970f9b8fd703e769f107a99"
+  },
+  {
+    "repository": "preactjs/preact-cli",
+    "stars": 4653,
+    "commit": "e826f7caab0d07a27188aab04ca6e9d7d7c35314"
+  },
+  {
+    "repository": "Yomguithereal/react-blessed",
+    "stars": 4489,
+    "commit": "b686438af2726111637ef17b998f0f6967623640"
+  },
+  {
+    "repository": "goldbergyoni/nodejs-testing-best-practices",
+    "stars": 4418,
+    "commit": "21178757151ffa91bc126150b2b2d079304730ef"
+  },
+  {
+    "repository": "lirantal/nodejs-cli-apps-best-practices",
+    "stars": 4164,
+    "commit": "6a3735f18eca55a0712aef9d3d6017b6b8346f7f"
+  },
+  {
+    "repository": "simov/grant",
+    "stars": 4163,
+    "commit": "500ab2066e177f14856fd50bf0b507651111692b"
+  },
+  {
+    "repository": "nklayman/vue-cli-plugin-electron-builder",
+    "stars": 4052,
+    "commit": "b51147fa865b8c90d3bb59d43f2bb2045ee3fb41"
+  },
+  {
+    "repository": "panva/node-oidc-provider",
+    "stars": 3879,
+    "commit": "189b5b9aa9096e71ec83276af93c40f20bbbd5e3"
+  },
+  {
+    "repository": "huangxd-/danmu_api",
+    "stars": 3860,
+    "commit": "81c7bb17c7fb27c6f58a8236e7b0a8bd771fc719"
+  },
+  {
+    "repository": "john-smilga/node-express-course",
+    "stars": 3860,
+    "commit": "4744007e271d3956c51a0fa5062029987d2709a9"
+  },
+  {
+    "repository": "redfin/react-server",
+    "stars": 3858,
+    "commit": "572ff229d51d25515ab4b8f13cd15a87cd787f61"
+  },
+  {
+    "repository": "async-labs/builderbook",
+    "stars": 3783,
+    "commit": "a71c72e21d8aeb9f00da33d5199b47dd90b7aef0"
+  },
+  {
+    "repository": "azat-co/practicalnode",
+    "stars": 3767,
+    "commit": "be292d1a31bfb71c355fded6ba15b0333dc5c7be"
+  },
+  {
+    "repository": "flow-typed/flow-typed",
+    "stars": 3753,
+    "commit": "f229a4c26ef4fed7dd6812607f232f27865e5175"
+  },
+  {
+    "repository": "rohan-paul/Awesome-JavaScript-Interviews",
+    "stars": 3740,
+    "commit": "893557c58670b13867069dbb1c2d3d880b73bf01"
+  },
+  {
+    "repository": "biolend83/tubehaus",
+    "stars": 3729,
+    "commit": "8059fed7bac491369fbbc4da9f438616d7723f66"
+  },
+  {
+    "repository": "sindresorhus/meow",
+    "stars": 3722,
+    "commit": "1f3ec6cfd29a2df43ad637023be57001db49c410"
+  },
+  {
+    "repository": "homerchen19/nba-go",
+    "stars": 3718,
+    "commit": "4d390c388d347bdf118093af97e67142765e9ec3"
+  },
+  {
+    "repository": "chrisvel/tududi",
+    "stars": 3638,
+    "commit": "bb25a1623f82b9442e133eeb212cfb312056c09d"
+  },
+  {
+    "repository": "chuspeeism/dashi-taskboard",
+    "stars": 3620,
+    "commit": "7ac760164be7737669f58017efe4b494f153393c"
+  },
+  {
+    "repository": "animir/node-rate-limiter-flexible",
+    "stars": 3615,
+    "commit": "dd34f0d7eafc6a95f79d8e8f8e52bd9a3e417387"
+  },
+  {
+    "repository": "RafalWilinski/express-status-monitor",
+    "stars": 3605,
+    "commit": "8ff29e7c4a98e2adffa27689b3b80b2f33ea8b0f"
+  },
+  {
+    "repository": "ssbc/patchwork",
+    "stars": 3565,
+    "commit": "55fc93a9190c25f467ead205ab8d676b5191dbd4"
+  },
+  {
+    "repository": "jaredhanson/oauth2orize",
+    "stars": 3531,
+    "commit": "89d1b285b6e9c9a7d8a42793c8992ae7e324ad5c"
+  },
+  {
+    "repository": "miroslavpejic85/mirotalksfu",
+    "stars": 3196,
+    "commit": "9f9e2a953963cf7a68276e17e4ca5c7a3cadff6c"
+  },
+  {
+    "repository": "SynkraAI/aiox-core",
+    "stars": 3161,
+    "commit": "4ef6530ff03b83aea953e4a426f95e012b8b70c5"
+  },
+  {
+    "repository": "dwgx/WindsurfAPI",
+    "stars": 3161,
+    "commit": "f261a2dad2f1e5a274bdec7e486fbb520362e507"
+  },
+  {
+    "repository": "NaturalIntelligence/fast-xml-parser",
+    "stars": 3154,
+    "commit": "dc3217395312da9b4707f96f9b43d73f4b8e4fd1"
+  },
+  {
+    "repository": "ExpressGateway/express-gateway",
+    "stars": 3025,
+    "commit": "a294cac39c98d66f5750c424a24e0bb8ce351c1c"
+  },
+  {
+    "repository": "tellform/tellform",
+    "stars": 3016,
+    "commit": "d5c94ce67fbd5edfc6674703ff799ef330a872a0"
+  },
+  {
+    "repository": "konstantinruge/notion-clone",
+    "stars": 2953,
+    "commit": "091d0c3d163a97a15af5ed659bcd486fdc5a8f86"
+  },
+  {
+    "repository": "gamosoft/NoteDiscovery",
+    "stars": 2921,
+    "commit": "2fb85d68871d6383599c1f1c2f7b409f1700a9e8"
+  },
+  {
+    "repository": "kunalkapadia/express-mongoose-es6-rest-api",
+    "stars": 2915,
+    "commit": "247fedde56e380fae720ce65ff65a7d0b034b3e2"
+  },
+  {
+    "repository": "ryanlelek/Raneto",
+    "stars": 2902,
+    "commit": "f105a7e2e0b34fe39ec2d2582e5e88a7eb0c0950"
+  },
+  {
+    "repository": "mrwill84/DOClever",
+    "stars": 2891,
+    "commit": "6ea659bb3057810967854c878a804c9681ee45db"
+  },
+  {
+    "repository": "Kritt-ai/open-kritt",
+    "stars": 2885,
+    "commit": "ab240adc8d5731a45f8a8218ff03a6a3ac382e6e"
+  },
+  {
+    "repository": "icebob/vue-express-mongo-boilerplate",
+    "stars": 2816,
+    "commit": "fd48e4af64ec76cb03ccb0c86d3919732f149938"
+  },
+  {
+    "repository": "expressjs/compression",
+    "stars": 2809,
+    "commit": "0f9707417bd53d41a319fce8bdb80dfa08b435c8"
+  },
+  {
+    "repository": "junedomingo/react-native-rename",
+    "stars": 2771,
+    "commit": "3563c146d422988ce042225cf94ef40f7bbc5ece"
+  },
+  {
+    "repository": "stoatchat/self-hosted",
+    "stars": 2717,
+    "commit": "0c740a74062b0d0a082e8977c2e3302ccb2b9251"
+  },
+  {
+    "repository": "pod4g/hiper",
+    "stars": 2710,
+    "commit": "761cb97ee628b9da63910c2e509794c0ab357378"
+  },
+  {
+    "repository": "webpack/webpack-cli",
+    "stars": 2622,
+    "commit": "569ec6f5cba91c118b3af5e9981bfe1d46d86bcd"
+  },
+  {
+    "repository": "zkat/npx",
+    "stars": 2606,
+    "commit": "52ffdbbaa5c7057ffbfe4652fc52f7eddc215be3"
+  },
+  {
+    "repository": "sequelize/cli",
+    "stars": 2552,
+    "commit": "679054aea251572ac7f6fa152f5d9eff9dbbbe9c"
+  },
+  {
+    "repository": "mostafa-wahied/portracker",
+    "stars": 2551,
+    "commit": "d356529f4c6cb80ca79ee9f8b43a37e2bf3a83ef"
+  },
+  {
+    "repository": "dutiyesh/chrome-extension-cli",
+    "stars": 2457,
+    "commit": "83cb2f1cfa598a017f0cb9e010810f7adc744445"
+  },
+  {
+    "repository": "IrosTheBeggar/mStream",
+    "stars": 2455,
+    "commit": "17fc5fe7e7b6d480e60bb5bad9b885c0282fb35e"
+  },
+  {
+    "repository": "developit/express-es6-rest-api",
+    "stars": 2432,
+    "commit": "9b8c005a38a0de820eac7e319e81b4318c320630"
+  },
+  {
+    "repository": "nz-m/SocialEcho",
+    "stars": 2426,
+    "commit": "4dc6c7822bfff5c0b13e1b8098e8d7ae0084939a"
+  },
+  {
+    "repository": "atulmy/crate",
+    "stars": 2417,
+    "commit": "80402df9234d40f5c0cb8ccffabc62f1ee3bd1e9"
+  },
+  {
+    "repository": "xiufengsun/TokenTracker",
+    "stars": 2412,
+    "commit": "1a4962ab940b1b64eaed94badbab5867f1f9030b"
+  },
+  {
+    "repository": "form-data/form-data",
+    "stars": 2365,
+    "commit": "60dc6455e468bb0ffc560daf460153a7f51c5ef7"
+  },
+  {
+    "repository": "danielfsousa/express-rest-boilerplate",
+    "stars": 2352,
+    "commit": "b8bed6d7cfce3cf2ef89ec1b5e47b52dfc50e874"
+  },
+  {
+    "repository": "kgretzky/pwndrop",
+    "stars": 2295,
+    "commit": "385ba70248fa234e27cdb7ccf1745233a2f6b9f0"
+  },
+  {
+    "repository": "apconw/Aix-DB",
+    "stars": 2273,
+    "commit": "619b4089bbf786f0f1f704461b41d5c65385f066"
+  },
+  {
+    "repository": "postalsys/emailengine",
+    "stars": 2264,
+    "commit": "9602262ecb68aac8b9ab6db72439485dfcdb326f"
+  },
+  {
+    "repository": "BaldissaraMatheus/Tasks.md",
+    "stars": 2235,
+    "commit": "8f43374183fb4f1f7bd465b04b85ae4bde834827"
+  },
+  {
+    "repository": "klaudiosinani/qoa",
+    "stars": 2043,
+    "commit": "299f3879f871c59966727f9937c044bbb92f4e67"
+  },
+  {
+    "repository": "expressjs/cookie-parser",
+    "stars": 2036,
+    "commit": "1f2a3a2037c4efe01605e064e7cc326008be7287"
+  },
+  {
+    "repository": "kartikk221/hyper-express",
+    "stars": 2036,
+    "commit": "04ea6b4118606ba2cdc486299a81c7c81c1edc08"
+  },
+  {
+    "repository": "hua1995116/webchat",
+    "stars": 2024,
+    "commit": "d3f37273bff43b297148846c5122384d618149fc"
+  },
+  {
+    "repository": "Tencent/cloudbase-framework",
+    "stars": 1992,
+    "commit": "b3fb72025129787f920bbbe970b2954b23dc6763"
+  },
+  {
+    "repository": "akhilrex/podgrab",
+    "stars": 1990,
+    "commit": "032248091294dbf5b6a439a5afd93788a7cc647f"
+  },
+  {
+    "repository": "luoxue-victor/workflow",
+    "stars": 1988,
+    "commit": "721bd0e869beddb1473c79de541517af1294162c"
+  },
+  {
+    "repository": "polius/FileSync",
+    "stars": 1985,
+    "commit": "cf51fe49be86cece7d53892cf81eae45f54122a3"
+  },
+  {
+    "repository": "mohamedsamara/mern-ecommerce",
+    "stars": 1972,
+    "commit": "7f73dfbd68a27b6945fe7fbf654067004816d09e"
+  },
+  {
+    "repository": "f2e-awesome/knowledge",
+    "stars": 1968,
+    "commit": "81ca0902aa98fb60c83067e312924bfa28c3ba72"
+  },
+  {
+    "repository": "gildas-lormeau/SingleFileZ",
+    "stars": 1953,
+    "commit": "dc7f42ea9405705e05773a89ee7d7712055c348f"
+  },
+  {
+    "repository": "RD17/ambar",
+    "stars": 1941,
+    "commit": "2bdd0c32e89ecd562c7a97dfe9503086ba7f7475"
+  },
+  {
+    "repository": "webtorrent/bittorrent-tracker",
+    "stars": 1940,
+    "commit": "bd09d7c0fe2474f4163b7ed0b4ff58b521213d10"
+  },
+  {
+    "repository": "alexpinel/Dot",
+    "stars": 1916,
+    "commit": "db2728c905386cdbcb7d3e640b80aa9527903c15"
+  },
+  {
+    "repository": "DialmasterOrg/Youtarr",
+    "stars": 1908,
+    "commit": "e4df4f79427d1a1c3aa03f135efb8b1781ec47fa"
+  },
+  {
+    "repository": "ishtms/learn-nodejs-hard-way",
+    "stars": 1890,
+    "commit": "d2b072a2d144a7011bd51d0dd67ffbaba7db7e6b"
+  },
+  {
+    "repository": "marclou/mailcheap",
+    "stars": 1879,
+    "commit": "283fde026df1fe2a82e3f655dd743315dca0dcb9"
+  },
+  {
+    "repository": "inlife/nexrender",
+    "stars": 1869,
+    "commit": "91efc9c8af38721f2eadcc370b1fdfdbfbc96fce"
+  },
+  {
+    "repository": "kanishka-linux/reminiscence",
+    "stars": 1859,
+    "commit": "64cb91cdb77007350efa2d14a19f2686871355e2"
+  },
+  {
+    "repository": "expressjs/generator",
+    "stars": 1848,
+    "commit": "a1f384101a59cbade670e09b4d6f267c0759e9f1"
+  },
+  {
+    "repository": "janoside/btc-rpc-explorer",
+    "stars": 1800,
+    "commit": "26e282a06e87b645c6e0687e2503d26d1e623dea"
+  },
+  {
+    "repository": "variety/variety",
+    "stars": 1761,
+    "commit": "228f0650f43f64f4e8f7f95e0c1aa02a30eb2e54"
+  },
+  {
+    "repository": "orangecoding/fredy",
+    "stars": 1760,
+    "commit": "4809e60debc6484408558d4f44889b9356e14a8a"
+  },
+  {
+    "repository": "basir/node-react-ecommerce",
+    "stars": 1753,
+    "commit": "51896ab498b92f6ad81df5fdbc9e05f43c330b9c"
+  },
+  {
+    "repository": "forwardemail/forwardemail.net",
+    "stars": 1749,
+    "commit": "ec5679b2c65a6c53ef9e88c2d8613f6daf2ff6dd"
+  },
+  {
+    "repository": "gildas-lormeau/single-file-cli",
+    "stars": 1735,
+    "commit": "7249eec1cadb1d2c4979196482449fa9075627b5"
+  },
+  {
+    "repository": "panshak/accountill",
+    "stars": 1691,
+    "commit": "399f2a35dcdd542fc84ffaf4f35a064e62c6d22a"
+  },
+  {
+    "repository": "halfzebra/create-elm-app",
+    "stars": 1678,
+    "commit": "c4de5ef570d1586b528ee19576181ce00a1e3e21"
+  },
+  {
+    "repository": "ianstormtaylor/permit",
+    "stars": 1675,
+    "commit": "e981891dfe4c36de605418a795e2495a534af0ba"
+  },
+  {
+    "repository": "sapegin/mrm",
+    "stars": 1645,
+    "commit": "7cf2eb7562696a6881330d001c5d9fdb610bf1ef"
+  },
+  {
+    "repository": "jsososo/QQMusicApi",
+    "stars": 1642,
+    "commit": "13b08afd3180cc74d76fff208956b77a560abd22"
+  },
+  {
+    "repository": "jorgebucaran/colorette",
+    "stars": 1623,
+    "commit": "fdfab65a93faa31f4335eb0bb945a306a732f023"
+  },
+  {
+    "repository": "crsandeep/simple-react-full-stack",
+    "stars": 1621,
+    "commit": "f78a4093832611f3286a703135250da236a9d64c"
+  },
+  {
+    "repository": "silverwind/droppy",
+    "stars": 1613,
+    "commit": "70b61d1ac7c2ce8045e07f4716b6a01abadf6296"
+  },
+  {
+    "repository": "deepakkumar55/ULTIMATE-JAVASCRIPT-PROJECT",
+    "stars": 1606,
+    "commit": "b0d3b6a25260003518b99f8f7b7453ed2d55f973"
+  },
+  {
+    "repository": "chunqiuyiyu/ervy",
+    "stars": 1601,
+    "commit": "c35340bb5b34ebf8396d8649e87a202395e06e4e"
+  },
+  {
+    "repository": "bahmutov/start-server-and-test",
+    "stars": 1585,
+    "commit": "4046d45f9e9ea91dec731b8337230f996653dca4"
+  },
+  {
+    "repository": "Tanq16/ExpenseOwl",
+    "stars": 1545,
+    "commit": "2fb1bbc656befc7dccba646a0eb7697dd0ba2d25"
+  },
+  {
+    "repository": "Bharat2044/100xDevs-Cohort3-WebDev-and-Devops",
+    "stars": 1543,
+    "commit": "90828cd5dea83f6f5cc1cd650f6a3da8ad9d4dc1"
+  },
+  {
+    "repository": "aozorae/Edgechat",
+    "stars": 1538,
+    "commit": "3f5f0eda011161d23c4372010b61b046b738e26b"
+  },
+  {
+    "repository": "petergyang/human-review",
+    "stars": 1518,
+    "commit": "a8dab14d767a8a31a7c467c308d9a4f077a245dd"
+  },
+  {
+    "repository": "theoephraim/awesome-cloudflare-selfhosted",
+    "stars": 1514,
+    "commit": "fdf4b659ab31763dffde9987c7ded38480cab0fa"
+  },
+  {
+    "repository": "Jstudner/jcorp-nomad",
+    "stars": 1510,
+    "commit": "49810d076dcbb20202804670cdb5ec0f4070c14b"
+  },
+  {
+    "repository": "KonghaYao/chinese-free-web-font-storage",
+    "stars": 1507,
+    "commit": "6ba8b01e2415e6dd7cd6f67890806ed23175a31b"
+  },
+  {
+    "repository": "SamurAIGPT/postiz-cheap",
+    "stars": 1488,
+    "commit": "38b2f82b0d0b868c9b78b3617f099c808cb12bb6"
+  },
+  {
+    "repository": "Annihil/github-spray",
+    "stars": 1470,
+    "commit": "3d03719567563fbc88fc317bf6cf1a41787e9213"
+  },
+  {
+    "repository": "diegohaz/generact",
+    "stars": 1469,
+    "commit": "0ad333c9a6f328f024e00bf53c1197ac5586f260"
+  },
+  {
+    "repository": "nucliweb/webperf-snippets",
+    "stars": 1463,
+    "commit": "782f8fc378ee9b1a368349030a99aba1b51bdac1"
+  },
+  {
+    "repository": "sezna/nps",
+    "stars": 1449,
+    "commit": "fbb558ae64ff0743923f6efc8ce9ce38de05fa86"
+  },
+  {
+    "repository": "Team-Commonly/commonly",
+    "stars": 1447,
+    "commit": "03a4da08859a5155a60e63623280fca6d358aad1"
+  },
+  {
+    "repository": "OmarElgabry/chat.io",
+    "stars": 1444,
+    "commit": "082952e527a2f47f46341e0a6636f29d140c2abf"
+  },
+  {
+    "repository": "renezander030/capcut-cli",
+    "stars": 1441,
+    "commit": "ebc75380d193f3ba81338134c3327b2c086e3b2b"
+  },
+  {
+    "repository": "jaydenseric/graphql-upload",
+    "stars": 1438,
+    "commit": "85c8013c47201886a423b898e1b10ffed91c88fa"
+  },
+  {
+    "repository": "madhums/node-express-mongoose",
+    "stars": 1437,
+    "commit": "86e569617f8e5a382e524bc6f3eed99ad3772a2a"
+  },
+  {
+    "repository": "expressjs/serve-static",
+    "stars": 1425,
+    "commit": "47f66397b69dbb46a55b3671f13afd875c01f41e"
+  },
+  {
+    "repository": "PrismarineJS/node-minecraft-protocol",
+    "stars": 1424,
+    "commit": "dacf62ef40cc559429537a303ac246ee9cede175"
+  },
+  {
+    "repository": "ehmicky/cross-platform-node-guide",
+    "stars": 1419,
+    "commit": "1baae5f52cf2a4d34df52a0c4d29bfcb3575fedb"
+  },
+  {
+    "repository": "fhsinchy/docker-handbook-projects",
+    "stars": 1399,
+    "commit": "c25c0d546abc80c4fc857623f6df3c2122047174"
+  },
+  {
+    "repository": "webtorrent/webtorrent-cli",
+    "stars": 1399,
+    "commit": "ce4282849ab5726273f1d644b8290e037ac7db94"
+  },
+  {
+    "repository": "karam-ajaj/atlas",
+    "stars": 1354,
+    "commit": "3c0583ff743b4660b36f04af5bb2d9c52ae985d1"
+  },
+  {
+    "repository": "arb/celebrate",
+    "stars": 1347,
+    "commit": "27ccb2ab0c39f735bff6b470f4252df803feb2bf"
+  },
+  {
+    "repository": "salman0ansari/whatsapp-api-nodejs",
+    "stars": 1342,
+    "commit": "b6d23a18be15b0b3577cc88152c7b2bc9df59582"
+  },
+  {
+    "repository": "ancsemi/Haven",
+    "stars": 1315,
+    "commit": "81cf302f8c69b60039124f8dfd1871dcc1f2c014"
+  },
+  {
+    "repository": "0xranx/OpenContext",
+    "stars": 1312,
+    "commit": "0649e7134346f6f5038a9b29cc5c824ae6a54f3f"
+  },
+  {
+    "repository": "Spielewoy/autoprompt-skill",
+    "stars": 1301,
+    "commit": "fe1ded6bd7438c351a976491d270db696e915434"
+  },
+  {
+    "repository": "journiv/journiv-app",
+    "stars": 1300,
+    "commit": "09acaad01bb7f9e1b65c996985e2ce727b2cd9a4"
+  },
+  {
+    "repository": "vercel/arg",
+    "stars": 1295,
+    "commit": "07b9cadc447bfeddbe9a6b252ee1e6671833ba23"
+  },
+  {
+    "repository": "allswebtech/hoprig",
+    "stars": 1291,
+    "commit": "3a873fec2b07490714bb107edd8566649909eb37"
+  },
+  {
+    "repository": "mdn/express-locallibrary-tutorial",
+    "stars": 1275,
+    "commit": "c58e408e8634765f0e32e60dd85de9f3dd65063d"
+  },
+  {
+    "repository": "lwsjs/local-web-server",
+    "stars": 1267,
+    "commit": "c41f43bafc86bbf48769605597e3d7242daeb386"
+  },
+  {
+    "repository": "npkgz/cli-progress",
+    "stars": 1260,
+    "commit": "e2347a35a6c0922cfb0a077cf5ed21696fba46da"
+  },
+  {
+    "repository": "kwhitley/apicache",
+    "stars": 1245,
+    "commit": "72ea773d79396998a3e2d3f6553c8c2766d3c7be"
+  },
+  {
+    "repository": "xemle/home-gallery",
+    "stars": 1220,
+    "commit": "7bef4087db8435f79abfd3d6e2ccdcc2a3115ef3"
+  },
+  {
+    "repository": "nextcloud/calendar",
+    "stars": 1211,
+    "commit": "8c68e4edfbf9fd30021021a9008c23624e73572e"
+  },
+  {
+    "repository": "QuiiBz/sherif",
+    "stars": 1208,
+    "commit": "1eeac7104af1a6143d7f5d17d18d11635222ca8d"
+  },
+  {
+    "repository": "AnarchyLinux/installer",
+    "stars": 1207,
+    "commit": "4f2da673b7fd6b8968a9bbf0b1081326dd5c69d9"
+  },
+  {
+    "repository": "c8r/kit",
+    "stars": 1206,
+    "commit": "bd1e9d9088bf097dfaf007edc46596a7f72d1405"
+  },
+  {
+    "repository": "ridhwaans/homehost",
+    "stars": 1201,
+    "commit": "31b4393291038c0f4da3ea03d6761eadc6b8adc7"
+  },
+  {
+    "repository": "maitraysuthar/rest-api-nodejs-mongodb",
+    "stars": 1181,
+    "commit": "6a1ba2da70a26b010d5aa1791a778a69b8ce7396"
+  },
+  {
+    "repository": "MoizIbnYousaf/ai-agent-skills",
+    "stars": 1178,
+    "commit": "0b44cfed6991e3fc24f3166a5c0b8887a017f7dc"
+  },
+  {
+    "repository": "panagiop/node.js-clean-architecture",
+    "stars": 1171,
+    "commit": "5248815b761261ca269c3d7e45f32e5f82c3ad31"
+  },
+  {
+    "repository": "floatinghotpot/casino-server",
+    "stars": 1170,
+    "commit": "da3bd18513b6d58c49fe1d2e20844330706f687a"
+  },
+  {
+    "repository": "ipfs-shipyard/ipfs-deploy",
+    "stars": 1169,
+    "commit": "79d16bf6edbcc3f023f39c7a38ec929316fc1fba"
+  },
+  {
+    "repository": "WNLUO/dsh-mobile-plugin",
+    "stars": 1165,
+    "commit": "65260cd453f009fe9aba6138bd9c5a98aca4de96"
+  },
+  {
+    "repository": "expressjs/cookie-session",
+    "stars": 1149,
+    "commit": "75f53bb8f9118067955b344fb4ba550ed0e39318"
+  },
+  {
+    "repository": "cinderline/northcinder",
+    "stars": 1133,
+    "commit": "d1343096a7afff58e0aee4fbf608daf2fa28dc03"
+  },
+  {
+    "repository": "helicalinsight/helicalinsight",
+    "stars": 1112,
+    "commit": "cdb244d466819c10ebd69de4d8d7dc003e5c1a45"
+  },
+  {
+    "repository": "klsdf/GreenResourcesManager",
+    "stars": 1107,
+    "commit": "19538354fe9f67c72b7e1cf12b0230420eef184a"
+  },
+  {
+    "repository": "choojs/bankai",
+    "stars": 1085,
+    "commit": "9a1adf81185550132d17b09ebfa2cb8991aace4d"
+  },
+  {
+    "repository": "timothepoznanski/Poznote",
+    "stars": 1085,
+    "commit": "165f47515409ae6d5b389d44645d92c77e1f1da0"
+  },
+  {
+    "repository": "webpack-contrib/webpack-serve",
+    "stars": 1082,
+    "commit": "edaf28c6c935c3e29d26dbb02a9d6b672cc5148a"
+  },
+  {
+    "repository": "manrajgrover/football-cli",
+    "stars": 1080,
+    "commit": "37be3ab26b6e6e683d35b5de2c2608e84f8846e6"
+  },
+  {
+    "repository": "lukeed/sade",
+    "stars": 1075,
+    "commit": "8aa4a69e95fbfba88cf49082713900ecbe27f183"
+  },
+  {
+    "repository": "hustcer/star",
+    "stars": 1069,
+    "commit": "2bb8151b3b18437aa495515392994ab2eb2d8b21"
+  },
+  {
+    "repository": "lukejacksonn/servor",
+    "stars": 1057,
+    "commit": "ec7d824ea6903c0fb97a452045bbb8335198cbab"
+  },
+  {
+    "repository": "maanavshah/stock-market-india",
+    "stars": 1055,
+    "commit": "048b6c15b90553c426ebf266e1edfcc0e53fe750"
+  },
+  {
+    "repository": "NativeScript/nativescript-cli",
+    "stars": 1050,
+    "commit": "7af9d0a43dc0435152fb216fd7d1c6930771deeb"
+  },
+  {
+    "repository": "tommy0103/obelisk",
+    "stars": 1049,
+    "commit": "c88518edcb8840dfbe5e4c971d253e5d8833b9e4"
+  },
+  {
+    "repository": "agent-sh/agentsys",
+    "stars": 1044,
+    "commit": "523854f14149d98245ec4f67f91824a19957c498"
+  },
+  {
+    "repository": "error311/FileRise",
+    "stars": 1039,
+    "commit": "0cc23f51142989a287e2e543e0aa0af0bbffa077"
+  },
+  {
+    "repository": "atulmy/fullstack-graphql",
+    "stars": 1032,
+    "commit": "6ce5be419c05139f23cecd88ea21766730abe5f0"
+  },
+  {
+    "repository": "nordtheme/iterm2",
+    "stars": 1024,
+    "commit": "233a2462e04e07a9676386a52dad0c2ff6666d72"
+  },
+  {
+    "repository": "OpenUserJS/OpenUserJS.org",
+    "stars": 1021,
+    "commit": "bf6aeb85192c0789a3453ad795284c6e4616428d"
+  },
+  {
+    "repository": "peggyrayzis/react-native-create-bridge",
+    "stars": 1019,
+    "commit": "63e1ce1624ca49fae77d3720cda2720d44dbf55c"
+  },
+  {
+    "repository": "yTakkar/React-Instagram-Clone-2.0",
+    "stars": 1018,
+    "commit": "0b862f3aac8b2b0453100b817d19de1f9350a34d"
+  },
+  {
+    "repository": "KieSun/Chat-Buy-React",
+    "stars": 1008,
+    "commit": "9cc39de9eb7205a30d6ff57cafa5915ce095acce"
+  },
+  {
+    "repository": "vasani-arpit/WBOT",
+    "stars": 1003,
+    "commit": "63283c6aeb6345a958e64ef36f6a8e17f09bd3e9"
+  },
+  {
+    "repository": "offen/offen",
+    "stars": 987,
+    "commit": "ec99082a37ffb5855bd84debfef227d41c7b403c"
+  },
+  {
+    "repository": "metarhia/impress",
+    "stars": 981,
+    "commit": "92bcc8dc8c28fff744177c4a32d14a76e257922e"
+  },
+  {
+    "repository": "HttpErrorPages/HttpErrorPages",
+    "stars": 979,
+    "commit": "95ad881e7a0f8a0ec47cd4896f96d25177cded4b"
+  },
+  {
+    "repository": "damonbauer/npm-build-boilerplate",
+    "stars": 977,
+    "commit": "1589c7a21692df5a8c1fa48df333fbdb3480402d"
+  },
+  {
+    "repository": "dyatko/arkit",
+    "stars": 974,
+    "commit": "f228b60a65d555da9693f8ec50eb231ac434c239"
+  },
+  {
+    "repository": "ruyadorno/ntl",
+    "stars": 964,
+    "commit": "7f4126c3a2f6cc77fc36c6e3a93af14122ce22df"
+  },
+  {
+    "repository": "appserver-io/appserver",
+    "stars": 961,
+    "commit": "baa537111b97ad937dec8985e7df8bb0100a10f0"
+  },
+  {
+    "repository": "PixelsCommander/ViralJS",
+    "stars": 956,
+    "commit": "d726402cb4425959cfd8eeff60dd4c0e026d590c"
+  },
+  {
+    "repository": "audiojs/web-audio-api",
+    "stars": 956,
+    "commit": "a7f3c0abc41078bf540f192b092c569e007374d4"
+  },
+  {
+    "repository": "ferrislucas/promptr",
+    "stars": 951,
+    "commit": "1459f515ff27905e53df0291ffd72664e3ee10d1"
+  },
+  {
+    "repository": "matheusmongarde/zapflow",
+    "stars": 951,
+    "commit": "4a274683772546f47f3e7fb53f4102e0879cca70"
+  },
+  {
+    "repository": "piqnt/svgexport",
+    "stars": 951,
+    "commit": "3bfa4caaf58f0581df831d1a4a36e2a7361007c1"
+  },
+  {
+    "repository": "ByronHsu/life-commit",
+    "stars": 944,
+    "commit": "66b2de18f2b1955ec98dc81aae303a971c773c8c"
+  },
+  {
+    "repository": "skyvow/m-mall-admin",
+    "stars": 938,
+    "commit": "0150297adc34574d70fb818c05797db4949344e9"
+  },
+  {
+    "repository": "sebastiancarlos/beachpatrol",
+    "stars": 924,
+    "commit": "16b71a1894ef30bdf6dc765b77fe6b3994c7f746"
+  },
+  {
+    "repository": "spr-networks/super",
+    "stars": 924,
+    "commit": "01022205e04db84bcf4957b40bad852746246bb5"
+  },
+  {
+    "repository": "LloydAsp/nfd",
+    "stars": 920,
+    "commit": "fb9cce789010ff6c9b6ac59c0522e50859d5f8ca"
+  },
+  {
+    "repository": "kogosoftwarellc/open-api",
+    "stars": 917,
+    "commit": "5654634ba72bc9f1a7f9601cdb9b7e7f286b0729"
+  },
+  {
+    "repository": "davellanedam/node-express-mongodb-jwt-rest-api-skeleton",
+    "stars": 906,
+    "commit": "50b15eb84fb6d94a6a6f6940b43e9e614770fa53"
+  },
+  {
+    "repository": "taekchef/claude-code-zh-cn",
+    "stars": 904,
+    "commit": "e8747b2efe769bfc3d16ea808838794c38ef127e"
+  },
+  {
+    "repository": "kerimdzhanov/dotenv-flow",
+    "stars": 903,
+    "commit": "7f07cf32cc28277f04e801982cc2fbddb6b220fa"
+  },
+  {
+    "repository": "imranhsayed/woo-next",
+    "stars": 897,
+    "commit": "5eeb1bde51e3cd6b0cbf2871ab8a703a544494b1"
+  },
+  {
+    "repository": "passport/todos-express-password",
+    "stars": 894,
+    "commit": "0505c28e2295ec2c642dc9e8e0f6107e7ba0f8aa"
+  },
+  {
+    "repository": "cabinjs/cabin",
+    "stars": 889,
+    "commit": "3b0378594fb127e49e387db05073d9cd92f84dbf"
+  },
+  {
+    "repository": "asamassekou10/ship-safe",
+    "stars": 882,
+    "commit": "92ccfe50562b4e801a887e36549cbc004c853d0d"
+  },
+  {
+    "repository": "sindresorhus/yoctocolors",
+    "stars": 881,
+    "commit": "a85b98a90e5731914567d8c209e7ec45ac2d24e2"
+  },
+  {
+    "repository": "jamebal/jmal-cloud-view",
+    "stars": 879,
+    "commit": "90011a46753ba3dfc83fa06f0ab428ccc3343839"
+  },
+  {
+    "repository": "Adamant-im/adamant-tradebot",
+    "stars": 876,
+    "commit": "68336bb2ef70b9ed3f6f3bd18755bd52dceab1fa"
+  },
+  {
+    "repository": "aleios-cloud/sls-dev-tools",
+    "stars": 868,
+    "commit": "07d7367dfd361a7ffe8f4801d43cd3bff0845cca"
+  },
+  {
+    "repository": "machulav/ec2-github-runner",
+    "stars": 868,
+    "commit": "343a1b2ae682e681c3cec9a235d882da17ff04ef"
+  },
+  {
+    "repository": "ecitlm/Node-SpliderApi",
+    "stars": 864,
+    "commit": "91c571e960bb86a16b9b39a996ec1dd9956bc563"
+  },
+  {
+    "repository": "lklynet/hypermind",
+    "stars": 860,
+    "commit": "0160a19a2b89e7626e514346b0641ab3a071dff5"
+  },
+  {
+    "repository": "postcss/postcss-cli",
+    "stars": 858,
+    "commit": "238e86fa9aba0b9b012df8ac51abb6de2bfe55ca"
+  },
+  {
+    "repository": "ruyadorno/ipt",
+    "stars": 856,
+    "commit": "a3c931f6a791cf6a32aa4d5cf12d9c0f36341927"
+  },
+  {
+    "repository": "CVarisco/create-component-app",
+    "stars": 849,
+    "commit": "67ae259f8e20153f0ac39fb61831c2473367f2e4"
+  },
+  {
+    "repository": "cutenode/good-first-issue",
+    "stars": 846,
+    "commit": "af7ccf3c47511cc02c782d9c04d4011c1435cfb9"
+  },
+  {
+    "repository": "gulpjs/liftoff",
+    "stars": 842,
+    "commit": "178afc90930797efd80887a281424ca526a816d9"
+  },
+  {
+    "repository": "huchenme/github-trending-api",
+    "stars": 842,
+    "commit": "c23aab9a0a55e3528459a73d8eb55194171bc2de"
+  },
+  {
+    "repository": "GordyD/3ree",
+    "stars": 838,
+    "commit": "d4c2f3c250032350a07732ca66a6943a565c8690"
+  },
+  {
+    "repository": "shamahoque/mern-social",
+    "stars": 837,
+    "commit": "4a81f6c87b98fe54a8c92d33a6302f58876ecde1"
+  },
+  {
+    "repository": "madlabsinc/mevn-cli",
+    "stars": 833,
+    "commit": "f8830218b5d70d068cca19a45df261a8cf19f30d"
+  },
+  {
+    "repository": "krishnakanthb13/antigravity_phone_chat",
+    "stars": 830,
+    "commit": "751fd069d00cbee3c36b7b52e55d32aaf80bfdb1"
+  },
+  {
+    "repository": "yyh-001/DSH-X",
+    "stars": 829,
+    "commit": "d14b6b7b9e531a318d007326d3a54fb39dcb91d0"
+  },
+  {
+    "repository": "miroslavpejic85/call-me",
+    "stars": 821,
+    "commit": "7326bd0990c9e0c89b892f4aacc4398c5d890ed4"
+  },
+  {
+    "repository": "happypandax/happypandax",
+    "stars": 820,
+    "commit": "62f1b95eed5baa5ebf658403e44ec6af11c47071"
+  },
+  {
+    "repository": "synvia-corp/Open-Higgsfield",
+    "stars": 817,
+    "commit": "6f5c753d4f740fb81f98de7092d2922c468866bf"
+  },
+  {
+    "repository": "ream/deprecated",
+    "stars": 814,
+    "commit": "326a3f865ba070515aa9968b524faa37f6aba06b"
+  },
+  {
+    "repository": "HuXn-WebDev/Zero-To-FullStack-JS-Course",
+    "stars": 810,
+    "commit": "0345d5b870e708352a1f488257bcf0e9cc2cd757"
+  },
+  {
+    "repository": "liumingmusic/react-native-full-example",
+    "stars": 809,
+    "commit": "78982bb05cd873b042a9bad6284754117e381e07"
+  },
+  {
+    "repository": "aeonfun/diel-cloud",
+    "stars": 808,
+    "commit": "25c9b8dd5e59ac01189bc8c0b1be1572ccd64b64"
+  },
+  {
+    "repository": "petecoop/generator-express",
+    "stars": 805,
+    "commit": "77ca80f9f69e460a1632a90ae58cfdacba612bfb"
+  },
+  {
+    "repository": "mayeaux/generate-subtitles",
+    "stars": 803,
+    "commit": "6218f4b83318a93e42040fce21ff96f54752243b"
+  },
+  {
+    "repository": "Just-Moh-it/Pckd",
+    "stars": 793,
+    "commit": "4e6b606101513545f979a4c2ff5926cf20f49d19"
+  },
+  {
+    "repository": "kunaltyagi9/MERN-Stack-Projects",
+    "stars": 791,
+    "commit": "adc6aa13bfb8c9d94c2d27f12229db5d862e0bc6"
+  },
+  {
+    "repository": "ShanaMaid/vue-163-music",
+    "stars": 785,
+    "commit": "ad42f5378cf2cf7b89b92d38ae589b11a8ace5be"
+  },
+  {
+    "repository": "hitarth-gg/zenshin",
+    "stars": 785,
+    "commit": "cfd65cda70d242b0dc36b388c4b6a2b17fa6b23f"
+  },
+  {
+    "repository": "flatkey-ai/flatkey-cli",
+    "stars": 783,
+    "commit": "ff0aa15eb54eef1702a6294f0d0830073f778bca"
+  },
+  {
+    "repository": "grouparoo/grouparoo",
+    "stars": 778,
+    "commit": "a453a40b16fbb8a9ab7a32b16a003fecb89e7bde"
+  },
+  {
+    "repository": "eugef/node-mocks-http",
+    "stars": 772,
+    "commit": "c88676f1ad6d0ae6096491982af3f299fff3d69d"
+  },
+  {
+    "repository": "jxnblk/ok-mdx",
+    "stars": 772,
+    "commit": "b4afb2cf15fa6bb0f13bef682076d33cad15ef09"
+  },
+  {
+    "repository": "Sanjeet990/Astroluma",
+    "stars": 769,
+    "commit": "7a08363761a6113ab04c78db4a4a3a7b7302e9f1"
+  },
+  {
+    "repository": "expressjs/vhost",
+    "stars": 766,
+    "commit": "f41a9ec0be980f70f82a6ebc4854a2fa8eea3d99"
+  },
+  {
+    "repository": "ealeksandrov/NodeAPI",
+    "stars": 763,
+    "commit": "cff6d1bf80ecb1659dfd805104c7ad70e13756fa"
+  },
+  {
+    "repository": "cefjoeii/mern-crud",
+    "stars": 761,
+    "commit": "44989d38935c25e28cb8b496aa37b3edd92a5004"
+  },
+  {
+    "repository": "ericrisco/rsc-harness",
+    "stars": 758,
+    "commit": "2a1b254929d998ca7168b47c260bec3db804c0ec"
+  },
+  {
+    "repository": "Jarred-Sumner/git-peek",
+    "stars": 757,
+    "commit": "fa799e32f3531e3a853b77a94575766d2ba8a886"
+  },
+  {
+    "repository": "kadevin/ilab-conjure",
+    "stars": 754,
+    "commit": "d30af6577189060376061b37f35c0bd0f3ae487d"
+  },
+  {
+    "repository": "wow-signal-dev/metadata-remote",
+    "stars": 754,
+    "commit": "1d84e665f121ca6a6a04e01b017a89de53bf6d4b"
+  },
+  {
+    "repository": "mindmuxai/brain.md",
+    "stars": 752,
+    "commit": "02e77c3bb5ca3a5e51130af03f43d4bc5723c6a6"
+  },
+  {
+    "repository": "RARgames/4gaBoards",
+    "stars": 750,
+    "commit": "17ff2580d3c792144189d98414b4442745edfa04"
+  },
+  {
+    "repository": "yi-ge/Koa2-API-Scaffold",
+    "stars": 750,
+    "commit": "57904e3f4c72e24794440a3a454f1b556b758e8d"
+  },
+  {
+    "repository": "proshoumma/ReForum",
+    "stars": 746,
+    "commit": "f4b209b579f1fd83433779c1240837fb9cabf273"
+  },
+  {
+    "repository": "Explosion-Scratch/claude-unofficial-api",
+    "stars": 744,
+    "commit": "3d55419f9025152e8bea708365a9c25a02909529"
+  },
+  {
+    "repository": "sheerun/graphqlviz",
+    "stars": 744,
+    "commit": "95851ab96495660b471fe82811aaf37a1d9fb238"
+  },
+  {
+    "repository": "lukeed/mri",
+    "stars": 742,
+    "commit": "62b9ce4f25e1f7b476c99858c20882d86c010085"
+  },
+  {
+    "repository": "fastify/fastify-cli",
+    "stars": 741,
+    "commit": "19394a607d16082fc546e94843e5821b97468a15"
+  },
+  {
+    "repository": "KSJaay/Lunalytics",
+    "stars": 735,
+    "commit": "68e3c257c52e5ffcc712d5645ba43d5a70a80975"
+  },
+  {
+    "repository": "rajasegar/alacritty-themes",
+    "stars": 732,
+    "commit": "a6f1cbc9c6c6a6ff2bc2ebe83e176e5a959ca421"
+  },
+  {
+    "repository": "TejasQ/add-gitignore",
+    "stars": 731,
+    "commit": "055263530693c4339e82b16a8e8a89e66e02e871"
+  },
+  {
+    "repository": "atulmy/fullstack-javascript-architecture",
+    "stars": 729,
+    "commit": "8f4fa626bb9d3fe8210ad601698ac166f15f2363"
+  },
+  {
+    "repository": "iview/iview-cli",
+    "stars": 722,
+    "commit": "fecd012048bdeb6eefadfb6370e547cd29de333f"
+  },
+  {
+    "repository": "bchiang7/spotify-profile",
+    "stars": 721,
+    "commit": "d78c3c43f23232a7ddf0d859bacb003ad2ffac89"
+  },
+  {
+    "repository": "koopjs/koop",
+    "stars": 719,
+    "commit": "6c6f48572295fcbaee76742b43d741e20786f447"
+  },
+  {
+    "repository": "ehmicky/nve",
+    "stars": 716,
+    "commit": "8e5128a48a6da0d9e30cf453e7af3d52ebbfeb2b"
+  },
+  {
+    "repository": "only-cli/oc",
+    "stars": 716,
+    "commit": "4d645bc59c1963f7a8924951e8c36f6535d66f52"
+  },
+  {
+    "repository": "APIs-guru/awesome-openapi3",
+    "stars": 708,
+    "commit": "d21f9c248f79061aa6a75f7ef33782ccad280025"
+  },
+  {
+    "repository": "vercel/micro-dev",
+    "stars": 705,
+    "commit": "dd0470796189c856c52a6fa3dfdb8ab74e1eb157"
+  },
+  {
+    "repository": "bezkoder/nodejs-express-mysql",
+    "stars": 702,
+    "commit": "68d3959b6b7adad0b990c117d0439acb9b9f18de"
+  },
+  {
+    "repository": "ericerkz/kept",
+    "stars": 701,
+    "commit": "d8cbf2593bca115f7d856aec1fa9a461d83dd1f6"
+  },
+  {
+    "repository": "dataproofer/Dataproofer",
+    "stars": 695,
+    "commit": "0435595218bbfd8f4977260f9d24f50375233e41"
+  },
+  {
+    "repository": "nadimtuhin/claude-token-optimizer",
+    "stars": 694,
+    "commit": "0c3da592ce7a6a2438ce28ade2a253f52766c5de"
+  },
+  {
+    "repository": "Sandermoen/instaclone",
+    "stars": 693,
+    "commit": "f732a788093684b9cd6714104cfde10b01b071a1"
+  },
+  {
+    "repository": "ericmdantas/generator-ng-fullstack",
+    "stars": 691,
+    "commit": "017700e77fc91d03ef647b895a198481286d4ab9"
+  },
+  {
+    "repository": "FrontendMasters/api-design-node-v3",
+    "stars": 688,
+    "commit": "bf8add9e31e73f0eb309bbdbfc9d1dc370da5181"
+  },
+  {
+    "repository": "kwakseongjae/oh-my-design",
+    "stars": 685,
+    "commit": "e24ca27aec3359fef092ac95ef09e7c33a760cef"
+  },
+  {
+    "repository": "pompelmi/pompelmi",
+    "stars": 683,
+    "commit": "849ce146115704fccf0a635bc8d340fd860ee413"
+  },
+  {
+    "repository": "Gauthamjm007/Backend-NodeJS-Golang-Interview_QA",
+    "stars": 682,
+    "commit": "2cbec619bd7dd77bc824a499fc09b5a2ecbb178e"
+  },
+  {
+    "repository": "techreagan/youtube-clone-nodejs-api",
+    "stars": 682,
+    "commit": "5a9a674eaeb36584afa17edb5f8ccab89345099a"
+  },
+  {
+    "repository": "dimartarmizi/OmniCloud",
+    "stars": 681,
+    "commit": "51b949a638817e54434338a737de9055628cedac"
+  },
+  {
+    "repository": "salihozdemir/stackoverflow-clone",
+    "stars": 681,
+    "commit": "d282ccda33b132be768ae38347cc2818743b1af6"
+  },
+  {
+    "repository": "Atheos/Atheos",
+    "stars": 680,
+    "commit": "f90cd1806dbe0e25673a77e27390e8b1a240c3f6"
+  },
+  {
+    "repository": "jigar-sable/instagram-mern",
+    "stars": 680,
+    "commit": "50e76f3c961553fd8ed5b09145c6063a75d8580b"
+  },
+  {
+    "repository": "ahmadawais/create-node-cli",
+    "stars": 672,
+    "commit": "778ca71371a5a5180034747f4e804d10f2852c4a"
+  },
+  {
+    "repository": "binci/binci",
+    "stars": 669,
+    "commit": "f5e3a3f5b675d8e3b9e384b65d0cc2d18be49615"
+  },
+  {
+    "repository": "i18next/i18next-scanner",
+    "stars": 669,
+    "commit": "26e738a7992a0a15d3271ec82b8a69c704760e77"
+  },
+  {
+    "repository": "absolute-version/commit-and-tag-version",
+    "stars": 665,
+    "commit": "9c49760e42add31a68524356e60cd84b6f52cc9c"
+  },
+  {
+    "repository": "intri-in/manage-my-damn-life-nextjs",
+    "stars": 661,
+    "commit": "761fbba659043d49859402eea6123a82a11046c8"
+  },
+  {
+    "repository": "aibox22/readmeX",
+    "stars": 660,
+    "commit": "1a4f1201edd9b6b8a5395fb083c08784c4ef2109"
+  },
+  {
+    "repository": "basir/amazona",
+    "stars": 659,
+    "commit": "4cbcb37631b276d74388289142bcddad2a5e312a"
+  },
+  {
+    "repository": "manojmallick/sigmap",
+    "stars": 658,
+    "commit": "51926dcb0fd272a386984c87dbe94039b0f88d5f"
+  },
+  {
+    "repository": "xianyunleo/EServer",
+    "stars": 653,
+    "commit": "501dd3f734982195071ec5168b8a369636d05580"
+  },
+  {
+    "repository": "hackthedev/dcts-shipping",
+    "stars": 649,
+    "commit": "373915d46e7afac0c1000790388f020e67637545"
+  },
+  {
+    "repository": "Fast-Editor/Lynkr",
+    "stars": 648,
+    "commit": "1ea9e7220e004a607d39d5caf09f96c4547e7607"
+  },
+  {
+    "repository": "MarketingPipeline/Termino.js",
+    "stars": 644,
+    "commit": "798433c2cd19687a056935990a138a2d55313b9c"
+  },
+  {
+    "repository": "Mozzo1000/booklogr",
+    "stars": 643,
+    "commit": "af82e44c220f02ba6d7bfb89b8c4b040ea554550"
+  },
+  {
+    "repository": "cli-table/cli-table3",
+    "stars": 641,
+    "commit": "80353512a331481db1bb168b24ecfe33bebb21db"
+  },
+  {
+    "repository": "kailashsr38/ascii-magic-art",
+    "stars": 639,
+    "commit": "b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1"
+  },
+  {
+    "repository": "misa-j/social-network",
+    "stars": 634,
+    "commit": "d99ef7b3c56599e95db7b3d14bbcda76ec3e6714"
+  },
+  {
+    "repository": "maoxiaoquan/kite",
+    "stars": 632,
+    "commit": "d22d3bd310b5694a3ff2f4e7d1fd13a330f8430b"
+  },
+  {
+    "repository": "typemill/typemill",
+    "stars": 632,
+    "commit": "0db735daf7c0cdb727e3593750f64f425ed31d6d"
+  },
+  {
+    "repository": "jeffjose/tget",
+    "stars": 629,
+    "commit": "c16080946aa4801f790126fe72c6331278be7744"
+  },
+  {
+    "repository": "expressjs/method-override",
+    "stars": 627,
+    "commit": "b8bfbdec1cf040e3fa6978419d0508fd59ba4f29"
+  },
+  {
+    "repository": "expressjs/serve-favicon",
+    "stars": 627,
+    "commit": "1d9a8e7261557ec9a40463fd54e99b601016598c"
+  },
+  {
+    "repository": "vercel/serve-handler",
+    "stars": 617,
+    "commit": "d81f135fe20209f15b7fbdb06734b2afe4f2d1ae"
+  },
+  {
+    "repository": "PrismarineJS/flying-squid",
+    "stars": 611,
+    "commit": "fa022792d30e79f96c8c8dbf659fc61ae4177b4f"
+  },
+  {
+    "repository": "vmasto/express-babel",
+    "stars": 611,
+    "commit": "4047e5f5c3eaa82c62c2ecc897d52efe542ad50e"
+  },
+  {
+    "repository": "nikunjsingh93/react-glass-keep",
+    "stars": 610,
+    "commit": "10c7becfe1f640645c315eabb3b35c1fbffc3923"
+  },
+  {
+    "repository": "Fanqi89/dsh-craft-anything",
+    "stars": 609,
+    "commit": "8362f0180e545b2c57cc587be1f3638ef71634d0"
+  },
+  {
+    "repository": "karanb192/claude-code-hooks",
+    "stars": 609,
+    "commit": "8d4be3acac945f40ac2eb3360288778661b78a94"
+  },
+  {
+    "repository": "tnicola/cypress-parallel",
+    "stars": 608,
+    "commit": "8f7f0f2986b2214bcb4f404ad5daa5beae7f6bf0"
+  },
+  {
+    "repository": "ameerthehacker/kubelive",
+    "stars": 605,
+    "commit": "fd29d82bf203b7e6048c0994c6dc4a7bf2079e35"
+  },
+  {
+    "repository": "SamyPesse/gitkit-js",
+    "stars": 604,
+    "commit": "277a149659ce5caa44db4da52ffca7332f31316a"
+  },
+  {
+    "repository": "BalliAsghar/Mailsy",
+    "stars": 601,
+    "commit": "a495513af3b6ca899c4b20c2cce37ab5991c9493"
+  },
+  {
+    "repository": "brunnojob/patchscope",
+    "stars": 601,
+    "commit": "02793acec558795ef994ad4c6a8afb724651ff5d"
+  },
+  {
+    "repository": "shamahoque/mern-marketplace",
+    "stars": 600,
+    "commit": "bf3fc45e7782b13dcaefdae8939c621a3c9a65e3"
+  },
+  {
+    "repository": "cdimascio/generator-express-no-stress",
+    "stars": 598,
+    "commit": "746a159ae8ff760ace43c512dbb6a40f4a196f7f"
+  },
+  {
+    "repository": "lightpohl/podcast-dl",
+    "stars": 598,
+    "commit": "2aeecdc602f065f7945c71819880b856aad3c47f"
+  },
+  {
+    "repository": "ruvnet/open-claude-code",
+    "stars": 598,
+    "commit": "bbf365f7d7f40d04fefa815d42f01cb44efa0e29"
+  },
+  {
+    "repository": "wdfe/weweb",
+    "stars": 596,
+    "commit": "81ba94a8fa0d84ca546a3c722f37c60b34c5738f"
+  },
+  {
+    "repository": "49-Agents/49-IDE",
+    "stars": 593,
+    "commit": "37b72df8f9e03377024e5f98131d897cffd3ebc1"
+  },
+  {
+    "repository": "stovmascript/react-native-version",
+    "stars": 590,
+    "commit": "aec0a225a61e2926323a245cc08e657af8ecd3c4"
+  },
+  {
+    "repository": "rollbar/rollbar.js",
+    "stars": 589,
+    "commit": "eabbbb923dbfe52fcdec6359392e0422129794c0"
+  },
+  {
+    "repository": "ErickWendel/semana-js-expert30",
+    "stars": 588,
+    "commit": "6106a972ba6f08aec4cb6a8e8c506f5d64fff89d"
+  },
+  {
+    "repository": "zapier/zapier-platform",
+    "stars": 583,
+    "commit": "b9693a203dbe6260c2a1f90e7f532d90e64948fb"
+  },
+  {
+    "repository": "xrr2016/vue-express-mongodb",
+    "stars": 582,
+    "commit": "3e0c9df0216c589564853b3c54bad18ac14796d1"
+  },
+  {
+    "repository": "KarpelesLab/teamclaude",
+    "stars": 578,
+    "commit": "644ab8d4348d1e00e521ce33a12e9549de5c4fe9"
+  },
+  {
+    "repository": "httptoolkit/httptoolkit-server",
+    "stars": 575,
+    "commit": "c603cd4845868752f108f3f71f83609d1c620712"
+  },
+  {
+    "repository": "Chinachu/Chinachu",
+    "stars": 574,
+    "commit": "6b49bd77bb733c2843571cea1785719ca0819dae"
+  },
+  {
+    "repository": "Quick-Bin/qbin",
+    "stars": 573,
+    "commit": "989d7a0f80f7e34c9891f244856a1189974b9047"
+  },
+  {
+    "repository": "himynameisdave/git-labelmaker",
+    "stars": 573,
+    "commit": "22534ef1aea1a5892f607382ed8701cc231bc711"
+  },
+  {
+    "repository": "amazingandyyy/mern",
+    "stars": 572,
+    "commit": "ab464d009dae41d7b5468e02ed3e68b238ca96d7"
+  },
+  {
+    "repository": "addyosmani/git2txt",
+    "stars": 571,
+    "commit": "e8db771b976d1f463d6b5492beb5ec1c9687328d"
+  },
+  {
+    "repository": "gribnoysup/wunderbar",
+    "stars": 570,
+    "commit": "7a8c081b0233155f3c1c81ead99b978b1cb6a598"
+  },
+  {
+    "repository": "harryheman/my-js",
+    "stars": 565,
+    "commit": "75147786ced185186088267a39988626b1e4cd28"
+  },
+  {
+    "repository": "redditapis/reddit-rss",
+    "stars": 563,
+    "commit": "8aa62feae698568ddfe41c630b8396e11d36e232"
+  },
+  {
+    "repository": "Johell1NS/browser-search",
+    "stars": 562,
+    "commit": "098f8bde384e11c984b99835cf499011078ed846"
+  },
+  {
+    "repository": "Mayank0255/Stackoverflow-Clone-Frontend",
+    "stars": 561,
+    "commit": "70089884e6473d1bbce619ccd261981aa8f7ba4d"
+  },
+  {
+    "repository": "antvis/chart-visualization-skills",
+    "stars": 561,
+    "commit": "abbec8d5e535fd2ce218c99483442c4edbd6f5eb"
+  },
+  {
+    "repository": "DhanushNehru/Ultimate-NodeJs-Resources",
+    "stars": 558,
+    "commit": "7699be2c6724081fbffca75ce97c64ec41587134"
+  },
+  {
+    "repository": "fhsinchy/kubernetes-handbook-projects",
+    "stars": 557,
+    "commit": "abf31d8045ec415ef023f3e823becf0d4d125e94"
+  },
+  {
+    "repository": "Wscats/node-tutorial",
+    "stars": 556,
+    "commit": "67dba71e556443434720e5afb2419bcaa7d3d94f"
+  },
+  {
+    "repository": "apache/incubator-weex-cli",
+    "stars": 556,
+    "commit": "20eb0e7e9a0336d3fccc3395a53411e8f601b32a"
+  },
+  {
+    "repository": "dokkaner/teemii",
+    "stars": 554,
+    "commit": "3799d2a41215c2189e6d4f830c87e16c68dd90d0"
+  },
+  {
+    "repository": "UNITRONIX/BetterDesk",
+    "stars": 550,
+    "commit": "6a690ebebeaa16b73524321be4b8f8ccce056c3f"
+  },
+  {
+    "repository": "sdras/project-explorer",
+    "stars": 546,
+    "commit": "94461badb73229f1bb778ca5fd9fc7ab9166b079"
+  },
+  {
+    "repository": "cedricblondeau/world-cup-2018-cli-dashboard",
+    "stars": 545,
+    "commit": "a852a80bcdde9b2004de3163bf76391220f7ec25"
+  },
+  {
+    "repository": "biaochenxuying/blog-node",
+    "stars": 544,
+    "commit": "438b466366b6a722eec96d1f3928944a2ee32c30"
+  },
+  {
+    "repository": "simonepri/upash",
+    "stars": 541,
+    "commit": "7696c7ab2edd2c316ebe832ad85c0c2c4e6de209"
+  },
+  {
+    "repository": "AeternaLabsHQ/pullmd",
+    "stars": 540,
+    "commit": "ad542343ec2ac5399f26a1ec42da5e661dea8672"
+  },
+  {
+    "repository": "nordtheme/dircolors",
+    "stars": 540,
+    "commit": "0a4906965e2b7b181d2b8f15395dcae2c43ace38"
+  },
+  {
+    "repository": "ravitemer/mcp-hub",
+    "stars": 534,
+    "commit": "9d757d6c80942f27c7912e8e7cbf7f93e67c2b16"
+  },
+  {
+    "repository": "eliautobot/my-virtual-office",
+    "stars": 531,
+    "commit": "6990402dc937593ed8d53e30a14ce3a542a997ac"
+  },
+  {
+    "repository": "anmol098/npx_card",
+    "stars": 528,
+    "commit": "ee63e3bae26beaccc7b7626ace8a8c249daedee1"
+  },
+  {
+    "repository": "mysticatea/cpx",
+    "stars": 528,
+    "commit": "692b67bf129e3a70c00f6e1129b9c04e018cfb90"
+  },
+  {
+    "repository": "easy-mock/easy-mock-cli",
+    "stars": 524,
+    "commit": "0d9d567ac448745d0713868828d52207565bf1f2"
+  },
+  {
+    "repository": "miroslavpejic85/mirotalkc2c",
+    "stars": 523,
+    "commit": "dd8d5034b910af1aeff82f1d7371770fee08d0ff"
+  },
+  {
+    "repository": "Adamant-im/adamant-console",
+    "stars": 522,
+    "commit": "efc412f00f72efd54cdf3b2b7554702a4d55d568"
+  },
+  {
+    "repository": "Shyam-Chen/Express-Starter",
+    "stars": 520,
+    "commit": "90d73b02836c734c2256fe71b741cd3b0823dd19"
+  },
+  {
+    "repository": "MichielDeMey/express-jwt-permissions",
+    "stars": 518,
+    "commit": "4cad627767022533c230d6dfb1d811419c6abc24"
+  },
+  {
+    "repository": "Ilyas-Codes/eCourse",
+    "stars": 517,
+    "commit": "3ee89f6fa5066a738178e11981932f5199d4e111"
+  },
+  {
+    "repository": "APIDevTools/swagger-cli",
+    "stars": 513,
+    "commit": "3657ea9d71b5229ec0c554adfb9094d282f4dc8b"
+  },
+  {
+    "repository": "UI5/cli",
+    "stars": 512,
+    "commit": "ae65a20a6051ddbc840d0a4eb0ecf3c0f9ee7c4b"
+  },
+  {
+    "repository": "webdiscus/ansis",
+    "stars": 512,
+    "commit": "0692da1a5ac9563be25425e6a3a4ddb7647abe2a"
+  },
+  {
+    "repository": "Anil-matcha/Open-AI-Design-Agent",
+    "stars": 510,
+    "commit": "f029d0d708d8c581463f018cdc2b0084494ce401"
+  },
+  {
+    "repository": "runtipi/runtipi-appstore",
+    "stars": 509,
+    "commit": "08013111018057d0c20e2de95557aa7bd92d0bdd"
+  },
+  {
+    "repository": "madmous/madClones",
+    "stars": 506,
+    "commit": "29f4a82afc650b430a9a785feb49f006366f9d67"
+  },
+  {
+    "repository": "nemanjam/mern-boilerplate",
+    "stars": 505,
+    "commit": "922cece108659984fbdaaac75ddf00242c304957"
+  },
+  {
+    "repository": "abhijithvijayan/stargazed",
+    "stars": 504,
+    "commit": "003e9730385a740255d1319bbf8fc14d9098d59b"
+  },
+  {
+    "repository": "TryGhost/Ghost-CLI",
+    "stars": 503,
+    "commit": "a6e194a2309e5bdd0a3a88d38d8fd92a82f5e85f"
+  },
+  {
+    "repository": "cr0hn/vulnerable-node",
+    "stars": 496,
+    "commit": "d68f2a3c9277ece2c2feb9976052033bdecd7fbe"
+  },
+  {
+    "repository": "aichbauer/express-rest-api-boilerplate",
+    "stars": 495,
+    "commit": "fa0fa7cf8979bfc6d5b12283286b4a5d4b3d43ed"
+  },
+  {
+    "repository": "netpi/ueditor",
+    "stars": 494,
+    "commit": "fc6e79d5885101d8f65b218229f58c6f7d97bd7e"
+  },
+  {
+    "repository": "taobataoma/meanTorrent",
+    "stars": 492,
+    "commit": "bf8a35bc1fdefffca9f20a55d96b07dbc7f62aad"
+  },
+  {
+    "repository": "wuzf/2fa",
+    "stars": 490,
+    "commit": "e39c896b2862e3151fdbbd2683b6078cc8f5b207"
+  },
+  {
+    "repository": "brunnojob/cifuse",
+    "stars": 488,
+    "commit": "5f8318eeb33dc2766f455bad1aea5897c3008f1f"
+  },
+  {
+    "repository": "sindresorhus/electron-serve",
+    "stars": 487,
+    "commit": "d1d76d27d1ff8381c97ae56db94b4d720f7efa20"
+  },
+  {
+    "repository": "Adamant-im/adamant-exchangebot",
+    "stars": 486,
+    "commit": "098ee337a75e5e15439f36a330d0da7f9900524d"
+  },
+  {
+    "repository": "terser/html-minifier-terser",
+    "stars": 483,
+    "commit": "8f34a4fcac824774febad8533f269b1d287ea0f0"
+  },
+  {
+    "repository": "IronTony/voltrn-cli",
+    "stars": 479,
+    "commit": "c18572f1ef0c3b6c117024461f9b04400efbc4d4"
+  },
+  {
+    "repository": "sholladay/pogo",
+    "stars": 478,
+    "commit": "b206e94eeb557e02a20cc199b50c099bce173ddb"
+  },
+  {
+    "repository": "CatCatUncle/AijentraWork",
+    "stars": 477,
+    "commit": "d110a2cc013ec8aaf74d7b436e2c4a399957fe87"
+  },
+  {
+    "repository": "FaceOnLive/IDV-Agent",
+    "stars": 477,
+    "commit": "8582aee7919887c151162141fbe4416f676583e0"
+  },
+  {
+    "repository": "redf0x1/camofox-browser",
+    "stars": 472,
+    "commit": "512dc096866b8d4d2bc6d4f644f743a2eb68d7b2"
+  },
+  {
+    "repository": "SheetAble/SheetAble",
+    "stars": 471,
+    "commit": "f16423b23cf7a9e447b100332f0cb8c0de1548c1"
+  },
+  {
+    "repository": "sandworm-hq/sandworm-audit",
+    "stars": 471,
+    "commit": "80cddb7f4f2bc2d80121bd8ae204ee40760454fb"
+  },
+  {
+    "repository": "EQuimper/nodejs-api-boilerplate",
+    "stars": 466,
+    "commit": "cc702d73f14aec7e3eb88547bdbb2837ec0d6d7a"
+  },
+  {
+    "repository": "gustaYo/vue-chess",
+    "stars": 466,
+    "commit": "13d50b67f1e0bfe1897c1bf68fbb133c62d9ffbf"
+  },
+  {
+    "repository": "ajinabraham/njsscan",
+    "stars": 464,
+    "commit": "7cf982f07d1b04f32951b532e296b705ba370a46"
+  },
+  {
+    "repository": "rafaelrinaldi/hn-cli",
+    "stars": 464,
+    "commit": "84c873c040b3b82c085c9757007624a484a71a25"
+  },
+  {
+    "repository": "genielabs/HomeGenie",
+    "stars": 462,
+    "commit": "f9d1e36cb92528949c415d15e47c5dbb4562cfc8"
+  },
+  {
+    "repository": "leo/args",
+    "stars": 461,
+    "commit": "66fd6fbeb42bca1f02ae238ef62214a7345f045d"
+  },
+  {
+    "repository": "kriskbx/gitlab-time-tracker",
+    "stars": 460,
+    "commit": "f3022eb6ef3c695482a7915971e68cc122d8ac88"
+  },
+  {
+    "repository": "expo/exp",
+    "stars": 458,
+    "commit": "dd30c598b29a7655cf0c6a8e3f821dc042cd3b38"
+  },
+  {
+    "repository": "macacajs/macaca-cli",
+    "stars": 458,
+    "commit": "0ea8261516454b6cf9a6041a11843cf67096b680"
+  },
+  {
+    "repository": "KusStar/vite-bundle-visualizer",
+    "stars": 457,
+    "commit": "5bae93d3006e22d4153fc0e33b9ad2f172f1111c"
+  },
+  {
+    "repository": "TraceApps/nutritrace",
+    "stars": 457,
+    "commit": "29aabe39f57803432c81660f7cb5df5b0907054b"
+  },
+  {
+    "repository": "jigar-sable/flipkart-mern",
+    "stars": 457,
+    "commit": "3a1f5e91b127b8a65a14c624b9c7b0d43e1ea9f3"
+  },
+  {
+    "repository": "iFurySt/open-browser-use",
+    "stars": 455,
+    "commit": "97ca258065fc285991c46a65007d823de2996fd9"
+  },
+  {
+    "repository": "SukkaW/nali-cli",
+    "stars": 454,
+    "commit": "01b055708ed903087f2832880a30a70984bcfd70"
+  },
+  {
+    "repository": "IonicaBizau/cli-github",
+    "stars": 453,
+    "commit": "e759298d7c1e5be3f6a052af45de998b6c121c17"
+  },
+  {
+    "repository": "HowProgrammingWorks/NodejsStarterKit",
+    "stars": 452,
+    "commit": "014c2f572e68e854e85463ec38276da092d336ca"
+  },
+  {
+    "repository": "corpdock-ai/tencent-fde-tccp-prep",
+    "stars": 452,
+    "commit": "8709fbfff9b210bf9292282dd951378268f81198"
+  },
+  {
+    "repository": "cnighswonger/claude-code-cache-fix",
+    "stars": 451,
+    "commit": "0e7aa809ee29612c3db76132d2578d01f798056a"
+  },
+  {
+    "repository": "expressjs/serve-index",
+    "stars": 451,
+    "commit": "fc0c0abd890e79c3f16b0ea9cf49551b3ee66ecb"
+  },
+  {
+    "repository": "nodejsera/30daysofnode",
+    "stars": 451,
+    "commit": "900fa9a5f04b308e6c379e5989ab773d16a19237"
+  },
+  {
+    "repository": "craigmulligan/js-fire",
+    "stars": 450,
+    "commit": "57c28c1df9b1358668d1b372139c83f10ff3c4e4"
+  },
+  {
+    "repository": "TuomoKu/SPX-GC",
+    "stars": 445,
+    "commit": "8bb7ec4e7b969fe7c777d2c2a9b03ed6de3f6981"
+  },
+  {
+    "repository": "qingchencloud/clawapp",
+    "stars": 445,
+    "commit": "799fae68562c0b3b30545e5c7f5797758534a124"
+  },
+  {
+    "repository": "Sinholms/setup-gateway",
+    "stars": 444,
+    "commit": "dbe776a560cd12ca413429f0d93a974dd0c867d9"
+  },
+  {
+    "repository": "alloyteamzy/vue2_blog",
+    "stars": 444,
+    "commit": "ca4ee8881a1889e9040a7189185c57c8a3194148"
+  },
+  {
+    "repository": "blue-idea/linkit",
+    "stars": 444,
+    "commit": "9b9589169962da752aae1d25384dd0153530e977"
+  },
+  {
+    "repository": "simonepri/sympact",
+    "stars": 441,
+    "commit": "a20a5547a1fe0ed967c25e9511398a196dd5ea0e"
+  },
+  {
+    "repository": "alohe/quicky",
+    "stars": 440,
+    "commit": "0fc73771ee8e71cd9b388abea2d3dedbc6645b0c"
+  },
+  {
+    "repository": "fev125/dstatus",
+    "stars": 440,
+    "commit": "23431774c217791f7d2fec403bde5d79a4756913"
+  },
+  {
+    "repository": "aerogear/create-graphql",
+    "stars": 438,
+    "commit": "c9b489b2665c0389dc07d15726e2a2b66bd3663e"
+  },
+  {
+    "repository": "TencentCloudBase/awesome-cloudbase-examples",
+    "stars": 437,
+    "commit": "d00d5d4547c3b9071d01f181f4d68b7f34e5658e"
+  },
+  {
+    "repository": "makinhs/rest-api-tutorial",
+    "stars": 430,
+    "commit": "8722596a2c5e7d206c1c7fe8244392354af0a9dd"
+  },
+  {
+    "repository": "beilusaiying/always-accompany",
+    "stars": 429,
+    "commit": "cf18a0ab81889f471b8d98680a81d630cc67d8a2"
+  },
+  {
+    "repository": "gabrielbull/react-router-server",
+    "stars": 428,
+    "commit": "75949010a61a8178473985171e27586fab0d1d19"
+  },
+  {
+    "repository": "cube-root/directory-serve",
+    "stars": 424,
+    "commit": "bf25cf7d6559b3215f5ddd73d0aed4bbed4478a2"
+  },
+  {
+    "repository": "chadbyte/clay",
+    "stars": 423,
+    "commit": "cb7ecda1e508f3d5161ab868014913b135722622"
+  },
+  {
+    "repository": "emanuelef/daily-stars-explorer",
+    "stars": 419,
+    "commit": "a71b0d3af87e4a0d0b59fcf75591ed04b35f715d"
+  },
+  {
+    "repository": "scottcorgan/pushstate-server",
+    "stars": 416,
+    "commit": "0c1119e548e71d88d54bba7e2c7cc47dcb232d1a"
+  },
+  {
+    "repository": "villeheikkila/fullstackopen",
+    "stars": 415,
+    "commit": "7d62b2885996e6e68a96fb4cf0133fb371095767"
+  },
+  {
+    "repository": "maxpert/raspchat",
+    "stars": 414,
+    "commit": "fafd18b32f82acca1fd000cd7e7793796f660ce3"
+  },
+  {
+    "repository": "yuvraj24/WhatsApp-Clone",
+    "stars": 414,
+    "commit": "70903f28b2ab65d74503368c79b51200beb5b045"
+  },
+  {
+    "repository": "muety/anchr",
+    "stars": 411,
+    "commit": "69ed7a67df2d574eb345cb86bc2f873581eb9e09"
+  },
+  {
+    "repository": "bezkoder/nodejs-express-sequelize-mysql",
+    "stars": 409,
+    "commit": "21fa29590170a29292796b48201f2493d16dc084"
+  },
+  {
+    "repository": "hutuxuhui/jackblog-api-express",
+    "stars": 408,
+    "commit": "d49fa001e2a8724b67853d039d9f9ad0d89b0a43"
+  },
+  {
+    "repository": "mongodb-developer/mern-stack-example",
+    "stars": 406,
+    "commit": "030c7a4e4f32c3f3db7688456552434634cfb14e"
+  },
+  {
+    "repository": "PicPeak/picpeak",
+    "stars": 400,
+    "commit": "e072f06b8096d591979b441e04f95c17f4f37461"
+  },
+  {
+    "repository": "RisingStack/protect",
+    "stars": 400,
+    "commit": "60b0c91e86686d34e5202419ce9ae7e8dc08edcd"
+  },
+  {
+    "repository": "surishortlink/suri",
+    "stars": 398,
+    "commit": "7ef12f42190eab4797c4b2ca49b88e242da32337"
+  },
+  {
+    "repository": "TannerReynolds/ShareX-Upload-Server",
+    "stars": 395,
+    "commit": "c23c249e6f2c2005506b19e3e0c891126f5447f1"
+  },
+  {
+    "repository": "ERRRC/kaogong-shuati",
+    "stars": 392,
+    "commit": "12cf8e73be8fd18f615782e7a5748b0ca7f39ce2"
+  },
+  {
+    "repository": "Berny23/LD-ToyPad-Emulator",
+    "stars": 390,
+    "commit": "32ccf7247f7a1bcc5e45c8ea87ea85fea7a3afd6"
+  },
+  {
+    "repository": "eknoorpreet/dev.to-clone",
+    "stars": 389,
+    "commit": "9403220e7f071691c827f96ef526ff07f9928048"
+  },
+  {
+    "repository": "antoniosarosi/home-cloud",
+    "stars": 386,
+    "commit": "6816e12f448f44c5a980673a50894e11379b97f6"
+  },
+  {
+    "repository": "k-yle/rtsp-relay",
+    "stars": 385,
+    "commit": "a78aa793bc1e3d95fa3c4c81f22bad9d5ae31d60"
+  },
+  {
+    "repository": "zer0tonin/Mikochi",
+    "stars": 384,
+    "commit": "d3eeaf28f61bf7461c62d27daa902b0ddb72b08e"
+  },
+  {
+    "repository": "VladimirMikulic/route-list",
+    "stars": 383,
+    "commit": "fb46094ff318bd8e5969f71edb809592c94323e8"
+  },
+  {
+    "repository": "express-promise-router/express-promise-router",
+    "stars": 383,
+    "commit": "aa2f2554c94815ff7f3d787636bf1f7e38b3b13d"
+  },
+  {
+    "repository": "ForbesLindesay/browserify-middleware",
+    "stars": 380,
+    "commit": "4acba10df581f8ee604fbf7d4be56ce23e7b8706"
+  },
+  {
+    "repository": "georgesimos/cinema-plus",
+    "stars": 380,
+    "commit": "a121ebea0c39f270e98bf746597c7ccc68674c93"
+  },
+  {
+    "repository": "CodementorIO/nextjs-redux-starter",
+    "stars": 372,
+    "commit": "936ca66f9ae4307fa5896d906e5c41d9fb9a923a"
+  },
+  {
+    "repository": "davehowson/chat-app",
+    "stars": 372,
+    "commit": "7e1cc2bf2b716c75f13a21a8182670377493a1f9"
+  },
+  {
+    "repository": "serverless-components/express",
+    "stars": 372,
+    "commit": "17045b8351eeb2de30e13f2d2574cb4f0929732f"
+  },
+  {
+    "repository": "sameerkumar18/corporate-bs-generator-api",
+    "stars": 368,
+    "commit": "09e0ec95014945c58cc381ab80e319c15873ec56"
+  },
+  {
+    "repository": "kaythomas0/noisedash",
+    "stars": 367,
+    "commit": "1c4e6137d6c06696b2b39082045aff6db541db4e"
+  },
+  {
+    "repository": "miroslavpejic85/mirotalkwebrtc",
+    "stars": 367,
+    "commit": "ce268a567f55e35693865d222ab893c7934e4488"
+  },
+  {
+    "repository": "Rabithua/memos_wmp",
+    "stars": 366,
+    "commit": "9a4b18c17777385fd2f31e3063453ac952f0a74f"
+  },
+  {
+    "repository": "esausilva/example-create-react-app-express",
+    "stars": 366,
+    "commit": "2926ee6cc981322e1766cf7cfa39a964fcb5afaa"
+  },
+  {
+    "repository": "greggman/servez",
+    "stars": 363,
+    "commit": "40df75ec64bb84b8af29bee9e4117fb469cee744"
+  },
+  {
+    "repository": "danielstern/express-react-fullstack",
+    "stars": 362,
+    "commit": "865504ee0d0188f10d162a06d1311d9115a68cfe"
+  },
+  {
+    "repository": "lmammino/judo-heroes",
+    "stars": 362,
+    "commit": "c7676f390fa24b08bb58079522e62c7173590c97"
+  },
+  {
+    "repository": "syxanash/maxheadbox",
+    "stars": 362,
+    "commit": "295db637a0e3d268e9669e265cf677832d9552c9"
+  },
+  {
+    "repository": "MoathShraim/Nodejs-rest-api-project-structure-Express",
+    "stars": 360,
+    "commit": "65792bb648aca9d90520e07d6d14d53efe1d2d68"
+  },
+  {
+    "repository": "glincker/awesome-selfhosted-ai",
+    "stars": 359,
+    "commit": "787fe903729385a67e5bf529a009826e84e74985"
+  },
+  {
+    "repository": "liuxing/node-abc",
+    "stars": 359,
+    "commit": "b235f65f58cde9e7074c5491149008028c158697"
+  },
+  {
+    "repository": "ursishant/airbridge",
+    "stars": 355,
+    "commit": "b39488e9bdb2b6d1612a3a296443993c76a3d806"
+  },
+  {
+    "repository": "dhatGuy/PERN-Store",
+    "stars": 353,
+    "commit": "7f25c1b6ef983aff708afbadd21ddc69a970ca8c"
+  },
+  {
+    "repository": "vasansr/pro-mern-stack",
+    "stars": 352,
+    "commit": "2a53a067a6de0f30daf926059f3a66b4b0869263"
+  },
+  {
+    "repository": "linweiwei123/multipages-generator",
+    "stars": 351,
+    "commit": "a3ed5b93ca64b9f5a181d5416820207777b5f1ba"
+  },
+  {
+    "repository": "Ujjalzaman/Doctor-Appointment",
+    "stars": 350,
+    "commit": "acc7a8ef6241419a28981d827213af48db3703b9"
+  },
+  {
+    "repository": "maryamaljanabi/bestbags-nodejs-ecommerce",
+    "stars": 348,
+    "commit": "e8f7453b4970a3bc0dc1b0138a2dc7c71b0a4cf1"
+  },
+  {
+    "repository": "sunkuo/grow-to-express",
+    "stars": 346,
+    "commit": "539f73002c405d107a331095025ce5512e454bc9"
+  },
+  {
+    "repository": "watscho/express-graphql-mongodb-boilerplate",
+    "stars": 346,
+    "commit": "dfeab1644dd91b0cd957a13efa2c0b7d3be22d8c"
+  },
+  {
+    "repository": "ITCNZ/Nuxt-ssr",
+    "stars": 345,
+    "commit": "859fc73f5cbda1616ebbe431359b7dfc3b609d30"
+  },
+  {
+    "repository": "bezkoder/node-express-mongodb",
+    "stars": 339,
+    "commit": "30851145f343ca374dd1bd69998e63c740fea428"
+  },
+  {
+    "repository": "foyzulkarim/mernboilerplate-antd",
+    "stars": 339,
+    "commit": "8c27bb88afb812aad092a42f24d9ff2286ee1c0a"
+  },
+  {
+    "repository": "hemakshis/Basic-MERN-Stack-App",
+    "stars": 337,
+    "commit": "11f61515e3de859eaefa1ed5a686146b8a1fc24f"
+  },
+  {
+    "repository": "screentinker/screentinker",
+    "stars": 337,
+    "commit": "60dcb08122282d53a9009623adb37ebab9feea04"
+  },
+  {
+    "repository": "adnanrahic/securing-restful-apis-with-jwt",
+    "stars": 335,
+    "commit": "1115a8145569ab07db7debc3ecb978a63e61d8ff"
+  },
+  {
+    "repository": "LionC/express-basic-auth",
+    "stars": 333,
+    "commit": "dd17b4de9fee9558269cdc583310bde5331456e7"
+  },
+  {
+    "repository": "orifmilod/iCinema",
+    "stars": 333,
+    "commit": "b0391fcd2b47d1ad24d2bbe6bf122bdec1219b5b"
+  },
+  {
+    "repository": "DhiWise/dhiwise-nodejs",
+    "stars": 331,
+    "commit": "a135b968a2402c23bbb04887477883cb789ca1c7"
+  },
+  {
+    "repository": "Ealenn/Echo-Server",
+    "stars": 330,
+    "commit": "2b735482f942cbd889f1d49f3ff892364d0519ac"
+  },
+  {
+    "repository": "adnanrahic/nodejs-restful-api",
+    "stars": 328,
+    "commit": "200267506f13fe99ac360fb215ee0f5647dc5c4a"
+  },
+  {
+    "repository": "WebDecoy/FCaptcha",
+    "stars": 327,
+    "commit": "a83bd625e2f892607ec856eccf5351e64bdff03c"
+  },
+  {
+    "repository": "twreporter/twreporter-react",
+    "stars": 327,
+    "commit": "e6de1fe2df5b37d0c3b68eb0a9c1621dacbabc47"
+  },
+  {
+    "repository": "tomershvueli/homepage",
+    "stars": 326,
+    "commit": "77fe152df331201f025d85e9b87e78e804c89f4e"
+  },
+  {
+    "repository": "neverendingqs/netlify-express",
+    "stars": 325,
+    "commit": "35485e601fc84a825552f5e21f5f9bc5b1853e13"
+  },
+  {
+    "repository": "amritmaurya1504/Restaurant_POS_System",
+    "stars": 323,
+    "commit": "e0ce7860c66a1e1af446d14e514456aaeb1b4832"
+  },
+  {
+    "repository": "60frames/webpack-hot-server-middleware",
+    "stars": 321,
+    "commit": "ffcf4139155df48d1faf027ae9fd45d37d96953d"
+  },
+  {
+    "repository": "shamahoque/mern-mediastream",
+    "stars": 321,
+    "commit": "bd167b515d9814c22456da0d847eca4f0d93739f"
+  },
+  {
+    "repository": "stormpath/express-stormpath",
+    "stars": 321,
+    "commit": "aed8d26ba51272755ea4eab706b4417e4bbeed99"
+  },
+  {
+    "repository": "stelace/stelace",
+    "stars": 318,
+    "commit": "457846c3c7e93dff983b30aeab72610dcc4e7a91"
+  },
+  {
+    "repository": "mislam/fresh",
+    "stars": 317,
+    "commit": "88abcc5af19cc9b3e6b573d358687dcef3bce6c4"
+  },
+  {
+    "repository": "serverless-components/fullstack-app",
+    "stars": 317,
+    "commit": "188365a1a16eb4d1daeee280d0a15d56dd6d672d"
+  },
+  {
+    "repository": "Selvin11/login",
+    "stars": 316,
+    "commit": "2fe51d4e5a41a682c8b5a67d741cf8e99b69820c"
+  },
+  {
+    "repository": "luin/express-promise",
+    "stars": 315,
+    "commit": "9a731183e4a8d04eac21f623e708b5feb3c1e2a6"
+  },
+  {
+    "repository": "neo4j-examples/neo4j-movies-template",
+    "stars": 315,
+    "commit": "a283f60d357c4bce5e6c5057f128fc43a023ad2c"
+  },
+  {
+    "repository": "BlackMixture/Mix-Studio",
+    "stars": 314,
+    "commit": "4c6fb557261ce146c5dfd53e1396bf37ccadf2ab"
+  },
+  {
+    "repository": "dollarshaveclub/study",
+    "stars": 312,
+    "commit": "04f6c7475c46e1997cc62b1241d8d372e10b0c40"
+  },
+  {
+    "repository": "wishthis/wishthis",
+    "stars": 312,
+    "commit": "acababc027a5b773f3f18f073c5cef4ff0574685"
+  },
+  {
+    "repository": "earthcomfy/lets-chat",
+    "stars": 311,
+    "commit": "7a21eac8a0c30565fe5e621baafb1b5a034881e9"
+  },
+  {
+    "repository": "puzpuzpuz/cls-rtracer",
+    "stars": 311,
+    "commit": "15a1dda58007f4a6916a6ce4f2dc34de19fb3952"
+  },
+  {
+    "repository": "chill117/express-mysql-session",
+    "stars": 309,
+    "commit": "3ece4f74c0e5882f7071c7d0a039106f535747e1"
+  },
+  {
+    "repository": "mocks-server/main",
+    "stars": 309,
+    "commit": "080576913a9689575550088ae73d5fac65ea8345"
+  },
+  {
+    "repository": "wll8/mockm",
+    "stars": 308,
+    "commit": "9dcd8edc81062009361a746231ef615154d74722"
+  },
+  {
+    "repository": "zhravan/github-readme-quotes",
+    "stars": 308,
+    "commit": "26980947adf8000b86b4c3bcf2164f36a290362c"
+  },
+  {
+    "repository": "soarez/express-ejs-layouts",
+    "stars": 307,
+    "commit": "0723b2694720e1d606383ade4fefdfe4f3a12222"
+  },
+  {
+    "repository": "shamahoque/mern-skeleton",
+    "stars": 306,
+    "commit": "97cbe58dce97b0454ded0ce0d5f0392d41d0dac1"
+  },
+  {
+    "repository": "depado/goploader",
+    "stars": 304,
+    "commit": "23cecc73128fe0c887e2006190568af617035cef"
+  },
+  {
+    "repository": "oOthkOo/supervizer",
+    "stars": 300,
+    "commit": "b873a3997f27dd0f592b7117f45db346d3682aad"
+  },
+  {
+    "repository": "Bikranshu/express-react-boilerplate",
+    "stars": 299,
+    "commit": "0ac405ff97ba9ee214fafec7cd5dd01cec390d6f"
+  },
+  {
+    "repository": "immers-space/activitypub-express",
+    "stars": 299,
+    "commit": "37b711906b4fc545184d5ad6e3d38110aa314a80"
+  },
+  {
+    "repository": "Vsein/Neohabit",
+    "stars": 298,
+    "commit": "3f7d8d59a85dbd402912c267dc75dbba89050b51"
+  },
+  {
+    "repository": "andes90/collabmd",
+    "stars": 298,
+    "commit": "21a2674c1ddb3cc82cb65d48c4aa984010766a50"
+  },
+  {
+    "repository": "fawwaz37/whatsapp-gateway",
+    "stars": 296,
+    "commit": "d0de92741d7f943c2f9c641218c4bf0169625d48"
+  },
+  {
+    "repository": "geerlingguy/temperature-monitor",
+    "stars": 296,
+    "commit": "2d9fdc5053a02a6eafb95620c6ccb68785b638b1"
+  },
+  {
+    "repository": "erguotou520/vue-fullstack",
+    "stars": 295,
+    "commit": "3bcece5a3effc8ea96125e14c264771373a1d6f8"
+  },
+  {
+    "repository": "raj074/mern-social-media",
+    "stars": 295,
+    "commit": "a263449e79a73e70f7c88342f2e4da74caf885bb"
+  },
+  {
+    "repository": "elva2596/vueBlog",
+    "stars": 289,
+    "commit": "e172b019024b1ef15f87dcaf5db40cc10e7f9df2"
+  },
+  {
+    "repository": "JaneJeon/blink",
+    "stars": 288,
+    "commit": "8619fa7fa69e679cad1fdf475476e5bbb44512b0"
+  },
+  {
+    "repository": "brunnojob/SiteCreator",
+    "stars": 288,
+    "commit": "95afe743e7ee4fc39ffcfd6736a546418b7a6f25"
+  },
+  {
+    "repository": "mesaugat/express-api-es6-starter",
+    "stars": 288,
+    "commit": "a1d8c4dc5e0e8f3349c3f7b3554b89869341a9f6"
+  },
+  {
+    "repository": "SamiurRahmanMukul/Hotel-Room-Booking-System",
+    "stars": 287,
+    "commit": "c73a810dbfcff37338e754ec2ea4301e58455ddc"
+  },
+  {
+    "repository": "werein/react",
+    "stars": 287,
+    "commit": "8e34fb81e5eaf0ae9d9c9ac5566520da618c8e26"
+  },
+  {
+    "repository": "djizco/mern-boilerplate",
+    "stars": 285,
+    "commit": "c6ec2427801c9cd48aaa54a84afd1b3d94c1fae3"
+  },
+  {
+    "repository": "RibbtDev/ssr",
+    "stars": 284,
+    "commit": "dcc76aa7f0fd6ce9b46dd7ee5c32811b2dec9080"
+  },
+  {
+    "repository": "tdjsnelling/sqtracker",
+    "stars": 284,
+    "commit": "f8bced481d52e1c8c3dd4fccf458382f2d9651d1"
+  },
+  {
+    "repository": "tapter-dev/kaspi-pos-automation",
+    "stars": 283,
+    "commit": "9b0000d38716a7c4b36867a5642a4768a3a4552f"
+  },
+  {
+    "repository": "Monitorr/logarr",
+    "stars": 282,
+    "commit": "d1779b313f0c4d32a2a3a114bb9f8f4eb7487e93"
+  },
+  {
+    "repository": "dani3l0/honey",
+    "stars": 282,
+    "commit": "927f0e27d63cf2d89d87c3f981c70ddb6780c2f8"
+  },
+  {
+    "repository": "pritkr/predirect",
+    "stars": 282,
+    "commit": "340bfc58484cea788fce4cf10e4238c3999c02aa"
+  },
+  {
+    "repository": "mifi/hls-vod",
+    "stars": 281,
+    "commit": "58aa1dcc5a01b1faa1f648f341aba4394a9c67f4"
+  },
+  {
+    "repository": "NoMore201/playmaker",
+    "stars": 280,
+    "commit": "8236d8267c42719a36adafd736356a9e08823b1c"
+  },
+  {
+    "repository": "canfoo/react-taopiaopiao",
+    "stars": 280,
+    "commit": "ef502d7acc8bc82db592209b5b52877bd312f94a"
+  },
+  {
+    "repository": "moelashmawy/inventory-application",
+    "stars": 279,
+    "commit": "b5df037f1bedd19f5af41b4890d56a9d6e2c604a"
+  },
+  {
+    "repository": "sindresorhus/wait-for-localhost",
+    "stars": 278,
+    "commit": "020cf7424deb657eaaa1db8f0b5070867169a274"
+  },
+  {
+    "repository": "coolstartnow/isms-builder",
+    "stars": 277,
+    "commit": "acd0d4e3ed81aa5fb517c4b97e9429350c0c02ec"
+  },
+  {
+    "repository": "kabirjaipal/JUGNU-MUSIC",
+    "stars": 277,
+    "commit": "b848aed86244973eab02433847cf606135a4ab67"
+  },
+  {
+    "repository": "Alex-Levacher/Lumie",
+    "stars": 276,
+    "commit": "85f5251b6d4023af96c0262c2a476a078c44fffe"
+  },
+  {
+    "repository": "beakerbrowser/dathttpd",
+    "stars": 276,
+    "commit": "b2019235980634eb27ace009139edfeca5f96543"
+  },
+  {
+    "repository": "kentcdodds/express-app-example",
+    "stars": 276,
+    "commit": "deabf6dd50de66d5c1dcdc58d6c4c7e12aecc3b1"
+  },
+  {
+    "repository": "EternalNight996/memory-eternal",
+    "stars": 275,
+    "commit": "243b7c92ea8bf68c75c0a575db18e56a31e278e3"
+  },
+  {
+    "repository": "anaida07/MEVN-boilerplate",
+    "stars": 274,
+    "commit": "c2b51bdec99d6c7b4cf9b6081deaf892cb66248f"
+  },
+  {
+    "repository": "joeseesun/qmreader",
+    "stars": 273,
+    "commit": "aaf1dab79453e770e1b29cd16b8b129195e6d64d"
+  },
+  {
+    "repository": "imranhsayed/react-with-wordpress",
+    "stars": 272,
+    "commit": "36282df72aef5d668832502fe67945fe831bf887"
+  },
+  {
+    "repository": "yuchiu/Netflix-Clone",
+    "stars": 272,
+    "commit": "fb6b471f2d0b058b735fc52eeb2cb0c1c663869a"
+  },
+  {
+    "repository": "fastify/fastify-express",
+    "stars": 271,
+    "commit": "294c17a45aa431acedd8022366e75690e8cec3db"
+  },
+  {
+    "repository": "hemansnation/MERN-Stack-Roadmap-2022",
+    "stars": 271,
+    "commit": "ddf8582f7c4def640ad381e7b7ec34bbd8219bac"
+  },
+  {
+    "repository": "overshard/timelite-nextjs",
+    "stars": 271,
+    "commit": "6514513f249bca2502f337a11654c5abee3a5501"
+  },
+  {
+    "repository": "sapientorius/Nebulynk",
+    "stars": 268,
+    "commit": "8236dfdaab90807729b7f8b8e0b5b2bd2cc72197"
+  },
+  {
+    "repository": "mrak/stubby4node",
+    "stars": 265,
+    "commit": "569243290c26ed8eb4169a232dc734078f55742c"
+  },
+  {
+    "repository": "vectordotdev/next-go",
+    "stars": 265,
+    "commit": "55b0c008bb490edefd7d0bd3a5e6b836604539e0"
+  },
+  {
+    "repository": "sorbayhq/sorbay",
+    "stars": 262,
+    "commit": "0e349f3d0a24afa86efaf9a84ea969ff449d85ae"
+  },
+  {
+    "repository": "camelaissani/frontexpress",
+    "stars": 261,
+    "commit": "a706de07d934ffb95c636aeaf3716df2a2d72fb6"
+  },
+  {
+    "repository": "didinj/node-express-postgresql-sequelize",
+    "stars": 260,
+    "commit": "d65ad9447d1957b9e7efdf31c43b47a0907227a4"
+  },
+  {
+    "repository": "eldimious/nodejs-api-showcase",
+    "stars": 260,
+    "commit": "6a35edb0b0a14cf3e951ff87c110b89022102d8a"
+  },
+  {
+    "repository": "ethibox/ethibox",
+    "stars": 259,
+    "commit": "db7e4d0556c6da17311bb6c7d12169e2ca45bd94"
+  },
+  {
+    "repository": "changhaoting1998-star/factory-safety-loop",
+    "stars": 258,
+    "commit": "3eade63acfaa70cb22c911bb182168462130db71"
+  },
+  {
+    "repository": "KwokKwok/Silo",
+    "stars": 254,
+    "commit": "630b124f445d974eaeca027eea728b2586431792"
+  },
+  {
+    "repository": "instant-dev/api",
+    "stars": 254,
+    "commit": "ab9b8a0dd373be957f746a880a4b40bef8682fbe"
+  },
+  {
+    "repository": "leonardomso/graphql-mongodb-server",
+    "stars": 253,
+    "commit": "0d9432ec60a0ef7c1d611b14cc4998dabc4508c5"
+  },
+  {
+    "repository": "javascript-obfuscator/javascript-obfuscator-ui",
+    "stars": 252,
+    "commit": "ad8afffdc848cb87d9728e8b0e1a83c12ce7c2ed"
+  },
+  {
+    "repository": "GauravWalia19/mernboilerplate",
+    "stars": 251,
+    "commit": "c0138290a863ea72d7bca780688c0600b971b91b"
+  },
+  {
+    "repository": "RunOnFlux/flux",
+    "stars": 250,
+    "commit": "769cb1f7a52e7f07faf8bd64d561061d75fb20d6"
+  },
+  {
+    "repository": "ndelvalle/generator-api",
+    "stars": 249,
+    "commit": "b2d4645ad841a7e26d99cc79fc2a10f257e32f2e"
+  },
+  {
+    "repository": "AashishH15/Lexicon",
+    "stars": 248,
+    "commit": "4ce8635a98a7cfcb942a65dca957c9316b3bc6d3"
+  },
+  {
+    "repository": "aichbauer/express-graphql-boilerplate",
+    "stars": 247,
+    "commit": "13c11f2a9d3ab881fb05a831ad4aea8509d50067"
+  },
+  {
+    "repository": "sefinek/Cloudflare-WAF-Expressions",
+    "stars": 247,
+    "commit": "b3fead4988810c51f3dfee3a6c6de186bd633df8"
+  },
+  {
+    "repository": "b30wulffz/job-portal",
+    "stars": 246,
+    "commit": "208edaa77d51ea585bdad7e53acb20dce0ecaa09"
+  },
+  {
+    "repository": "voxpelli/node-connect-pg-simple",
+    "stars": 246,
+    "commit": "c46daef6d06d257a0fb946ad90b9fb9a652bbe90"
+  },
+  {
+    "repository": "ar5had/ecommerce-site-template",
+    "stars": 244,
+    "commit": "46f7c10a0d02fbd7aa56748cab42a9ea8c2aa803"
+  },
+  {
+    "repository": "rwieruch/react-express-stripe",
+    "stars": 243,
+    "commit": "3a7b04f321f309dba596e1b0d2d25aeb28518061"
+  },
+  {
+    "repository": "drewthoennes/Bored-API",
+    "stars": 241,
+    "commit": "a978ac490c4c3aff555e7453ad8e577b658f8864"
+  },
+  {
+    "repository": "ilkeraltin/react-ssr-news",
+    "stars": 241,
+    "commit": "a94fc40e2f602d6ea09d1b403f3de0c275275670"
+  },
+  {
+    "repository": "kid941005/hongguo-web",
+    "stars": 241,
+    "commit": "77c4319f9b476b218211f14fbecdb50152ed8ccb"
+  },
+  {
+    "repository": "ClickDevTech/CELERITY-panel",
+    "stars": 240,
+    "commit": "10b00e18e74c59a37420ef5182478df413debf94"
+  },
+  {
+    "repository": "joeltelling/print-farm-manager",
+    "stars": 239,
+    "commit": "d13bba79d2b9f1e8d8e5d98bfe9edc762d9888be"
+  },
+  {
+    "repository": "sandorTuranszky/production-ready-expressjs-server",
+    "stars": 237,
+    "commit": "34a28a1a7b0f7133415e6b7ff52cf69e080fb108"
+  },
+  {
+    "repository": "Aetherinox/ntfy-desktop",
+    "stars": 235,
+    "commit": "ee4379d1afef45aca46c0d863013602ff6bcebc1"
+  },
+  {
+    "repository": "bahricanyesil/nodejs-starter-template",
+    "stars": 234,
+    "commit": "022c3acbde294d089b09e939ac3cd55a3bb68201"
+  },
+  {
+    "repository": "cobbzilla/yuebing",
+    "stars": 234,
+    "commit": "c898c3f3742f48f10179d93a41abd8a977fdc6b3"
+  },
+  {
+    "repository": "goldbergyoni/node-chaos-monkey",
+    "stars": 234,
+    "commit": "19655f23a403e4ea2efd4eb536b43ed8ea374747"
+  },
+  {
+    "repository": "m00grin/ph-intercept",
+    "stars": 234,
+    "commit": "40a450c25d6edcd83a817e506c121780aa16338b"
+  },
+  {
+    "repository": "thechutrain/mern-passport",
+    "stars": 233,
+    "commit": "ac8268ae175b63d0d6986481719d6c2993e4f9f4"
+  },
+  {
+    "repository": "MicroWebStacks/astro-examples",
+    "stars": 232,
+    "commit": "b02df13db67b8d7773fc8bb64c62104f77eb4a5c"
+  },
+  {
+    "repository": "mpashkovskiy/express-oas-generator",
+    "stars": 231,
+    "commit": "3a29ce66a3e33fb0bbf92afdfd1432afe91d59f8"
+  },
+  {
+    "repository": "pramit-marattha/Fullstack-projects-frontend-with-react-and-backend-with-various-stacks",
+    "stars": 230,
+    "commit": "b4db8c2008d20b81eb686c89ebc32d6309dca385"
+  },
+  {
+    "repository": "jeffcaldwellca/mkcertWeb",
+    "stars": 229,
+    "commit": "6d95ff9215defecc4eb3b1a742a57c293f0d226d"
+  },
+  {
+    "repository": "rufftruffles/spameater",
+    "stars": 229,
+    "commit": "4854054e697b1eabaadd9262df402b98ad80a2c1"
+  },
+  {
+    "repository": "trulymittal/API-Authentication-NodeJs",
+    "stars": 227,
+    "commit": "04a2706aa02b1e5c87037bdee196e4fb42411dc5"
+  },
+  {
+    "repository": "lueluelue12138/sharp-gui",
+    "stars": 226,
+    "commit": "dd47b8372b25b8294275be7b70a1208affe410ac"
+  },
+  {
+    "repository": "BRIKEV/express-jsdoc-swagger",
+    "stars": 225,
+    "commit": "1c3f27dedc0434aea9958e77d5d207477819ea75"
+  },
+  {
+    "repository": "Mshandev/Food-Delivery",
+    "stars": 225,
+    "commit": "81e064ef4afbd0c68d9c79a5b878bbae414e6e33"
+  },
+  {
+    "repository": "RajvirSingh1313/Elecrue",
+    "stars": 224,
+    "commit": "8626ad3ac306b1740465faefabab41e1734617b5"
+  },
+  {
+    "repository": "AgenticsWorks/AgentPeerChat",
+    "stars": 220,
+    "commit": "9edfadf1ba5ba4ed4268f453fefde9f9e49f11d6"
+  },
+  {
+    "repository": "ghdna/cognito-express",
+    "stars": 218,
+    "commit": "0609f24af155d4e5589455c14cbe89dbd6170a82"
+  },
+  {
+    "repository": "justJokee/vue-ssr-blog",
+    "stars": 217,
+    "commit": "f944768f8a87f10841b121fecd3055ca876579ad"
+  },
+  {
+    "repository": "kikiklang/pomme-page",
+    "stars": 217,
+    "commit": "9ce4e03e2c1014e4933fae13205660fc5a04bb50"
+  },
+  {
+    "repository": "tuanminhhole/openclaw-setup",
+    "stars": 217,
+    "commit": "08182eadcc081f5196dd3028f13944c4232a1728"
+  },
+  {
+    "repository": "ihtasham42/social-media-app",
+    "stars": 216,
+    "commit": "ba000bd0a7e34c1c30eba0d879879da98816ea31"
+  },
+  {
+    "repository": "krelltunez/dayGLANCE",
+    "stars": 215,
+    "commit": "71b0b010db6459aa470b7c04b9f7f33dc95e1ea9"
+  },
+  {
+    "repository": "miroslavpejic85/mirotalkbro",
+    "stars": 215,
+    "commit": "379ae4c3be9d3f845ec363b77c968d7b8f6bbfa6"
+  },
+  {
+    "repository": "htdangkhoa/pure-http",
+    "stars": 214,
+    "commit": "431221e3fbc77d06cd14e527552e8fbf61ccdb54"
+  },
+  {
+    "repository": "mweibel/connect-session-sequelize",
+    "stars": 214,
+    "commit": "113ef9542975ca7f38f1a859891f75bc3220e200"
+  },
+  {
+    "repository": "gtsopour/nodejs-shopping-cart",
+    "stars": 213,
+    "commit": "893ed179cf3e08f6bfea8363831ecf9378be2200"
+  },
+  {
+    "repository": "Boghdady/udemy-build-ecommerce-api-using-nodejs",
+    "stars": 212,
+    "commit": "19a133c78c9a1b00d389e1f300fceb7ddfde9205"
+  },
+  {
+    "repository": "metarhia/Example",
+    "stars": 210,
+    "commit": "2c353ec162daaea739fb659ece6897d19f4145dc"
+  },
+  {
+    "repository": "FZliweiliang/wechat-app-mall-server",
+    "stars": 209,
+    "commit": "e6354c1c32b3d66a03cec7837a15582c101ab681"
+  },
+  {
+    "repository": "ferretgeek/prokbot-plus",
+    "stars": 209,
+    "commit": "8c01508fabc96507ddc2cf2e622467bca25c9ceb"
+  },
+  {
+    "repository": "levelopers/Ecommerce-Nodejs",
+    "stars": 209,
+    "commit": "0c3ba844b4d4ff5a4a64109050dd906b6334a532"
+  },
+  {
+    "repository": "pictaria-ai/pictaria-server",
+    "stars": 209,
+    "commit": "92f3a9f3d4bef4df374ad57e9f58df76fa806db1"
+  },
+  {
+    "repository": "GetRayo/rayo.js",
+    "stars": 208,
+    "commit": "cfedd49bb8a4a03043a0174e3f9151d566cbdcbe"
+  },
+  {
+    "repository": "eidonlon/imitate-One",
+    "stars": 208,
+    "commit": "0e8599b93e4df4bda7999822b1c1a515e0f5c014"
+  },
+  {
+    "repository": "oslabs-beta/connext-js",
+    "stars": 208,
+    "commit": "c8971c6288c7c68cd7d0391ec0c5c721564b761f"
+  },
+  {
+    "repository": "yhnavein/express-starter",
+    "stars": 208,
+    "commit": "8f8f19f64a62d116e5801e091a550c4532a24b2a"
+  },
+  {
+    "repository": "AI-WorkDeck/aiworkdeck",
+    "stars": 207,
+    "commit": "23e1b4d312dcf7dc5b654821e80d5e3dd8d42cfb"
+  },
+  {
+    "repository": "ehmicky/autoserver",
+    "stars": 207,
+    "commit": "f5edfb69031f0a4ba1bf5d99995b829af2a60ddb"
+  },
+  {
+    "repository": "edgehero/pi-dispatch",
+    "stars": 206,
+    "commit": "fa0465030d1e205d71a9a742b8aafcf55f285b57"
+  },
+  {
+    "repository": "shukriadams/arewedown",
+    "stars": 206,
+    "commit": "1be6ee3686961526cb5190842efdc049d370ca65"
+  },
+  {
+    "repository": "hakanu/pervane",
+    "stars": 205,
+    "commit": "3ca75f192b16be873ddaab810f21805fabdc49e2"
+  },
+  {
+    "repository": "chinmaymahajan/Registration-and-Login-using-MERN-stack",
+    "stars": 204,
+    "commit": "e472ac569340db32f48c6c66f681951469c20537"
+  },
+  {
+    "repository": "javascripteverywhere/api",
+    "stars": 204,
+    "commit": "fad62b4c7eca820d52270e0cc56cde5bfa9c1386"
+  },
+  {
+    "repository": "ayastreb/bandwidth-hero-proxy",
+    "stars": 203,
+    "commit": "ed9074e8954561ddc17430a9e9991c065a878188"
+  },
+  {
+    "repository": "oas-tools/oas-tools",
+    "stars": 203,
+    "commit": "622df71deeb7ab5d03ce3f8dd7ce4e7bec8aaf71"
+  },
+  {
+    "repository": "trananhtuat/fullstack-kanban-app",
+    "stars": 203,
+    "commit": "100fbe3005beb8d33ab12dc02bae81dd4c2e775d"
+  },
+  {
+    "repository": "eddiejibson/limitrr",
+    "stars": 201,
+    "commit": "292628a08c3b481435481b7e005f77dda5028a26"
+  },
+  {
+    "repository": "ooade/next-apollo-auth",
+    "stars": 201,
+    "commit": "2760be1859b716d06c22030d3bbf401f01123114"
+  }
+]

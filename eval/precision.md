@@ -19,6 +19,26 @@ Two meanings of "the alert matters" are reported:
 - The labels and their reasons are in `eval/expected.json`. Claude Code assigned all 51 reachability labels and all 51 exploitability labels. It read the fixes and the code that calls them, and ran each app in a temporary copy with V8 coverage. For `json-server`, that was 26 requests to its command line server: the CRUD routes, query strings with arrays and objects, JSON, form, gzip and deflate bodies, the custom routes, a static directory without a trailing slash, and an aborted compressed download. Where the tool could not locate a function when the labels were made, such as the anonymous `jwt.verify`, the label uses block coverage of the lines that the fix changes. For each `unreachable` label, a search of the app and its middleware found no call that the run missed. For the exploitability labels, it tried to trigger each bug on a local copy of the app.
 - CVE-2026-87859 in `morgan` 1.10.0 is labeled `reachable`, although its fix only changes `escapeLogField`, which 1.10.0 does not have. That version writes every token unescaped, and the token functions run on each request.
 
+## Selection rule for new applications
+
+The first 51 findings come from few applications, and `json-server` was not chosen by a documented rule ([issue #86](https://github.com/JPBagagem/gsiProject3/issues/86)). This rule chooses the next ones. It was written before running Trivy, `vf-extract` or `ctpr check` on any candidate, and before looking at the list of candidates. It must not change after that.
+
+**Candidates.** `eval/candidates.json` has the 200 most starred public JavaScript repositories with over 200 stars of each of the GitHub topics `express`, `expressjs`, `self-hosted`, `cli` and `server`, with the commit of the default branch on the day of the search. `eval/candidates.py` creates it. Forks, `typicode/json-server` and the repositories in `eval/extraction-sample.json` are left out, because the extraction was improved after looking at them. Candidates are tried by stars, highest first, and by name when equal.
+
+**Checks.** A candidate is selected if it passes all of these, in this order. The first one that fails is the reason to skip it:
+
+1. The root has a `package.json` and a `package-lock.json`, without `workspaces`.
+2. It has a `test` script that is not the npm placeholder, and no `build` script, so that the code in the repository is the code that runs.
+3. It is an application: it has a `bin` or a `start` script. The Jelly entry is the first file in `bin`. Without `bin`, it is the first argument of `start` that is a JavaScript file in the repository. If there is no such file, the candidate is skipped.
+4. `npm ci --ignore-scripts` works, and `npm test` then passes in one run of at most 10 minutes. Both use Node.js 22 in a container with network access, but without credentials or other services.
+5. Trivy 0.76.2, run as `ctpr-scan` does, reports at least one npm finding.
+
+**When to stop.** Applications are added in order until there are at least 120 findings with the first 51, and at least three new applications. The last application is added whole. An application with more than 40 findings gives 40, drawn with `random.Random(86).sample` from its findings sorted by package, version and CVE, so that no application dominates again.
+
+**Labels.** They mean the same as those of the first 51 findings. They are written and committed before `ctpr check` runs on the application. A person then labels 30 of the new findings, drawn with `random.Random(86).sample` in the same order, without seeing the existing labels or the results. The agreement and Cohen's kappa are reported, also if they are low.
+
+**What is reported.** Every candidate that was tried, with the reason if it was skipped, and every selected application. `ctpr check` runs with its default settings and at most 10 minutes per application. If it fails, the application stays in the sample and its findings count as `inconclusive`, with the failure stated. The new applications have their own results, next to those of the first 51 findings and the total.
+
 ## Results
 
 | App | Trivy alerts | Reachable | Unreachable | Inconclusive |
