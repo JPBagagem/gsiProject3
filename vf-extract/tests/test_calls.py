@@ -1,6 +1,6 @@
 import unittest
 
-from vf_extract.calls import callee_at, literal_args_at
+from vf_extract.helpers.calls import callee_at, literal_args_at
 
 
 class CalleeAtTest(unittest.TestCase):

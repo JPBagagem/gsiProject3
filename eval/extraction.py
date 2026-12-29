@@ -16,8 +16,8 @@ from functools import cache
 from pathlib import Path
 
 from precision import share
-from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.release import release_pair
+from vf_extract.helpers.changed_fns import fingerprint, function_nodes
+from vf_extract.helpers.release import release_pair
 
 EVAL = Path(__file__).resolve().parent
 

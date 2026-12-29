@@ -2,7 +2,7 @@
 
 from tree_sitter import Parser
 
-from vf_extract.changed_fns import JS
+from vf_extract.helpers.changed_fns import JS
 
 
 LITERALS = {"string", "number", "true", "false", "null", "undefined", "regex"}

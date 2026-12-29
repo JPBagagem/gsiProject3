@@ -12,7 +12,7 @@ from pathlib import Path
 
 from bench_jelly_options import check_with
 from precision import EVAL, STATUSES, share
-from vf_extract.check import check_findings
+from vf_extract.pipeline.s03_check import check_findings
 
 
 def main() -> None:

@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from vf_extract.extract import ask_llm, parse_names
+from vf_extract.pipeline.s02_extract import ask_llm, parse_names
 
 EVAL = Path(__file__).resolve().parent
 RUNS = 3

@@ -8,8 +8,8 @@ from difflib import unified_diff
 from functools import cache
 from pathlib import Path
 
-from vf_extract.changed_fns import changed_functions
-from vf_extract.compat import release_files, version_key
+from vf_extract.helpers.changed_fns import changed_functions
+from vf_extract.pipeline.s05_compat import release_files, version_key
 
 JAVASCRIPT = (".js", ".cjs", ".mjs")
 # Node.js does not load these, so a change to them does not change what the app runs.

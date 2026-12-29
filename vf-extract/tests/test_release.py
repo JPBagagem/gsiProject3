@@ -7,10 +7,10 @@ from subprocess import CalledProcessError
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.changed_fns import function_nodes
-from vf_extract.check import check_findings, installed_specs
-from vf_extract.extract import extract
-from vf_extract.release import release_diff
+from vf_extract.helpers.changed_fns import function_nodes
+from vf_extract.pipeline.s03_check import check_findings, installed_specs
+from vf_extract.pipeline.s02_extract import extract
+from vf_extract.helpers.release import release_diff
 
 APPS = Path(__file__).resolve().parents[2] / "eval/apps"
 VERSIONS = ["1.0.0", "1.0.1", "1.1.0", "2.0.0"]
@@ -19,8 +19,8 @@ VERSIONS = ["1.0.0", "1.0.1", "1.1.0", "2.0.0"]
 class ReleaseTest(unittest.TestCase):
     def diff(self, before, fixed, fixes=("2.0.0", "1.1.0"), versions=VERSIONS):
         files = {"1.0.1": before, "1.1.0": fixed}
-        with patch("vf_extract.release.releases", return_value=versions), \
-                patch("vf_extract.release.release_files", side_effect=lambda _, package, version: files[version]):
+        with patch("vf_extract.helpers.release.releases", return_value=versions), \
+                patch("vf_extract.helpers.release.release_files", side_effect=lambda _, package, version: files[version]):
             return release_diff(Path("."), "p", "1.0.0", list(fixes))
 
     def test_functions_are_named_by_what_they_are_assigned_to(self):
@@ -65,7 +65,7 @@ class ReleaseTest(unittest.TestCase):
     def test_no_release_to_compare(self):
         self.assertIsNone(self.diff({}, {}, fixes=["1.0.0", "3.0.0"]))
         self.assertIsNone(self.diff(None, {}))
-        with patch("vf_extract.release.releases", side_effect=CalledProcessError(1, "npm")), \
+        with patch("vf_extract.helpers.release.releases", side_effect=CalledProcessError(1, "npm")), \
                 redirect_stderr(StringIO()) as stderr:
             self.assertIsNone(release_diff(Path("."), "p", "1.0.0", ["1.1.0"]))
         self.assertIn("Cannot compare the releases of p", stderr.getvalue())
@@ -82,16 +82,16 @@ class ReleaseTest(unittest.TestCase):
             ("named by a model", {"functions": [{"name": "f"}]}, True),
         ):
             with self.subTest(case=name), \
-                    patch("vf_extract.extract.extract_functions", return_value={**found, **change}), \
-                    patch("vf_extract.extract.release_files", return_value={"a.js": b"function f() {}"}), \
-                    patch("vf_extract.extract.release_diff", return_value=release):
+                    patch("vf_extract.pipeline.s02_extract.extract_functions", return_value={**found, **change}), \
+                    patch("vf_extract.pipeline.s02_extract.release_files", return_value={"a.js": b"function f() {}"}), \
+                    patch("vf_extract.pipeline.s02_extract.release_diff", return_value=release):
                 self.assertEqual(extract(cve).get("release"), release if compared else None)
         # A comparison that cannot rule the CVE out is left out.
         for change in ({"incomplete": ["x"]}, {"functions": []}, {"functions": [{"name": "g", "file": "a.js"}]}):
             with self.subTest(release=change), \
-                    patch("vf_extract.extract.extract_functions", return_value={**found, "functions": []}), \
-                    patch("vf_extract.extract.release_files", return_value={"a.js": b"function f() {}"}), \
-                    patch("vf_extract.extract.release_diff", return_value={**release, **change}):
+                    patch("vf_extract.pipeline.s02_extract.extract_functions", return_value={**found, "functions": []}), \
+                    patch("vf_extract.pipeline.s02_extract.release_files", return_value={"a.js": b"function f() {}"}), \
+                    patch("vf_extract.pipeline.s02_extract.release_diff", return_value={**release, **change}):
                 self.assertNotIn("release", extract(cve))
 
     def test_a_declared_and_an_assigned_name_are_kept_apart(self):

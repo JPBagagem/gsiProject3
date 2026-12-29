@@ -10,17 +10,17 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from vf_extract.calls import call_at, callee_of, literal_args_of
-from vf_extract.changed_fns import fingerprint, function_nodes, is_assigned, source_position
-from vf_extract.compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
-from vf_extract.decide import decide
-from vf_extract.exploit import exploit
-from vf_extract.publish import publish
-from vf_extract.migrate import migrate
-from vf_extract.mitigate import mitigate
-from vf_extract.upgrade import apply_upgrades
-from vf_extract.validate import validate
-from vf_extract.dynamic import executed_functions, executed_paths, v8_range
+from vf_extract.helpers.calls import call_at, callee_of, literal_args_of
+from vf_extract.helpers.changed_fns import fingerprint, function_nodes, is_assigned, source_position
+from vf_extract.pipeline.s05_compat import ROOT, check_upgrades, exclude_flag, group_upgrades, release_files
+from vf_extract.pipeline.s06_decide import decide
+from vf_extract.pipeline.s04_exploit import exploit
+from vf_extract.pipeline.s11_publish import publish
+from vf_extract.pipeline.s08_migrate import migrate
+from vf_extract.pipeline.s09_mitigate import mitigate
+from vf_extract.pipeline.s07_upgrade import apply_upgrades
+from vf_extract.pipeline.s10_validate import validate
+from vf_extract.helpers.dynamic import executed_functions, executed_paths, v8_range
 
 
 COUNTERS = {

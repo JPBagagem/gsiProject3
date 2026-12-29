@@ -5,8 +5,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from vf_extract.compat import check_upgrades, group_upgrades, run, step_command
-from vf_extract.scan import scan
+from vf_extract.pipeline.s05_compat import check_upgrades, group_upgrades, run, step_command
+from vf_extract.pipeline.s01_scan import scan
 
 ATTEMPTS = 3
 REMEDIATED = ("upgrade", "migrate", "mitigate")
@@ -45,7 +45,7 @@ def was_loaded(before: dict | None) -> bool:
 
 def left_status(group: dict, row: dict | None, before: dict | None, finding: dict, exclude: tuple[str, ...]) -> str:
     """The status of a CVE that the scan still reports. before is its ctpr check result from before the remediation."""
-    from vf_extract.check import unchecked_reason  # check.py imports this module for its CLI
+    from vf_extract.pipeline.s03_check import unchecked_reason  # check.py imports this module for its CLI
     if row is None:
         return "inconclusive"
     # ctpr check calls this inconclusive, because Jelly may have failed to match the function. If Jelly did match
@@ -78,7 +78,7 @@ def attempt(app: Path, groups: list[dict], functions: list, before: dict, entry:
     findings = [f for f in functions if cve_key(f) in left_keys]
     reachability = []
     if findings:
-        from vf_extract.check import check_findings  # check.py imports this module for its CLI
+        from vf_extract.pipeline.s03_check import check_findings  # check.py imports this module for its CLI
         # An agent can leave a usage that Jelly does not see, such as a computed require, so also run the tests.
         dynamic = (any(before.get(cve_key(f), {}).get("evidence") in DYNAMIC for f in findings)
                    or any(g["action"] == "mitigate" and (f["id"], f["package"]) in {(i, g["package"]) for i in g["cves"]}

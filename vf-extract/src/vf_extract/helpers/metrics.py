@@ -4,8 +4,8 @@ from pathlib import Path
 
 from tree_sitter import Parser
 
-from vf_extract.calls import callee_at
-from vf_extract.changed_fns import JS, fingerprint, source_position
+from vf_extract.helpers.calls import callee_at
+from vf_extract.helpers.changed_fns import JS, fingerprint, source_position
 
 FUNCTIONS = {
     "function_declaration", "generator_function_declaration", "function_expression", "generator_function",

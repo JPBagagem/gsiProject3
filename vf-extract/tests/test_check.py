@@ -6,8 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.changed_fns import fingerprint, function_nodes
-from vf_extract.check import COUNTERS, LOG_TOTALS, MATCHES, check_findings, count_by_vulnerability, run_jelly, summarize
+from vf_extract.helpers.changed_fns import fingerprint, function_nodes
+from vf_extract.pipeline.s03_check import COUNTERS, LOG_TOTALS, MATCHES, check_findings, count_by_vulnerability, run_jelly, summarize
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "eval/specs/jelly/lodash-template-4.17.20.json"
@@ -111,7 +111,7 @@ class CheckTest(unittest.TestCase):
             finding("unknown", ("noSuchFunction", "lodash.js")),
         ]
         app = ROOT / "eval/apps/lodash-reachable"
-        with patch("vf_extract.check.run_jelly", wraps=run_jelly) as jelly:
+        with patch("vf_extract.pipeline.s03_check.run_jelly", wraps=run_jelly) as jelly:
             results = check_findings(app, findings, Path("dist"))
         jelly.assert_called_once()
         self.assertEqual(
@@ -179,7 +179,7 @@ class CheckTest(unittest.TestCase):
             ({}, ("modified", "inconclusive"), ("modified", "inconclusive")),
             (None, ("unclear", "inconclusive"), ("not-compared", "reachable")),
         ):
-            with self.subTest(files=files and len(files)), patch("vf_extract.check.release_files", return_value=files):
+            with self.subTest(files=files and len(files)), patch("vf_extract.pipeline.s03_check.release_files", return_value=files):
                 results = {
                     result["id"]: (result["installedCode"], result["status"])
                     for result in check_findings(app, findings, Path("dist"), verify=True)
@@ -212,7 +212,7 @@ class CheckTest(unittest.TestCase):
                 with self.subTest(app=app, spec=spec.name):
                     result = subprocess.run(
                         [
-                            sys.executable, "-m", "vf_extract.check",
+                            sys.executable, "-m", "vf_extract.pipeline.s03_check",
                             ROOT / "eval/apps" / app, "--spec", spec, "--out", out,
                         ],
                         capture_output=True,

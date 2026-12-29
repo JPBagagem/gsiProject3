@@ -1,6 +1,6 @@
 """Choose one action per upgrade group from the ctpr check and ctpr compat results."""
 
-from vf_extract.halted import estimate, release_dates
+from vf_extract.helpers.halted import estimate, release_dates
 
 # The README's reachability rule, for a group whose upgrade is breaking or that has no fixed version.
 NOT_COMPATIBLE = {

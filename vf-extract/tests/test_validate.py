@@ -4,8 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from vf_extract.check import check_findings, unchecked_reason
-from vf_extract.validate import validate
+from vf_extract.pipeline.s03_check import check_findings, unchecked_reason
+from vf_extract.pipeline.s10_validate import validate
 
 # The test passes once the revision creates the file "fixed".
 TEST = "node -e \"process.exit(require('fs').existsSync('fixed') ? 0 : 1)\""
@@ -22,9 +22,9 @@ class ValidateTest(unittest.TestCase):
         self.app.mkdir()
         self.out = Path(directory.name) / "validation"
         self.scripts({"test": TEST})
-        self.scan = self.mock("vf_extract.validate.scan", [])
-        self.compat = self.mock("vf_extract.validate.check_upgrades", [])
-        self.check = self.mock("vf_extract.check.check_findings", [])
+        self.scan = self.mock("vf_extract.pipeline.s10_validate.scan", [])
+        self.compat = self.mock("vf_extract.pipeline.s10_validate.check_upgrades", [])
+        self.check = self.mock("vf_extract.pipeline.s03_check.check_findings", [])
 
     def mock(self, name, value):
         patcher = patch(name, return_value=value)
@@ -209,8 +209,8 @@ module.exports = { vulnerable, run }
             functions = [{**FUNCTION, "functions": [{"name": "vulnerable", "file": "index.js"}]}]
             original = check_findings(app, functions, Path("dist"), dynamic=dynamic)
             index.write_text(after, encoding="utf-8")
-            with patch("vf_extract.validate.scan", return_value=[CVE]), \
-                    patch("vf_extract.validate.check_upgrades", return_value=[]):
+            with patch("vf_extract.pipeline.s10_validate.scan", return_value=[CVE]), \
+                    patch("vf_extract.pipeline.s10_validate.check_upgrades", return_value=[]):
                 result = validate(app, [{**GROUP, "action": "mitigate"}], functions, original, app.parent / "out")
             [group] = result["attempts"][0]["groups"]
             return original[0]["evidence"], result["status"], group["remaining"]["CVE-2099-0001"]

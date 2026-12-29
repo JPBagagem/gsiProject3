@@ -14,7 +14,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from vf_extract import check
+from vf_extract.pipeline import s03_check as check
 
 EVAL = Path(__file__).resolve().parent
 TIMEOUT = 90
